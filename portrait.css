@@ -158,6 +158,61 @@
 /* 일러스트만 보기: 그림 위의 글과 단추를 모두 숨긴다 */
 #game .dossier.full :is(.dz-prev,.dz-menubtn,.dz-menu,.dz-name,blockquote,.dz-pager,.dz-tools){display:none}
 
+/* v93 카드 도감 첫 장면 */
+#game #cardGateLayer{position:absolute;inset:0;z-index:120;display:none;overflow:hidden;background:#06090f;color:#f4ecdd;perspective:900px;touch-action:none}
+#game .cg-world{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}#game #cardGateLayer.open{display:block}
+#game .cg-art{position:absolute;inset:-4% -8%;translate:0 -5% -70px;scale:1.02;background-size:cover;background-position:50% 0;transform-origin:50% 30%;animation:cg-breathe 9s ease-in-out infinite alternate}
+#game .cg-shade{position:absolute;inset:-6% -10%;translate:0 0 -20px;pointer-events:none;background:linear-gradient(0deg,rgba(3,5,10,.95),rgba(3,5,10,.72) 20%,transparent 40%),linear-gradient(180deg,rgba(3,5,10,.6),transparent 16%)}
+#game .cg-motes{position:absolute;inset:0;translate:0 0 30px;pointer-events:none}#game .cg-motes i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#ffd99a;box-shadow:0 0 8px 2px rgba(255,190,110,.7);opacity:0;animation:cg-rise 7s linear infinite}
+#game .cg-motes i:nth-child(1){left:6%;animation-delay:0s}#game .cg-motes i:nth-child(2){left:18%;animation-delay:2.1s}#game .cg-motes i:nth-child(3){left:29%;animation-delay:4.4s}#game .cg-motes i:nth-child(4){left:41%;animation-delay:1.2s}#game .cg-motes i:nth-child(5){left:53%;animation-delay:5.3s}#game .cg-motes i:nth-child(6){left:64%;animation-delay:.6s}#game .cg-motes i:nth-child(7){left:76%;animation-delay:3.3s}#game .cg-motes i:nth-child(8){left:88%;animation-delay:1.8s}#game .cg-motes i:nth-child(9){left:95%;animation-delay:4.9s}#game .cg-motes i:nth-child(10){left:12%;animation-delay:6s}#game .cg-motes i:nth-child(11){left:35%;animation-delay:2.8s}#game .cg-motes i:nth-child(12){left:59%;animation-delay:3.9s}#game .cg-motes i:nth-child(13){left:70%;animation-delay:5.8s}#game .cg-motes i:nth-child(14){left:83%;animation-delay:.2s}
+#game .cg-back{position:absolute;left:12px;top:18px;width:46px;height:46px;display:grid;place-items:center;background:none;border:0;color:inherit;filter:drop-shadow(0 0 6px #000)}#game .cg-back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#game .cg-title{translate:0 0 36px;pointer-events:none;position:absolute;left:0;right:0;bottom:232px;display:flex;flex-direction:column;align-items:center;gap:4px;text-shadow:0 0 12px #000,0 2px 4px #000}#game .cg-title b{font-family:'HyBrush',"Noto Serif KR",serif;font-weight:400;font-size:52px;line-height:1}#game .cg-title small{font-family:"Noto Serif KR",serif;font-size:15px;color:#e6dac4}
+#game .cg-grades{position:absolute;left:8px;right:8px;bottom:96px;display:grid;grid-template-columns:repeat(5,1fr);transform-style:preserve-3d}
+#game .cg-grades button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;background:none;border:0;color:#f4ecdd;animation:cg-in .5s calc(var(--i)*90ms + .15s) both;transition:transform .5s,opacity .45s,filter .45s;transform:translate3d(0,calc(var(--d) * var(--d) * -5px),calc(58px - var(--d) * var(--d) * 9px)) rotateY(calc(var(--d) * -11deg))}
+#game .cg-grades img{width:70px;height:77px;object-fit:contain;filter:drop-shadow(0 0 8px var(--c))}#game .cg-grades svg{width:70px;height:77px;color:var(--c);filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px color-mix(in srgb,var(--c) 45%,transparent))}
+#game .cg-grades b{font:700 15px "Noto Serif KR",serif;color:var(--c);text-shadow:0 1px 6px #000}#game .cg-grades small{font-size:11px;color:#b9b2a5}
+#game .cg-grades button.empty svg{filter:grayscale(.8);opacity:.42}#game .cg-grades button.empty b{opacity:.5}#game .cg-grades button.no{animation:cg-no .35s}
+#game .cg-all{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:40px;padding:0 22px;border-radius:20px;border:1px solid rgba(235,211,160,.32);background:rgba(6,10,16,.6);color:#e6dac4;font-size:13px;white-space:nowrap}
+#game .cg-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 68%,color-mix(in srgb,var(--c,#fff) 80%,#fff) 0,color-mix(in srgb,var(--c,#fff) 45%,#05070c) 32%,#05070c 78%);opacity:0}
+#game #cardGateLayer.leaving .cg-art{animation:cg-dive .76s cubic-bezier(.6,0,.9,.4) forwards}#game #cardGateLayer.leaving .cg-flash{animation:cg-flash .76s ease-in forwards}
+#game #cardGateLayer.leaving .cg-grades button:not(.picked){opacity:0;transform:translateY(24px);animation:none}#game #cardGateLayer.leaving .cg-grades button.picked{animation:none;transform:translate3d(calc((2 - var(--i)) * 100%),-100px,130px) rotateY(360deg) scale(1.45);filter:brightness(1.5);transition-duration:.7s}
+#game #cardGateLayer.leaving :is(.cg-title,.cg-all,.cg-back){opacity:0;transition:opacity .3s}
+#game .dossier.arrive{animation:cg-arrive .65s ease-out}
+@keyframes cg-breathe{to{transform:scale(1.045)}}@keyframes cg-rise{8%{opacity:.85}100%{transform:translate(22px,-520px);opacity:0}}@keyframes cg-in{from{opacity:0;translate:0 26px;scale:.7}}@keyframes cg-no{25%{translate:-7px 0}75%{translate:7px 0}}
+@keyframes cg-dive{from{scale:1.04}to{scale:4.2;filter:brightness(1.5) blur(4px)}}@keyframes cg-flash{40%{opacity:0}100%{opacity:.94}}@keyframes cg-arrive{from{filter:brightness(.35) blur(5px);transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#game #cardGateLayer *,#game .dossier.arrive{animation:none!important;transition:none!important}#game .cg-motes{display:none}}
+
+/* 영화 같은 움직임: 들어올 때 카메라가 천천히 다가가고, 빛이 지나가며, 고르면 눈 속으로 빨려 든다. */
+#game .cg-art{transform-origin:40% 38%;animation:cg-enter 2.6s cubic-bezier(.16,.8,.24,1) both,cg-breathe 9s ease-in-out 2.6s infinite alternate}
+#game #cardGateLayer:before,#game #cardGateLayer:after{content:"";position:absolute;left:0;right:0;height:13%;background:#000;z-index:4;pointer-events:none;animation:cg-bar 1.5s .35s cubic-bezier(.7,0,.2,1) forwards}#game #cardGateLayer:before{top:0;--to:-101%}#game #cardGateLayer:after{bottom:0;--to:101%}
+#game .cg-back,#game .cg-all{z-index:5;animation:cg-fade .6s 1.4s both}
+#game .cg-shade:after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(112deg,transparent 42%,rgba(255,196,120,.13) 49%,rgba(255,226,180,.2) 50%,rgba(255,196,120,.1) 52%,transparent 60%);mix-blend-mode:screen;animation:cg-sweep 7.5s ease-in-out 1.6s infinite}
+#game .cg-title b{display:block;animation:cg-wipe 1.1s 1s cubic-bezier(.6,0,.2,1) both}#game .cg-title small{animation:cg-fade .8s 1.7s both}
+#game .cg-grades button{animation-delay:calc(var(--i)*110ms + 1.35s)}
+#game .cg-grades svg,#game .cg-grades img{animation:cg-float 3.2s ease-in-out calc(var(--i)*-.55s) infinite alternate}
+#game .dossier.main .dz-frame img{animation:dz-drift 14s ease-in-out infinite alternate}
+#game .dossier.main.fresh .dz-name b{animation:cg-wipe-down .9s .15s cubic-bezier(.6,0,.2,1) both}#game .dossier.main.fresh .dz-name span{animation:dz-stamp .4s .95s cubic-bezier(.2,1.6,.4,1) both}#game .dossier.main.fresh .dz-frame{animation:dz-reveal .8s ease-out both}#game .dossier.main.fresh blockquote{animation:cg-fade .8s .7s both}
+@keyframes cg-enter{from{scale:1.32;filter:brightness(0) blur(6px)}35%{filter:brightness(.8) blur(2px)}to{scale:1.02;filter:none}}
+@keyframes cg-bar{to{translate:0 var(--to)}}@keyframes cg-fade{from{opacity:0}}@keyframes cg-wipe{from{clip-path:inset(-20% 100% -20% -5%)}to{clip-path:inset(-20% -5% -20% -5%)}}@keyframes cg-wipe-down{from{clip-path:inset(-5% -30% 100% -30%)}to{clip-path:inset(-5% -30% -5% -30%)}}
+@keyframes cg-sweep{0%{translate:-38% 0}70%,100%{translate:38% 0}}@keyframes cg-float{to{translate:0 -5px}}
+@keyframes dz-drift{to{scale:1.07;translate:0 -1.2%}}@keyframes dz-stamp{from{opacity:0;scale:2.1}}@keyframes dz-reveal{from{opacity:0;filter:brightness(2.2) blur(8px)}}
+
+/* 누르는 느낌: 모든 단추가 눌릴 때 살짝 들어가고 밝아진다. 물결은 assets/ui/tap.js */
+#game button{transition-property:transform,opacity,filter,scale,background-color,border-color;transition-duration:.14s}
+#game button:active:not(:disabled),#game label:active{scale:.91;filter:brightness(1.35)}
+#game #cardGateLayer .cg-grades button{transition-duration:.45s,.45s,.45s,.12s,.14s,.14s}
+.hy-ripple{position:fixed;z-index:9999;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;border:2px solid rgba(255,226,170,.95);box-shadow:0 0 14px 4px rgba(255,200,120,.55);animation:hy-ripple .46s ease-out forwards}
+@keyframes hy-ripple{to{width:96px;height:96px;margin:-48px 0 0 -48px;opacity:0;border-width:1px}}
+@media (prefers-reduced-motion:reduce){.hy-ripple{display:none}#game .cg-world{transform:none!important}#game #cardGateLayer:before,#game #cardGateLayer:after,#game .cg-shade:after{display:none}#game .cg-art,#game .cg-grades svg,#game .cg-grades img,#game .dossier .dz-frame img,#game .dossier.fresh :is(.dz-frame,.dz-name b,.dz-name span,blockquote),#game .cg-title *{animation:none!important}}
+
+/* v93 지도 표시 항목 */
+#game .geo-pin{transition:opacity .25s,scale .25s}
+#game .geo-pin.filtered{opacity:0;scale:.5;pointer-events:none;visibility:hidden;transition:opacity .25s,scale .25s,visibility 0s .25s}
+#game .show-routes .geo-routes{opacity:1;stroke:#ffe3a0;filter:drop-shadow(0 0 6px #ffcc63);stroke-dasharray:12 8;animation:geo-walk 1s linear infinite}
+@keyframes geo-walk{to{stroke-dashoffset:-20}}
+#game .show-records .geo-pin:after{content:attr(data-record);display:block;font-size:10px;color:#ffdf99}
+@media (prefers-reduced-motion:reduce){#game .show-routes .geo-routes{animation:none}}
+
 /* 다듬기 */
 #game .screen-title small{letter-spacing:0;font-size:max(11px,1em)!important}
 #game .currency,#game .currency .pill{flex:0 0 auto;white-space:nowrap}
