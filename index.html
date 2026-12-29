@@ -781,7 +781,7 @@ function renderSettings(){
   utilBody.innerHTML=`
     <div class="u-row"><div><b>환경 모션</b><small>메뉴 전환과 배경 영상 재생</small></div><button class="u-toggle ${state.motion?'on':''}" data-set="motion"><i></i></button></div>
     <div class="u-row"><div><b>사운드</b><small>시네마틱과 효과음 재생 여부</small></div><button class="u-toggle ${state.sound?'on':''}" data-set="sound"><i></i></button></div>
-    <div class="u-row"><div><b>UI 크기</b><small>가로 화면 인터페이스 배율 ${uiScale}%</small></div><input class="u-range" id="uiScaleRange" type="range" min="85" max="115" step="5" value="${uiScale}"></div>
+    <div class="u-row"><div><b>UI 크기</b><small>화면 인터페이스 배율 ${uiScale}%</small></div><input class="u-range" id="uiScaleRange" type="range" min="85" max="115" step="5" value="${uiScale}"></div>
     <div class="u-row"><div><b>텍스트 속도</b><small>1 느림 · 2 보통 · 3 빠름</small></div><input class="u-range" id="textSpeedRange" type="range" min="1" max="3" step="1" value="${textSpeed}"></div>
     <div class="u-row"><div><b>배터리 절약</b><small>백그라운드 모션과 일부 효과를 줄입니다.</small></div><button class="u-toggle ${battery?'on':''}" data-set="battery"><i></i></button></div>
     <div class="u-row"><div><b>전체 화면</b><small>지원되는 브라우저에서 게임 영역을 전체 화면으로 전환</small></div><button class="u-btn" id="utilFullscreen">전환</button></div>`;
