@@ -1,0 +1,209 @@
+/* v91 — 세로 화면. 무대 폭 390~600, 높이 844~920 (index.html fitGameViewport). */
+:root{--nav-h:72px;--ink:#0a0e15;--pane:#111723;--edge:#2b3447;--gold-p:#e0bd7c}
+
+/* 공통 틀 */
+#game .topbar{left:12px;right:12px;top:10px;height:56px;gap:10px}
+#game .screen-title small{font-size:max(12px,1em);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game .screen-title h1{font-size:22px}
+#game .content{left:10px;right:10px;top:74px;bottom:calc(var(--nav-h) + 8px);height:auto!important;max-height:none!important;display:flex;flex-direction:column;gap:8px}
+#game .nav{left:0;right:0;bottom:0;height:var(--nav-h);grid-template-columns:repeat(5,1fr);gap:0;padding:4px 6px;border-radius:0;border-width:1px 0 0;background:rgba(9,13,20,.97)}
+#game .nav button{flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;padding:0;font-size:12px}
+#game .nav .ico svg{width:21px;height:21px}
+#game .nav svg{fill:none;stroke:currentColor;stroke-width:1.7}
+
+/* 타이틀 */
+#titleScreen{background:#05070c}
+#game .title-art{object-fit:cover;object-position:center top}
+#titleScreen:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 45%,rgba(5,7,12,.82) 68%,#05070c 92%)}
+.title-brand{position:absolute;z-index:10;left:0;right:0;bottom:218px;text-align:center;pointer-events:none}
+.title-brand img{width:236px;max-width:66%;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 68%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 68%,transparent 100%)}
+.title-brand p{margin:0;font:600 15px "Noto Serif KR",serif;color:#e7d9b8;text-shadow:0 2px 8px #000}
+#game .title-hit{right:auto;top:auto;width:auto;height:52px;border-radius:14px;border:1px solid rgba(224,189,124,.45);background:rgba(10,14,21,.82);color:#f2e6c9;font-weight:700;font-size:15px}
+#game .title-start{left:24px;right:24px;bottom:146px;height:58px;border:0;background:linear-gradient(180deg,#f0d498,#b07d38);color:#1a1207;font:800 20px "Noto Serif KR",serif}
+#game .title-prologue{left:24px;right:calc(50% + 5px);bottom:84px}
+#game .title-notice{left:calc(50% + 5px);right:24px;bottom:84px}
+#game .title-settings,#game .title-account,#game .title-support{top:12px;height:44px;min-height:44px;padding:0 13px;font-size:13px;font-weight:600}
+#game .title-settings{right:12px}#game .title-account{right:74px}#game .title-support{right:136px}
+#game .title-load{left:24px;right:24px;width:auto;bottom:14px;height:56px}
+#game .title-retry{right:0;top:-44px}
+
+/* 홈 */
+#home{background:var(--ink)}
+#home .home-media{inset:auto;left:calc(50% - 353px);top:-52px;width:1230px;height:692px;max-width:none;object-fit:fill;clip-path:inset(0 0 140px 0)}
+#home .home-vignette{background:linear-gradient(180deg,rgba(10,14,21,.35),transparent 90px 372px,var(--ink) 500px)}
+#home .home-live-status{left:10px;top:12px;width:142px;height:48px}
+#home .home-live-money{right:112px;top:12px;height:44px;min-width:0;padding:0 12px}
+#home .home-live-clock{right:10px;top:66px;bottom:auto;width:auto;min-width:0;min-height:0;padding:4px 10px;font-size:14px}
+#home .top-hit{top:12px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(224,189,124,.35);background:rgba(8,11,17,.82)}
+#home .top-hit.mail{right:60px}#home .top-hit.settings{right:10px}
+#home svg{width:22px;height:22px;fill:none;stroke:#f0d9a6;stroke-width:1.7}
+#home .home-action{left:14px;right:14px;top:auto;width:auto;bottom:calc(var(--nav-h) + 100px);padding:16px 18px}
+#home .home-action b{font-size:24px}
+#home .home-action span{font-size:13px}
+#home .home-action .go{font-size:15px;justify-content:center;min-height:46px;gap:8px;border-radius:12px;background:linear-gradient(180deg,#f0d498,#b07d38);color:#1a1207}
+.home-tiles{position:absolute;z-index:24;left:14px;right:14px;bottom:calc(var(--nav-h) + 14px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#home .home-tiles .home-hit{position:static;width:auto;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--pane);border:1px solid var(--edge);border-radius:14px;font-size:13px}
+#home .home-tiles .home-hit:after{display:none}
+
+/* 지도 */
+#game .map-filter{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:none}
+#game .map-filter .section-label,#game .map-filter .status-chip{display:none}
+#game .map-filter button{flex:0 0 auto;width:auto;margin:0;white-space:nowrap;padding:0 14px}
+#game .map-wrap{flex:0 0 auto;width:100%;aspect-ratio:64/56;max-height:52%}
+#game .map-tutorial-note{left:8px;top:8px;max-width:52%;padding:7px 9px}
+#game .map-tutorial-note span{display:none}
+#game .geo-caption{left:8px;bottom:6px;right:8px;text-align:center}
+#game .geo-pin{min-width:58px;padding:3px 6px}
+#game .map-info{flex:1 1 0;min-height:0;padding:12px 14px;overflow:auto}
+#game .map-info .region-image{display:none}
+#game .map-info .region-title{margin:6px 0 2px}
+#game .map-info .facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+#game .map-info .primary{position:sticky;bottom:-12px;flex:0 0 auto;margin-top:8px;min-height:50px;font-size:16px}
+
+/* 인벤토리 */
+#game .inv-layout-v3 .side-tabs,#game .shop-layout .side-tabs,#game .mission-layout .side-tabs{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px;scrollbar-width:none}
+#game .inv-layout-v3 .side-tabs>*,#game .shop-layout .side-tabs>*,#game .mission-layout .side-tabs>*{flex:0 0 auto;width:auto;margin:0;white-space:nowrap}
+#game .bag-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:10px;gap:8px}
+#game .bag-panel .open-bag{display:none}
+#game .bag-head{position:relative;left:auto;right:auto;top:auto}
+#game .bag-slots{position:relative;inset:auto;flex:1;min-height:0;overflow:auto;grid-template-columns:repeat(3,1fr);grid-template-rows:none;grid-auto-rows:104px;align-content:start}
+#game .quickbar{position:relative;inset:auto;flex:0 0 auto;height:auto;grid-template-columns:repeat(4,1fr);gap:6px}
+#game .quickbar .quick-label{grid-column:1/3;align-self:center}
+#game .quickbar .sort-btn{grid-column:3/5;grid-row:1}
+#game .inv-detail-v3{flex:0 0 236px;overflow:auto}
+#game .inv-detail-v3 .item-preview{display:none}
+
+/* 카드 */
+#game .cards-layout-v4{overflow:auto;display:flex}
+#game .card-browser-v4{flex:0 0 auto;position:relative;z-index:30;overflow:visible;padding:8px}
+#game .card-browser-head small{display:none}
+#game .card-collection-grid{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#game .card-collection-grid>*{flex:0 0 84px}
+#game .card-filter-sheet{top:96px;max-height:420px;z-index:40}
+#game .card-stage-v4{top:62px;bottom:102px}
+#game .card-world{height:100%;width:auto;max-width:92%;max-height:none}
+#game .evolution-strip-v4{bottom:56px;overflow-x:auto}
+#game .card-info-v4{flex:0 0 auto;overflow:visible}
+
+/* 기록 */
+#game .codex-layout-v5{height:auto!important;max-height:none!important;overflow:auto;display:flex}
+#game .codex-index-panel{flex:0 0 auto;overflow:visible;padding:8px}
+#game .codex-summary{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:center}
+#game .codex-index-panel .source-legend{display:none}
+#game .codex-index-panel .side-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#game .codex-index-panel .side-tabs>*{flex:0 0 auto;width:auto;margin:0;white-space:nowrap}
+#game .codex-book-stage{flex:0 0 auto;display:block;overflow:visible;min-height:0}
+#game .book-shadow,#game .book-spine,#game .page-turn{display:none}
+#game .codex-layout-v5 .record-book{display:flex;flex-direction:column;gap:8px;width:100%;height:auto!important;max-height:none!important;transform:none;overflow:visible}
+#game .record-book:before{display:none}
+#game .codex-layout-v5 .book-page{height:auto;max-height:none;border-radius:14px}
+#game .codex-layout-v5 .book-page-left{flex:0 0 auto;height:300px}
+#game .codex-layout-v5 .book-page-right{overflow:visible;min-height:360px}
+#game .codex-meta-panel{flex:0 0 auto;overflow:visible}
+
+/* 동행 편성 */
+#game .party-layout-v6{overflow:auto;display:flex}
+#game .party-control-v6,#game .party-main-v6,#game .party-side-v6{flex:0 0 auto;overflow:visible}
+#game .party-control-v6 .party-principle{display:none}
+#game .party-main-v6{display:flex;flex-direction:column}
+#game .formation-field-v6{flex:0 0 366px}
+#game .formation-ring{display:none}
+#game .party-slots-v6{inset:8px;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:8px}
+#game .party-slot-v6{grid-column:span 2;height:auto;max-height:none;transform:none!important}
+#game .party-slot-v6:nth-child(4){grid-column:2/4}
+#game .party-slot-v6:nth-child(5){grid-column:4/6}
+#game .roster-grid-v6{max-height:none;grid-template-columns:repeat(3,1fr);overflow:visible}
+
+/* 상점 */
+#game .shop-grid{flex:1 1 0;min-height:0;padding:10px}
+#game .goods-grid{grid-template-columns:repeat(2,1fr);max-height:calc(100% - 30px);overflow:auto}
+#game .shop-layout .detail{flex:0 0 232px;overflow:auto}
+
+/* 임무 */
+#game .mission-list{flex:1 1 0;min-height:0;overflow:auto}
+#game .mission{grid-template-columns:48px 1fr 84px}
+#game .mission-summary{flex:0 0 auto;display:grid;grid-template-columns:96px 1fr;gap:4px 12px;align-items:center;padding:10px}
+#game .mission-summary>.section-label,#game .mission-summary>.muted{display:none}
+#game .mission-summary .ring{width:88px;height:88px;margin:0}
+#game .mission-summary .reward-box{margin:0}
+#game .mission-summary .reward-box p{margin:2px 0 6px}
+
+/* 창·알림 */
+#game .utility-window{width:94%;max-height:86%}
+#game .utility-body{max-height:620px}
+#game .modal{width:90%;max-height:88%;overflow:auto}
+#game .toast{bottom:calc(var(--nav-h) + 12px);max-width:90%;width:max-content}
+#game .lore-sheet{width:94%;height:88%;grid-template-columns:1fr;grid-template-rows:42% 1fr}
+#game .cine-layer video,#game .inv-cine-layer video,#game .card-cine-layer video,#game .codex-cine-layer video{object-fit:contain}
+#game .journey-back{left:10px}
+
+/* 카드 도감 */
+#game .dz-frame{left:0;width:100%;margin-left:0;-webkit-mask-image:none;mask-image:none}
+#game .dz-name{left:18px;top:82px}
+#game .dz-hero blockquote{left:20px;right:20px;bottom:150px;font-size:19px}
+/* 메인: 인물이 잘리지 않게 그림은 위쪽 84%, 아래는 대사와 단추 자리 */
+#game .dz-frame{bottom:16%;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+#game .dz-frame .dz-main:not(.crop){object-position:30% top}
+#game .dz-pager{left:14px;right:14px;bottom:92px;transform:none;justify-content:space-between}
+#game .dz-hero blockquote{bottom:158px}
+#game .dz-tools{left:10px;right:12px;bottom:14px;gap:2px;align-items:center}
+#game .dossier .dz-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:58px;height:58px;padding:0;background:none;font-size:12px;text-shadow:0 1px 6px #000}
+#game .dz-tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#game .dossier .dz-tools .dz-more{width:auto;height:48px;padding:0 24px;margin-right:8px;font-size:16px;text-shadow:none;background:linear-gradient(180deg,var(--ac),var(--ac2))}
+#game .dossier .dz-tools .dz-fav{width:50px;height:50px;padding:0;background:rgba(5,9,14,.72);font-size:22px}
+#game .dz-info{padding:0 14px;grid-template-columns:minmax(0,1fr);grid-template-rows:56px 188px 52px 46px minmax(0,1fr) 128px;grid-template-areas:"h" "i" "s" "t" "b" "f"}
+#game .dz-id{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0 4px}
+#game .dz-id figure{height:176px;margin:0}
+#game .dz-id h2{font-size:23px;word-break:keep-all}
+#game .dz-id small i{font-size:12px;padding:2px 8px}
+#game .dz-id small{flex-wrap:wrap;gap:5px}
+#game .dz-star{flex-wrap:wrap}
+#game .dz-star span{flex:0 0 100%;font-size:13px}
+#game .dz-star i{font-size:17px}
+#game .dz-src{-webkit-line-clamp:3;font-size:13px}
+#game .dz-strip{gap:5px;padding-top:4px}
+#game .dz-stage b{font-size:12px;white-space:nowrap;letter-spacing:-.5px}
+#game .dossier .dz-tabs button{font-size:14px}
+#game .dz-body{gap:8px}
+#game .dz-stats{flex:0 0 112px}
+#game .dz-stats h4{font-size:12px}
+#game .dz-stats div{font-size:12px;gap:4px;white-space:nowrap}
+#game .dz-skill{gap:8px;padding:7px 4px}
+#game .dz-skill em{flex:0 0 36px;height:36px;font-size:12px}
+#game .dz-skill b{font-size:15px;word-break:keep-all}
+#game .dz-skill small{margin-left:5px;font-size:11px;padding:1px 6px}
+#game .dz-skill p{font-size:13px;word-break:keep-all}
+#game .dz-text dl{grid-template-columns:110px 1fr}
+#game .dz-arts{flex-direction:row;flex-wrap:wrap}
+#game .dossier .dz-arts button{width:calc(50% - 7px);height:210px}
+#game .dz-info footer{gap:8px;grid-template-columns:1fr 1.3fr;align-content:center}
+#game .dossier footer button{font-size:14px}
+#game .dossier footer .dz-party{grid-column:1/-1;padding:0 12px 0 14px;font-size:15px;text-align:left}
+#game .dz-party small{display:block;font-size:12px;font-weight:400;color:#aba493}
+
+/* 다듬기 */
+#game .screen-title small{letter-spacing:0;font-size:max(11px,1em)!important}
+#game .currency,#game .currency .pill{flex:0 0 auto;white-space:nowrap}
+#game .screen-title{flex:1 1 0}
+#game .side-tabs .section-label{display:none}
+#game .quickbar .quick-label{writing-mode:horizontal-tb;transform:none;rotate:none;white-space:nowrap;width:auto}
+#game .card-context,#game .card-stage-note{display:none}
+#game .card-collection-grid>*{flex:0 0 96px}
+#game .card-collection-grid>* *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game .screen[data-screen="cards"] .living-card img{transform:scale(1.66)!important;transform-origin:50% 10%;object-position:center top!important}
+#game .screen[data-screen="cards"] .living-card .card-nameplate{bottom:10px}
+#game .codex-page-tabs{display:flex;overflow-x:auto;gap:6px}
+#game .codex-page-tabs button{flex:0 0 auto;white-space:nowrap;border-radius:99px}
+#game .card-collection-grid>*{height:118px;min-height:118px}
+#game .card-collection-grid{grid-auto-rows:118px}
+#game .card-center-v4{flex:0 0 462px}
+#game .party-slot-v6 .slot-copy{left:7px;right:7px}
+#game .party-slot-v6 .slot-copy *{word-break:keep-all}
+#game .codex-view-tabs{display:flex;gap:6px;overflow-x:auto}#game .codex-view-tabs button{flex:0 0 auto;white-space:nowrap;border-radius:99px;padding:0 14px}
+#game .toast{z-index:950}
+/* 현현: 그림은 그대로, 3D 실사 동행이 있을 때만 카드 앞에 선다 */
+#game .card-stage-v4.stage-final:not(.has3d) .living-card,#game .card-stage-v4.stage-final:not(.has3d) .card-nameplate{opacity:1}
+#game .card-stage-v4.has3d .manifest-figure{inset:1% -12% 15%;-webkit-mask-image:none;mask-image:none;background-position:center bottom;opacity:1;transform:none}
+
+/* 최종현현: 뒤의 카드 원화는 어둡게 눌러 전신이 도드라지게 */
+.card-stage-v4.has3d .living-card img{filter:brightness(.34) blur(3px)}

@@ -75,6 +75,16 @@
     layout() {
       if (!this.layered) return;
       const W = this.board.clientWidth, H = this.board.clientHeight; if (!W || !H) return;
+      if (H > W) {
+        // 올려다보는 구도: 배경은 높이에 맞춰 좌우를 자르고, 보스는 발이 손패 뒤로 내려갈 만큼 크게 세운다.
+        const bgH = H * .66, bgW = bgH * 1920 / 1080;
+        for (const [sel, y0] of [['.cb-l.far', 0], ['.cb-l.mid', .30], ['.cb-l.near', .58]]) {
+          const e = this.query(sel); e.style.top = `${H * .04 + y0 * bgH}px`; e.style.width = `${bgW}px`; e.style.left = `${-(bgW - W) / 2}px`;
+        }
+        const big = this.query('.cb-bossfig'); big.style.height = `${H * .82}px`; big.style.top = `${H * .145}px`;
+        this.bossBox = { x: W * .5, y: H * .29 };
+        return;
+      }
       const imgW = W * 1.06, imgH = imgW * 1080 / 1920, top = (H - imgH) * .55;
       const place = (sel, y0) => { const e = this.query(sel); e.style.top = `${top + y0 * imgH}px`; e.style.width = `${imgW}px`; e.style.left = `${-(imgW - W) / 2}px`; };
       place('.cb-l.far', 0); place('.cb-l.mid', .30); place('.cb-l.near', .58);
@@ -110,7 +120,8 @@
       node.onerror = () => { this.failed.push(url); node.hidden = true; };
       if (url) node.src = url;
     }
-    async start({ region, companion, heat, motion, firstEncounter }) {
+    async start({ region, companion, heat, motion, firstEncounter, companionFigure }) {
+      this.figure = companionFigure || null; this.companionCast = this.figure;
       this.stop();
       this.region = region;
       this.companion = companion;
@@ -123,10 +134,14 @@
       if (motion === false) this.reduced = true;
       this.updateMotion();
       this.query('.cb-landscape').style.backgroundImage = `url("${art}${backgrounds[region] || backgrounds.yeoja}")`;
-      this.layered = !firstEncounter;
+      // 세로 화면은 첫 대면도 같은 구도를 쓴다. 보스는 실루엣으로만 보인다.
+      this.layered = !firstEncounter || innerHeight > innerWidth;
       this.game.classList.toggle('cb-layered', this.layered);
-      this.game.classList.toggle('cb-shadow', this.layered && !!this.shadow);
-      if (this.layered && this.shadow) {
+      // 세로 화면: 아인은 아래 가운데, 보스는 화면을 가득 채운다. 그림자극 무대는 가로 화면에서만 쓴다.
+      const tall = innerHeight > innerWidth, useShadow = this.layered && !!this.shadow && !tall;
+      this.game.classList.toggle('cb-shadow', useShadow);
+      this.game.classList.toggle('cb-tall', tall);
+      if (useShadow) {
         await this.shadow.start({ region, bossName: document.querySelector('#battleBossName')?.textContent || '보스', companionId: companion?.id, reduced: this.reduced });
         this.failed.push(...this.shadow.failed);
       } else if (this.layered) {
@@ -135,7 +150,8 @@
         this.picture(this.query('.cb-bossfig img'), `${L}boss-${region}.webp`, document.querySelector('#battleBossName')?.textContent || '보스');
         this.pose('idle');
         this.query('.cb-ain img').onerror = () => this.failed.push('ain');
-        const comp = this.query('.cb-companion'); comp.classList.remove('on', 'mirror'); comp.querySelector('img').removeAttribute('src');
+        const comp = this.query('.cb-companion'); comp.classList.remove('on', 'mirror', 'cb-spirit'); comp.querySelector('img').removeAttribute('src');
+        if (this.figure) { this.picture(comp.querySelector('img'), this.figure, companion?.name || '동행자'); comp.classList.add('on', 'cb-spirit'); }
         requestAnimationFrame(() => this.layout());
       }
       this.picture(this.query('.cb-boss>img'), firstEncounter ? `${art}${backgrounds[region] || backgrounds.yeoja}` : `${art}journey_v42/${region}_boss.jpg`, firstEncounter ? '아직 모습을 드러내지 않은 지역의 기척' : document.querySelector('#battleBossName').textContent);
@@ -217,7 +233,7 @@
       this.challenge.querySelector('b').textContent = intent || '';
       this.challenge.querySelector('p').textContent = challenge || '';
       const W = this.board.clientWidth, H = this.board.clientHeight;
-      const meet = { x: W * .39, y: H * .42 }, boss = this.bossBox || { x: W * .56, y: H * .32 }, ain = this.point(this.query('.cb-ain img'));
+      const meet = H > W ? { x: W * .5, y: H * .38 } : { x: W * .39, y: H * .42 }, boss = this.bossBox || { x: W * .56, y: H * .32 }, ain = this.point(this.query('.cb-ain img'));
       const btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`);
       const from = btn ? this.point(btn) : { x: ain.x, y: ain.y - H * .1 };
       this.pose(block ? 'block' : companionCard ? 'any' : ({ strike: 'strike', guard: 'guard', break: 'break' }[kind] || 'strike'));
@@ -276,24 +292,24 @@
       if (this.layered && this.shadow?.running) { this.shadow.descend(card?.id); return; }
       if (this.layered && this.running) {
         const id = String(card?.id || '').toUpperCase(), c = this.query('.cb-companion'), img = c.querySelector('img');
-        const src = id === 'C075' ? `${L}dang-0.webp` : COMPANION_CUTS.has(id) ? `${L}companions/${id}.webp` : null;
+        const src = this.figure || card?.figure3d || (id === 'C075' ? `${L}dang-0.webp` : COMPANION_CUTS.has(id) ? `${L}companions/${id}.webp` : null);
         if (src) {
-          this.picture(img, src, card?.name || '동행자'); c.classList.toggle('mirror', false); c.classList.add('on');
+          this.picture(img, src, card?.name || '동행자'); c.classList.toggle('mirror', false); c.classList.toggle('cb-spirit', !!(this.figure || card?.figure3d)); c.classList.add('on');
           const p = this.point(c); this.atlas(FX.rise, p.x, p.y, this.board.clientHeight / 900 * 2.2, this.reduced ? 200 : 1300);
         }
-        this.companionCast = id === 'C075' ? `${L}dang-2.webp` : src;
+        this.companionCast = this.figure || card?.figure3d || (id === 'C075' ? `${L}dang-2.webp` : src);
       }
     }
     stop() {
       this.running = false;
       this.cancelAnimation();
       this.shadow?.stop();
-      this.game.classList.remove('card-battle-v85', 'cb-finished', 'cb-first-encounter', 'cb-layered', 'cb-shadow');
+      this.game.classList.remove('card-battle-v85', 'cb-finished', 'cb-first-encounter', 'cb-layered', 'cb-shadow', 'cb-tall');
       this.query('.cb-clash').innerHTML = ''; this.query('.cb-fx').innerHTML = '';
     }
     diagnostics() {
       const sh = this.layered && this.shadow?.running ? this.shadow.diagnostics() : null;
-      return { version: '90.0.0', running: this.running, region: this.region, failed: [...this.failed],
+      return { version: '91.0.0', running: this.running, region: this.region, failed: [...this.failed],
         manifested: this.manifested, routes: [...this.routes], reduced: this.reduced, presentation: sh ? 'shadow' : this.layered ? 'layered' : 'cards',
         companionOnField: sh ? this.shadow.rv('comp') > .5 : !!this.query('.cb-companion.on'), shadow: sh ? { ...sh, companionShadow: this.shadow.companionShadow } : null };
     }

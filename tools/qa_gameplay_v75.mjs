@@ -15,7 +15,7 @@ const server = createServer(async (req,res) => {
 });
 await new Promise(resolve=>server.listen(4176,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width:1279,height:599}});
+const page=await browser.newPage({viewport:{width: 390, height: 844}});
 page.setDefaultTimeout(8000);
 const errors=[];
 page.on('pageerror',e=>errors.push(String(e)));
@@ -38,8 +38,9 @@ const finalChecks=await page.evaluate(()=>{
 });
 await page.locator('#cardStory').click();
 await page.waitForSelector('#cardLoreLayer.open');
-const loreChecks=await page.evaluate(()=>{const selected=window.hyCards.find(x=>x.id===window.hyState.selectedCard);return{large:document.querySelector('#cardLoreLayer img')?.getBoundingClientRect().height>200,name:!!selected&&document.querySelector('#cardLoreLayer')?.innerText.includes(selected.name),sections:['사연 기록','전승과 고증 구분','흥양기에서의 조우','획득·성장'].every(x=>document.querySelector('#cardLoreLayer')?.innerText.includes(x))}});
-await page.locator('#cardLoreLayer .lore-close').click();
+await page.locator('#cardLoreLayer [data-act="detail"]').click();await page.locator('#cardLoreLayer [data-tab="story"]').click();
+const loreChecks=await page.evaluate(()=>{const selected=window.hyCards.find(x=>x.id===window.hyState.selectedCard);return{large:[...document.querySelectorAll('#cardLoreLayer img')].some(i=>i.checkVisibility()&&i.getBoundingClientRect().height>150),name:!!selected&&document.querySelector('#cardLoreLayer')?.innerText.includes(selected.name),sections:['사연','흥양기에서의 조우','전승과 창작 구분'].every(x=>document.querySelector('#cardLoreLayer')?.innerText.includes(x))}});
+await page.locator('#cardLoreLayer [data-act="main"]').click();await page.locator('#cardLoreLayer .lore-close').click();
 
 const rewardChecks=await page.evaluate(async()=>{
   const s=window.hyState,frame=document.querySelector('#journeyFrame'),beforePaper=Number(s.itemQty.paper||0);s.bossSeals.yeoja=0;s.bossWeeklyMarks.yeoja=[];

@@ -8,7 +8,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/jav
 const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(req.url.split('?')[0]);if(p==='/favicon.ico'){res.writeHead(204);res.end();return;}const f=join(root,p==='/'?'index.html':p);res.writeHead(200,{'content-type':mime[extname(f)]||'application/octet-stream'});res.end(await readFile(f));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(4185,'127.0.0.1',r));await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width:1279,height:599}}),errors=[],results=[];
+const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],results=[];
 page.on('pageerror',e=>errors.push(String(e)));
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4185/';
 const regions=(process.env.HY_PAN_REGIONS||'yeoja,nokdong,palyoung,geogeum,naro').split(',');
@@ -54,7 +54,7 @@ const frame=page.frameLocator('#journeyFrame');
 await frame.locator('#confirmBoss').click();
 await page.waitForFunction(()=>{const w=document.querySelector('#journeyFrame').contentWindow;return w.hyPan?.state()&&!w.hyPan.state().busy;});
 const embedded=await page.evaluate(()=>{const f=document.querySelector('#journeyFrame');return {src:f.getAttribute('src'),nested:f.contentDocument.querySelectorAll('iframe').length,version:f.contentWindow.hyPan.version,party:f.contentDocument.documentElement.dataset.partyCount};});
-check(embedded.src.includes('/dungeon-flow.html?')&&embedded.nested===0&&embedded.version==='90.0.0'&&embedded.party==='5','embedded integration '+JSON.stringify(embedded));
+check(embedded.src.includes('/dungeon-flow.html?')&&embedded.nested===0&&embedded.version==='91.0.0'&&embedded.party==='5','embedded integration '+JSON.stringify(embedded));
 await page.screenshot({path:join(out,'embedded-battle.png')});
 results.push({embedded,passed:true});
 }catch(e){errors.push(String(e));}finally{await writeFile(join(out,'report.json'),JSON.stringify({results,errors},null,2));console.log(JSON.stringify({results,errors}));await browser.close();server.close();if(results.length!==regions.length+1||errors.length)process.exitCode=1;}

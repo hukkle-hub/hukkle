@@ -9,6 +9,7 @@ on:
       - "admin/**"
       - "update-client.js"
       - "tools/qa_mobile_ui.mjs"
+      - "tools/qa_state_v902.mjs"
       - "tools/qa_yeojaman_flow.mjs"
       - "tools/qa_combat_v68.mjs"
       - "tools/qa_pan.mjs"
@@ -36,6 +37,9 @@ jobs:
           cache: npm
       - run: npm install
       - run: npx playwright install --with-deps chromium
+      - run: npm run qa:truth
+      - run: npm run qa:state
+      - run: npm run qa:dossier
       - run: npm run qa:mobile
       - run: npm run qa:yeojaman
       - run: npm run qa:combat

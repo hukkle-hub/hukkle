@@ -9,7 +9,7 @@ const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
 });
 const context = await browser.newContext({
-  viewport: { width: 1279, height: 599 },
+  viewport: { width: 390, height: 844 },
   userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 Chrome/128.0 Mobile Safari/537.36',
   serviceWorkers: 'block',
 });

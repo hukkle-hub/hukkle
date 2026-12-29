@@ -9,7 +9,7 @@ const server=createServer(async(req,res)=>{try{const path=decodeURIComponent(req
 await new Promise(r=>server.listen(4176,'127.0.0.1',r));
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],report={};
+const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],report={};
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('response',r=>{if(r.url().includes('card-battle-v85')&&r.status()>=400)errors.push('asset '+r.url());});
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4176/';
@@ -43,7 +43,7 @@ try{
  await page.waitForFunction(t=>hyPan.state().turn>t&&!hyPan.state().busy,before.turn);
  check(await page.evaluate(()=>hyPan.state().knotsRemaining===6),'Counter did not resolve');
  report.viewports=[];
- for(const [width,height] of [[1280,720],[960,540],[844,390],[667,375]]){
+ for(const [width,height] of [[390,844],[360,780],[800,1280],[412,915]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(150);
   const geometry=await page.evaluate(()=>[...document.querySelectorAll('#skillGrid button,.cb-controls button,.pan-field-actions button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim(),inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};}));
   check(geometry.every(e=>e.inside&&e.hit),'Touch obstruction '+width+': '+JSON.stringify(geometry));
@@ -52,7 +52,7 @@ try{
   await page.screenshot({path:join(out,width+'-card-battle.png')});
   report.viewports.push({width,height,geometry});
  }
- await page.setViewportSize({width:1280,height:720});
+ await page.setViewportSize({width: 390, height: 844});
  // v86: 강신은 마지막 매듭에서 내린다 — 결착까지 둔다(맞는 카드가 쉬면 버티기)
  for(let i=0;i<60&&!(await page.evaluate(()=>hyPan.state().won||hyPan.state().lost));i++){
   const s=await page.evaluate(()=>hyPan.state());

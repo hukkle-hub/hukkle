@@ -8,7 +8,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'
 const server=createServer(async(req,res)=>{try{const clean=decodeURIComponent((req.url||'/').split('?')[0]);if(clean==='/favicon.ico'){res.writeHead(204);return res.end()}const file=normalize(join(root,clean==='/'?'index.html':clean));if(!(await stat(file)).isFile())throw 0;res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'});res.end(await readFile(file))}catch{res.writeHead(404);res.end('not found')}});
 await new Promise(r=>server.listen(4177,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width:1279,height:599}}),errors=[];
+const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[];
 page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 await page.goto('http://127.0.0.1:4177/',{waitUntil:'domcontentloaded'});
 const catalog=await page.evaluate(()=>{const profiles=window.hyCards.map(c=>window.hyManifestFx(c));return{cards:window.hyCards.length,profiles:profiles.length,unique:new Set(profiles.map(x=>x.signature)).size,motifs:new Set(profiles.map(x=>x.motif)).size,entrances:new Set(profiles.map(x=>x.entrance)).size,cameras:new Set(profiles.map(x=>x.camera)).size,valid:profiles.every(x=>x.sigil&&x.primary&&x.accent&&x.duration>=900&&x.duration<=1250&&x.particles>=10)}});

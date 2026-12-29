@@ -22,8 +22,8 @@ const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
 });
-// Matches the real Android landscape capture used for regression review.
-const page = await browser.newPage({ viewport: { width: 1279, height: 599 } });
+// Matches a portrait phone (v91 세로 화면).
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 page.setDefaultTimeout(5000);
 await page.route('https://ybflkszmymalhafzzdbs.supabase.co/functions/v1/hy/system/status**', route =>
   route.fulfill({
@@ -58,14 +58,14 @@ const layoutChecks = await page.evaluate(() => {
   const lowerTitleControls = ['titlePrologue', 'titleStart', 'titleNotice']
     .map(id => document.getElementById(id));
   return {
-    sixteenNine: Math.abs(game.width / game.height - 16 / 9) < 0.01,
+    portraitStage: game.height / game.width > 1.3,
     centered: Math.abs((game.left + game.right) / 2 - innerWidth / 2) < 1,
     gameInsideViewport: game.left >= -1 && game.top >= -1 &&
       game.right <= innerWidth + 1 && game.bottom <= innerHeight + 1,
     titleControlsInside: lowerTitleControls.every(inside),
     titleControlsOnArtwork: lowerTitleControls.every(el => {
       const r = el.getBoundingClientRect();
-      return r.top >= game.top + game.height * .74 && r.bottom <= game.bottom;
+      return r.top >= game.top + game.height * .6 && r.bottom <= game.bottom;
     }),
   };
 });
@@ -73,23 +73,19 @@ const layoutChecks = await page.evaluate(() => {
 const titleStabilityChecks = await page.evaluate(() => {
   const game = document.querySelector('#game').getBoundingClientRect();
   const loader = document.querySelector('#titleLoad');
-  const expected = {
-    titlePrologue:[.044,.826,.174,.088],
-    titleStart:[.392,.823,.218,.09],
-    titleNotice:[.786,.826,.162,.088],
-  };
   const targets = {};
+  const rects = [];
   let aligned = true;
   let centerHit = true;
-  for (const [id, e] of Object.entries(expected)) {
+  for (const id of ['titlePrologue', 'titleStart', 'titleNotice']) {
     const el = document.getElementById(id), r = el.getBoundingClientRect();
-    const actual = [(r.left-game.left)/game.width,(r.top-game.top)/game.height,r.width/game.width,r.height/game.height];
-    targets[id] = actual.map(x => Number(x.toFixed(4)));
-    aligned &&= actual.every((x, i) => Math.abs(x-e[i]) < .005);
-    centerHit &&= document.elementFromPoint(r.left+r.width/2,r.top+r.height/2) === el;
+    targets[id] = [(r.left-game.left)/game.width,(r.top-game.top)/game.height,r.width/game.width,r.height/game.height].map(x => Number(x.toFixed(4)));
+    aligned &&= r.width >= 44 && r.height >= 40 && rects.every(o => r.right <= o.left || r.left >= o.right || r.bottom <= o.top || r.top >= o.bottom);
+    rects.push(r);
+    centerHit &&= el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
   }
   return {
-    artwork: document.querySelector('.title-art')?.getAttribute('src') === 'assets/title_screen_v67.png',
+    artwork: document.querySelector('.title-art')?.getAttribute('src') === 'assets/portrait/title.webp',
     loaderReady: loader.classList.contains('ready'),
     loaderHidden: getComputedStyle(loader).visibility === 'hidden' && Number(getComputedStyle(loader).opacity) === 0,
     loaderAriaHidden: loader.getAttribute('aria-hidden') === 'true',
@@ -127,21 +123,21 @@ await page.evaluate(() => { window.hyState.motion = false; window.hySave(); });
 
 const homeHitGeometry = await page.evaluate(() => {
   const game = document.querySelector('#game').getBoundingClientRect();
-  const expected = {
-    map:[.179,.267], inventory:[.27,.358], cards:[.361,.449],
-    codex:[.452,.54], party:[.543,.631], shop:[.634,.722], missions:[.725,.815],
-  };
+  /* v91 세로 홈: 가방·상점·임무는 타일, 나머지는 아래 메뉴 */
+  const targets = [
+    ...['inventory','shop','missions'].map(name => [name, `.screen.active .home-hit[data-screen="${name}"]`]),
+    ...['home','map','cards','party','codex'].map(name => [name, `.screen.active .nav button[data-route="${name}"]`]),
+  ];
   const actual = {};
+  const rects = [];
   let aligned = true;
   let separated = true;
-  let previousRight = -Infinity;
-  for (const [name, target] of Object.entries(expected)) {
-    const r = document.querySelector(`.home-hit[data-screen="${name}"]`).getBoundingClientRect();
-    const span = [(r.left-game.left)/game.width,(r.right-game.left)/game.width];
-    actual[name] = span.map(value => Number(value.toFixed(4)));
-    aligned &&= Math.abs(span[0]-target[0]) < .004 && Math.abs(span[1]-target[1]) < .004;
-    separated &&= span[0] >= previousRight;
-    previousRight = span[1];
+  for (const [name, selector] of targets) {
+    const el = document.querySelector(selector), r = el.getBoundingClientRect();
+    actual[name] = [(r.left-game.left)/game.width,(r.top-game.top)/game.height].map(value => Number(value.toFixed(4)));
+    aligned &&= r.width >= 44 && r.height >= 44 && r.left >= game.left - 1 && r.right <= game.right + 1 && r.bottom <= game.bottom + 1 && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    separated &&= rects.every(o => r.right <= o.left + 1 || r.left >= o.right - 1 || r.bottom <= o.top + 1 || r.top >= o.bottom - 1);
+    rects.push(r);
   }
   return { aligned, separated, actual };
 });
@@ -160,6 +156,15 @@ let cinematicCount = 0;
 const routeFailures = [];
 const internalHeaderChecks = [];
 const minimumFontChecks = [];
+const closeSkin = async () => { if (await page.locator('#cardLoreLayer.open').count()) await page.locator('#cardLoreLayer .dz-prev').click(); };
+const goTo = async screen => {
+  await closeSkin();
+  let current = await page.locator('.screen.active').getAttribute('data-screen');
+  if (['inventory','shop','missions'].includes(screen)) {
+    if (current !== 'home') await page.locator('.screen.active .back[data-route="home"]').click();
+    await page.locator(`.screen.active .home-hit[data-screen="${screen}"]`).click();
+  } else await page.locator(`.screen.active .nav button[data-route="${screen}"]`).click();
+};
 for (let i = 0; i < 50; i++) {
   const screen = screens[i % screens.length];
   console.log(`QA route ${i + 1}/50: ${screen}`);
@@ -167,11 +172,7 @@ for (let i = 0; i < 50; i++) {
     const current = await page.locator('.screen.active').getAttribute('data-screen');
     if (current !== 'home') await page.locator('.screen.active .back[data-route="home"]').click();
   } else {
-    const current = await page.locator('.screen.active').getAttribute('data-screen');
-    const selector = current === 'home'
-      ? `.screen.active .home-hit[data-screen="${screen}"]`
-      : `.screen.active .nav button[data-route="${screen}"]`;
-    await page.locator(selector).click();
+    await goTo(screen);
   }
   await page.waitForTimeout(40);
   const active = await page.locator('.screen.active').getAttribute('data-screen');
@@ -186,11 +187,12 @@ for (let i = 0; i < screens.length; i++) {
     const game = document.querySelector('#game').getBoundingClientRect();
     const title = document.querySelector('.screen.active .screen-title').getBoundingClientRect();
     const currency = document.querySelector('.screen.active .currency').getBoundingClientRect();
-    return currency.left >= game.left + game.width * .72 && title.right + 8 <= currency.left;
+    return currency.left >= game.left + game.width * .5 && currency.right <= game.right + 1 && title.right + 8 <= currency.left;
   }));
   await page.screenshot({ path: join(root, 'qa-screenshots', `${String(i + 2).padStart(2, '0')}-${screens[i]}.png`) });
 }
 await page.evaluate(() => window.hyRoute('cards', { direct: true }));
+await page.waitForTimeout(700); // 화면 전환이 끝난 뒤에 잰다
 const cardPresentationChecks = await page.evaluate(() => {
   const hero = document.querySelector('.screen.active .card-world').getBoundingClientRect();
   const nameplate = document.querySelector('.screen.active .card-nameplate').getBoundingClientRect();
@@ -201,7 +203,7 @@ const cardPresentationChecks = await page.evaluate(() => {
   return {
     heroWidth: Math.round(hero.width),
     heroHeight: Math.round(hero.height),
-    galleryScale: hero.width >= 285 && hero.height >= 370,
+    galleryScale: hero.width >= 220 && hero.height >= 280,
     twoColumnCatalog: units.length < 2 || (Math.abs(units[0].top - units[1].top) < 2 && units[1].left > units[0].left),
     filterCollapsed: !filterSheet.classList.contains('open') && filterToggle.getAttribute('aria-expanded') === 'false',
     controlsClear: nameplate.bottom + 4 <= evolution.top,
@@ -228,7 +230,7 @@ await page.evaluate(() => window.hyRoute('codex', { direct: true }));
 const recordTaxonomyChecks = await page.evaluate(() => ({
   screenTitle: document.querySelector('.screen.active .screen-title h1')?.textContent.trim() === '기록',
   navLabel: document.querySelector('.screen.active .nav button[data-route="codex"]')?.textContent.trim() === '기록',
-  homeLabel: document.querySelector('.home-hit[data-screen="codex"]')?.getAttribute('aria-label') === '기록',
+  homeLabel: document.querySelector('.screen[data-screen="home"] .nav button[data-route="codex"]')?.textContent.trim() === '기록',
 }));
 const gradeCodexChecks = await page.evaluate(() => {
   const expected = { 잡귀:32, 하위신:26, 신령:24, 상위신:23, 대신:20 };
@@ -321,12 +323,14 @@ const waterBefore = await page.evaluate(() => Number(window.hyState.itemQty.wate
 await page.locator('#useItem').click();
 const waterAfter = await page.evaluate(() => Number(window.hyState.itemQty.water || 0));
 
-await page.locator('.screen.active .nav button[data-route="shop"]').click();
+await goTo('shop');
 const goldBefore = await page.evaluate(() => Number(window.hyState.gold || 0));
 await page.locator('#buyGood').click();
 const goldAfter = await page.evaluate(() => Number(window.hyState.gold || 0));
 
 await page.locator('.screen.active .nav button[data-route="cards"]').click();
+if (!await page.locator('#cardLoreLayer.open .dz-hero').isVisible()) throw Error('카드 메뉴가 전체 일러스트 화면으로 열리지 않음');
+await closeSkin();
 const renderedCards = await page.locator('#cardGrid [data-id]').count();
 await page.locator('#cardModeTabs [data-tab="craft"]').click();
 const craftOnlyCount = await page.locator('#cardGrid [data-id]').count();
@@ -342,7 +346,7 @@ const partyRosterChecks = await page.evaluate(() => {
   const grid=document.querySelector('#rosterGrid'),head=document.querySelector('.party-side-head'),title=head?.querySelector('b'),fit=head?.querySelector('span');
   const overlap=(a,b)=>{if(!a||!b)return true;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top};
   return {
-    twoColumns:getComputedStyle(grid).gridTemplateColumns.split(' ').length===2,
+    multiColumn:getComputedStyle(grid).gridTemplateColumns.split(' ').length>=2,
     headerClear:!overlap(title,fit),
     craftedVisible:!!grid.querySelector('[data-id="c088"]'),
     craftLockedHidden:![...grid.querySelectorAll('[data-id]')].some(el=>['c077','c066','c011','c098'].includes(el.dataset.id)),

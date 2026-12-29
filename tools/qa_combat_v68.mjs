@@ -24,7 +24,7 @@ const regions = ['yeoja','nokdong','palyoung','geogeum','naro'];
 const results = [];
 
 for (const region of regions) {
-  const page = await browser.newPage({ viewport: { width: 1279, height: 599 } });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
