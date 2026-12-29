@@ -1,5 +1,5 @@
 /* 흥양기 서비스워커 — 배포 시 __DEPLOY_SHA__가 실제 커밋 SHA로 치환됩니다. */
-const APP_VERSION = '91.0.0';
+const APP_VERSION = '92.0.0';
 const BUILD_ID = '__DEPLOY_SHA__';
 const CACHE_PREFIX = 'hy-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${APP_VERSION}-${BUILD_ID}`;
@@ -24,7 +24,7 @@ const CORE = [
   './assets/portrait/logo.webp',
   './assets/companion-3d/C075.webp',
   './assets/cards-v91/C075.webp',
-  './assets/cards-v91/C075-wide.webp',
+  './assets/cards-v91/C075-wide.webp','./assets/codex/name-brush.woff2','./assets/codex/scene-water.webp','./assets/codex/scene-hall.webp','./assets/codex/scene-dark.webp','./assets/codex/orb-water-1.webp','./assets/codex/orb-water-2.webp','./assets/codex/orb-water-3.webp','./assets/codex/orb-water-4.webp','./assets/codex/orb-hall-1.webp','./assets/codex/orb-hall-2.webp','./assets/codex/orb-hall-3.webp','./assets/codex/orb-hall-4.webp','./assets/codex/orb-dark-1.webp','./assets/codex/orb-dark-2.webp','./assets/codex/orb-dark-3.webp','./assets/codex/orb-dark-4.webp',
   './assets/hub_poster.png',
   './assets/dungeon-v75/stage-01-threshold.webp',
   './assets/dungeon-v75/stage-02-village.webp',

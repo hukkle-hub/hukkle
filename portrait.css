@@ -139,47 +139,24 @@
 
 /* 카드 도감 */
 #game .dz-frame{left:0;width:100%;margin-left:0;-webkit-mask-image:none;mask-image:none}
-#game .dz-name{left:18px;top:82px}
-#game .dz-hero blockquote{left:20px;right:20px;bottom:150px;font-size:19px}
-/* 메인: 인물이 잘리지 않게 그림은 위쪽 84%, 아래는 대사와 단추 자리 */
-#game .dz-frame{bottom:16%;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
-#game .dz-frame .dz-main:not(.crop){object-position:30% top}
-#game .dz-pager{left:14px;right:14px;bottom:92px;transform:none;justify-content:space-between}
-#game .dz-hero blockquote{bottom:158px}
-#game .dz-tools{left:10px;right:12px;bottom:14px;gap:2px;align-items:center}
-#game .dossier .dz-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:58px;height:58px;padding:0;background:none;font-size:12px;text-shadow:0 1px 6px #000}
-#game .dz-tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#game .dossier .dz-tools .dz-more{width:auto;height:48px;padding:0 24px;margin-right:8px;font-size:16px;text-shadow:none;background:linear-gradient(180deg,var(--ac),var(--ac2))}
-#game .dossier .dz-tools .dz-fav{width:50px;height:50px;padding:0;background:rgba(5,9,14,.72);font-size:22px}
-#game .dz-info{padding:0 14px;grid-template-columns:minmax(0,1fr);grid-template-rows:56px 188px 52px 46px minmax(0,1fr) 128px;grid-template-areas:"h" "i" "s" "t" "b" "f"}
-#game .dz-id{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0 4px}
-#game .dz-id figure{height:176px;margin:0}
-#game .dz-id h2{font-size:23px;word-break:keep-all}
-#game .dz-id small i{font-size:12px;padding:2px 8px}
-#game .dz-id small{flex-wrap:wrap;gap:5px}
-#game .dz-star{flex-wrap:wrap}
-#game .dz-star span{flex:0 0 100%;font-size:13px}
-#game .dz-star i{font-size:17px}
-#game .dz-src{-webkit-line-clamp:3;font-size:13px}
-#game .dz-strip{gap:5px;padding-top:4px}
-#game .dz-stage b{font-size:12px;white-space:nowrap;letter-spacing:-.5px}
-#game .dossier .dz-tabs button{font-size:14px}
-#game .dz-body{gap:8px}
-#game .dz-stats{flex:0 0 112px}
-#game .dz-stats h4{font-size:12px}
-#game .dz-stats div{font-size:12px;gap:4px;white-space:nowrap}
-#game .dz-skill{gap:8px;padding:7px 4px}
-#game .dz-skill em{flex:0 0 36px;height:36px;font-size:12px}
-#game .dz-skill b{font-size:15px;word-break:keep-all}
-#game .dz-skill small{margin-left:5px;font-size:11px;padding:1px 6px}
-#game .dz-skill p{font-size:13px;word-break:keep-all}
-#game .dz-text dl{grid-template-columns:110px 1fr}
-#game .dz-arts{flex-direction:row;flex-wrap:wrap}
-#game .dossier .dz-arts button{width:calc(50% - 7px);height:210px}
-#game .dz-info footer{gap:8px;grid-template-columns:1fr 1.3fr;align-content:center}
-#game .dossier footer button{font-size:14px}
-#game .dossier footer .dz-party{grid-column:1/-1;padding:0 12px 0 14px;font-size:15px;text-align:left}
-#game .dz-party small{display:block;font-size:12px;font-weight:400;color:#aba493}
+@font-face{font-family:'HyBrush';src:url('assets/codex/name-brush.woff2') format('woff2');font-display:swap}
+#game .dz-name{left:22px;top:84px;gap:14px}#game .dz-name b{font-family:'HyBrush',"Noto Serif KR",serif;font-weight:400;font-size:58px;line-height:.98;text-shadow:0 0 14px rgba(3,6,12,.95),0 2px 5px #000}#game .dz-name.long b{font-size:47px}#game .dz-name span{width:1.9em;padding:6px 0;text-align:center;line-height:1.15;word-break:break-all}
+/* 첫 화면: 그림이 화면 끝까지 차고, 글과 단추는 그림 위에 얹는다 */
+#game .dz-frame{bottom:0}#game .dz-frame .dz-main:not(.crop){object-position:30% top}
+#game .dossier .dz-hero:after{background:linear-gradient(180deg,rgba(4,7,11,.5),transparent 11%),linear-gradient(0deg,rgba(4,7,11,.82),rgba(4,7,11,.45) 14%,transparent 32%),linear-gradient(90deg,rgba(4,7,11,.5),transparent 24%)}
+#game .dossier .dz-prev,#game .dossier .dz-menubtn{position:absolute;top:18px;z-index:6;width:46px;height:46px;display:grid;place-items:center;background:none;border-radius:50%;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 8px rgba(0,0,0,.9))}
+#game .dossier .dz-prev{left:12px}#game .dossier .dz-menubtn{right:10px}#game .dz-prev svg,#game .dz-menubtn svg,#game .dz-pager svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#game .dz-menu{position:absolute;right:14px;top:66px;z-index:7;display:flex;flex-direction:column;min-width:140px;border-radius:12px;border:1px solid rgba(235,211,160,.3);background:rgba(8,13,21,.96);overflow:hidden}#game .dz-menu[hidden]{display:none}#game .dossier .dz-menu button{height:46px;padding:0 18px;text-align:left;font-size:15px}
+#game .dz-hero blockquote{left:24px;right:20px;bottom:156px;font-size:18px;word-break:keep-all}
+#game .dz-pager{left:16px;right:16px;bottom:90px;transform:none;justify-content:space-between}#game .dossier .dz-pager button{display:grid;place-items:center;background:rgba(5,9,14,.62)}#game .dz-pager i:not(.on){background:#cdb78d;opacity:.75}#game .dz-pager i.on{background:#9fcbff}
+#game .dz-tools{left:6px;right:12px;bottom:12px;gap:0;display:grid;grid-template-columns:repeat(4,1fr) 56px;align-items:center}
+#game .dossier .dz-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:60px;padding:0;background:none;font-size:12px;text-shadow:0 1px 6px #000}
+#game .dz-tools svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#game .dossier .dz-tools .dz-fav{justify-self:end;width:52px;height:52px;border-radius:50%;background:rgba(5,9,14,.72);color:#e9e4da}
+#game .dossier .dz-tools .dz-fav.on{color:#ff5b62}#game .dz-fav.on svg{fill:currentColor}
+
+/* 일러스트만 보기: 그림 위의 글과 단추를 모두 숨긴다 */
+#game .dossier.full :is(.dz-prev,.dz-menubtn,.dz-menu,.dz-name,blockquote,.dz-pager,.dz-tools){display:none}
 
 /* 다듬기 */
 #game .screen-title small{letter-spacing:0;font-size:max(11px,1em)!important}

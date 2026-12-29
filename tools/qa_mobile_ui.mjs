@@ -5,6 +5,9 @@ import { extname, join, normalize } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname.replace(/^\/(.:)/, '$1');
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.mp4':'video/mp4' };
+// 설치한 앱(홈 화면·APK)도 세로로 열려야 한다.
+if (JSON.parse(await readFile(join(root, 'manifest.webmanifest'), 'utf8')).orientation !== 'portrait') throw new Error('manifest.webmanifest orientation must be portrait');
+if (!(await readFile(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8')).includes('android:screenOrientation="sensorPortrait"')) throw new Error('AndroidManifest screenOrientation must be sensorPortrait');
 const server = createServer(async (req, res) => {
   try {
     const clean = decodeURIComponent((req.url || '/').split('?')[0]);
