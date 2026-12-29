@@ -8,3 +8,5 @@ android/**/build/
 qa-repeat/
 node_modules
 qa-truth/
+qa-state/
+qa-dossier/

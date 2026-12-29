@@ -9,7 +9,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/jav
 const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(req.url.split('?')[0]);if(p==='/favicon.ico'){res.writeHead(204);res.end();return;}const f=join(root,p==='/'?'index.html':p);res.writeHead(200,{'content-type':mime[extname(f)]||'application/octet-stream'});res.end(await readFile(f));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(4176,'127.0.0.1',r));
 const b=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const ctx=await b.newContext({viewport:{width:1280,height:720},recordVideo:{dir:out,size:{width:1280,height:720}}});
+const ctx=await b.newContext({viewport:{width: 390, height: 844},recordVideo:{dir:out,size:{width: 390, height: 844}}});
 const p=await ctx.newPage(),errors=[],report={};
 p.on('pageerror',e=>errors.push(String(e)));
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4176/';
@@ -39,7 +39,7 @@ try{
  await p.getByRole('button',{name:'연출 간소화',exact:true}).click();
  check(await p.evaluate(()=>hyBattleDirector.reduced),'reduced motion control');
  report.viewports=[];
- for(const [width,height] of [[1280,720],[960,540],[844,390]]){
+ for(const [width,height] of [[390,844],[360,780],[800,1280]]){
   await p.setViewportSize({width,height});await p.waitForTimeout(150);
   const checks=await p.evaluate(()=>[...document.querySelectorAll('#skillGrid .deployed-card,.director-controls button,.pan-field-actions button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent,inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};}));
   check(checks.every(c=>c.inside&&c.hit),'touch geometry '+width);report.viewports.push({width,height,checks});

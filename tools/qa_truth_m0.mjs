@@ -14,7 +14,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const server = createServer(async (req, res) => { try { const p = decodeURIComponent(req.url.split('?')[0]); if (p === '/favicon.ico') { res.writeHead(204); res.end(); return; } const f = join(root, p === '/' ? 'index.html' : p); const body = await readFile(f); res.writeHead(200, { 'content-type': mime[extname(f)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); } });
 await new Promise(r => server.listen(4189, '127.0.0.1', r)); await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const page = await browser.newPage({ viewport: { width: 800, height: 1280 } });
 const errors = [], report = {};
 page.on('pageerror', e => errors.push(String(e)));
 const origin = 'http://127.0.0.1:4189/';

@@ -1,0 +1,100 @@
+/* v91 — 이동·탐색·던전·전투의 세로 배치. 가로 규칙 위에 덮어쓴다. */
+@media (orientation:portrait){
+/* 공통 */
+body #game .topbar{left:10px;right:10px;top:10px;gap:8px}
+body #game .location{min-width:0;padding:8px 11px}
+body #game .location b{font-size:18px}
+body #game .phasebox{padding:8px 11px}
+body #game .source{display:none}
+body #game .travel,body #game .explore{left:10px;right:10px;bottom:10px;width:auto;padding:15px 16px}
+body #game .travel h2,body #game .explore h2,body #game .dungeon h2{font-size:22px}
+body #game .route-steps{grid-template-columns:1fr 1fr}
+body #game .route-step{min-height:54px}
+body #game .actions{flex-wrap:wrap}
+body #game .actions>button{flex:1 1 140px;min-height:50px}
+body #game .clue-list{flex-direction:column;gap:5px}
+body #game .explore-guide{top:114px;max-width:96%;overflow-x:auto}
+body #game .hotspot{min-width:120px;max-width:44vw;padding:0 9px 0 7px}
+body #game .spot-label{font-size:12px!important;overflow:hidden;text-overflow:ellipsis}
+body #game .invest-sheet{left:10px;right:10px;top:auto!important;bottom:10px;width:auto!important;max-height:66%}
+body #game .dungeon{left:10px;right:10px;bottom:10px;top:88px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+body #game .dungeon-main,body #game .zones{padding:13px 14px}
+body #game .zone-grid{grid-template-columns:1fr;gap:6px}
+body #game .zone{min-height:54px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 52px 8px 10px}
+body #game .zone .stage-type{margin:0}
+body #game .zone .encounter-name{margin:0;text-align:right}
+body #game .stage-sheet{width:92vw;max-height:80%;overflow:auto}
+body #game .boss-reveal{left:0;right:0;bottom:0}
+body #game .boss-copy{width:100%}
+body #game .boss-reveal .boss-copy:not(.hidden){margin:0 10px 10px;width:calc(100% - 20px)}
+body #game .boss-copy h2{font-size:28px}
+body #game .toast{width:max-content;max-width:92%}
+
+/* 전투 — 보스는 크게, 아인은 아래 가운데, 손패는 맨 아래 */
+body #game.card-battle-v85 .cb-boss{width:88%;height:44%;top:16%}
+body #game.cb-layered .cb-l.far img{filter:blur(1px) brightness(.9)}
+body #game.cb-layered .cb-bossfig{left:50%;filter:drop-shadow(0 18px 30px #000c) brightness(1.12)}
+body #game.cb-layered .cb-ain{left:50%;translate:-50% 0;bottom:362px;height:29%}
+body #game.cb-layered .cb-companion{left:0;bottom:405px;height:26%}
+body #game.cb-layered .cb-stage:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#05080ccc,transparent 17% 52%,#05080ce6 70%,#05080c)}
+body #game.cb-layered .cb-ain,body #game.cb-layered .cb-companion,body #game.cb-layered .cb-clash,body #game.cb-layered .cb-fx{z-index:3}
+/* 7성 현현: 카드 화풍 전신이 아인 뒤에 크게 떠오른다 */
+body #game.cb-layered .cb-companion.cb-spirit{left:-9%;bottom:392px;height:40%;z-index:2;filter:drop-shadow(0 0 26px #8fd8ff77)}
+body #game.cb-layered .cb-companion.cb-spirit img{animation:cb-float 4.2s ease-in-out infinite}
+@keyframes cb-float{50%{translate:0 -10px}}
+@media(prefers-reduced-motion:reduce){body #game.cb-layered .cb-companion.cb-spirit img{animation:none}}
+body #game.pan-system-active.card-battle-v85 .battle-presence{top:50px!important;width:94%!important;pointer-events:none}
+body #game.pan-system-active.card-battle-v85 .battle-presence h2{font-size:24px!important;text-shadow:0 2px 8px #000}
+body #game.pan-system-active.card-battle-v85 .knot-hud{top:100px!important;left:50%!important;translate:-50% 0!important;white-space:nowrap;padding:5px 10px!important}
+body #game.pan-system-active.card-battle-v85 .battle-intent{left:10px!important;right:10px!important;top:auto!important;bottom:310px!important;width:auto!important;padding:6px 12px!important;text-align:center!important;background:#061018c4!important}
+body #game.card-battle-v85 .cb-controls{top:8px;right:8px}
+body #game.pan-system-active.card-battle-v85 .skill-grid{left:8px!important;right:8px!important;bottom:60px!important;height:192px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,93px)!important;gap:6px!important}
+body #game.pan-system-active.card-battle-v85 .battle-skill{height:93px!important}
+body #game.pan-system-active.card-battle-v85 .skill-card-art{transform:scale(1.66);transform-origin:50% 28%}
+body #game.pan-system-active.card-battle-v85 .skill-card-copy{padding:20px 6px 6px!important}
+body #game.pan-system-active.card-battle-v85 .skill-card-copy b{font-size:13px!important}
+body #game.pan-system-active.card-battle-v85 .skill-card-copy>span{display:none!important}
+body #game.pan-system-active.card-battle-v85 #manifestSkill b{font-size:14px!important}
+body #game.pan-system-active.card-battle-v85 .player-hud{left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;height:48px;overflow:hidden;padding:0 10px!important;display:flex!important;gap:14px;align-items:center}
+body #game.pan-system-active.card-battle-v85 .player-hud>:not(.battle-head){flex:1 1 0;min-width:0;margin:0}
+body #game.pan-system-active.card-battle-v85 .player-hud .battle-head{display:none!important}
+body #game.pan-system-active.card-battle-v85 .player-meters{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;width:100%}
+body #game.pan-system-active.card-battle-v85 .pan-field-actions{left:8px!important;right:8px!important;bottom:258px!important;width:auto!important;grid-auto-flow:column;grid-auto-columns:1fr}
+body #game.pan-system-active.card-battle-v85 .combat-log,body #game.pan-system-active.card-battle-v85.cb-layered .combat-log{left:8px!important;right:8px!important;width:auto!important;top:auto!important;bottom:394px!important;max-height:36px!important;padding:3px 8px!important;text-align:center;background:#05101899!important}
+body #game.cb-layered .cb-verdict{top:36%;left:50%}
+body #game.card-battle-v85 .cb-cutin{grid-template-columns:1fr;grid-template-rows:62% 38%}
+body #game.card-battle-v85 .cb-cutin>div{padding:0 8% 6%;text-align:center}
+body #game .battle-result{width:92%}
+body #game .skill-banner{min-width:86vw}
+
+/* 이동 */
+body #game .travel.travel-cinema{inset:0;left:0;right:0;bottom:0;width:auto;padding:0}
+body #game .travel-passport{left:10px;right:10px;top:112px;width:auto;padding:9px 11px}
+body #game .travel-passport .route-steps{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px;margin-top:6px}
+body #game .travel-passport .route-step{min-height:44px;padding:5px;border-left-width:0}
+body #game .travel-passport .route-step:before,body #game .travel-passport .route-step span,body #game .travel-passport .tourism-badges,body #game .travel-passport .travel-fact{display:none}
+body #game .travel-caption{left:18px;right:18px;width:auto;bottom:236px}
+body #game .travel-controls{left:10px;right:10px;bottom:10px;grid-template-columns:1fr;gap:8px}
+body #game .travel-controls .actions{display:grid;grid-template-columns:1fr 1fr;margin:0}
+body #game .tourism-ribbon{display:none!important}
+/* 던전: 한 줄씩 세로 목록 */
+body #game .dungeon{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:auto;grid-template-columns:none}
+body #game .dungeon>*{flex:0 0 auto;width:auto;translate:none;transform:none}
+body #game .dungeon>.dungeon-main{margin-top:auto}
+body #game .dungeon-main .copy{display:none}
+body #game .dungeon .zone-grid{grid-template-columns:1fr}
+body #game .dungeon .zone{min-height:56px}
+/* 보스 소개 */
+body #game .boss-reveal .boss-copy:not(.hidden){align-self:end;justify-self:stretch;height:auto}
+/* 던전 지도 보정 */
+body #game .dungeon{top:114px}
+body #game .dungeon>.dungeon-main{margin-top:0}
+body #game .dungeon #zoneList.zone-grid{grid-template-columns:1fr 1fr!important;grid-template-areas:none!important}
+body #game .dungeon #zoneList .zone{grid-area:auto!important;min-height:92px;display:block;padding:10px;text-align:left}
+body #game .dungeon #zoneList .zone .encounter-name{margin-top:6px;text-align:left}
+/* 첫 대면: 정체는 감추고 덩치만 보인다 */
+body #game.cb-first-encounter.cb-tall .cb-bossfig img{filter:brightness(.13) saturate(.2)!important}
+body #game.cb-first-encounter.cb-tall .cb-bossfig{filter:drop-shadow(0 0 26px #9fd4e066)}
+body #game.pan-system-active.card-battle-v85.cb-first-encounter.cb-tall .battle-intent{bottom:264px!important}
+body #game.pan-system-active.card-battle-v85.cb-first-encounter.cb-tall .combat-log{bottom:366px!important;max-height:52px!important}
+}

@@ -9,6 +9,8 @@
     "qa:gameplay": "node tools/qa_gameplay_v75.mjs",
     "qa:manifest": "node tools/qa_manifest_v76.mjs",
     "qa:repeat": "node tools/qa_pan_repeat_v86.mjs",
+    "qa:dossier": "node tools/qa_dossier_v903.mjs",
+    "qa:state": "node tools/qa_state_v902.mjs",
     "qa:truth": "node tools/qa_truth_m0.mjs"
   },
   "devDependencies": {

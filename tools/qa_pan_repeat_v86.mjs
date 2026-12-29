@@ -13,7 +13,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const server = createServer(async (req, res) => { try { const p = decodeURIComponent(req.url.split('?')[0]); if (p === '/favicon.ico') { res.writeHead(204); res.end(); return; } const f = join(root, p === '/' ? 'index.html' : p); const body = await readFile(f); res.writeHead(200, { 'content-type': mime[extname(f)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); } });
 await new Promise(r => server.listen(4187, '127.0.0.1', r)); await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [], results = [];
 page.on('pageerror', e => errors.push(String(e)));
 const origin = process.env.HY_LIVE_URL || 'http://127.0.0.1:4187/';
@@ -56,16 +56,15 @@ async function play(region, policy, shots, deck = 'mixed', preset = null) {
   await open(region, false, deck, preset);
   const st0 = await page.evaluate(() => hyPan.state());
   check(st0.repeat && st0.phase === 1 && st0.knotsRemaining === 7, region + ' repeat start ' + JSON.stringify(st0));
-  /* v90 그림자극: 막이 그려지고(프레임 진행), 그림이 다 뜨고, 지역 변주가 맞고, 막 한가운데를 HUD가 덮지 않아야 한다 */
-  await page.waitForFunction(() => (hyBattleDirector.diagnostics().shadow?.frames || 0) > 8, null, { timeout: 15000 });
+  /* v91 세로 구도: 보스는 화면 절반보다 크게, 머리는 HUD에 가리지 않고, 아인은 아래 가운데 */
+  await page.waitForFunction(() => { const i = document.querySelector('.cb-bossfig img'), a = document.querySelector('.cb-ain img'); return i?.complete && i.naturalWidth && a?.complete && a.naturalWidth; }, null, { timeout: 15000 });
   const stage = await page.evaluate(() => {
-    const d = hyBattleDirector.diagnostics(), f = document.querySelector('.cb-stage .sh-canvas').getBoundingClientRect();
+    const d = hyBattleDirector.diagnostics(), box = s => document.querySelector(s).getBoundingClientRect(), boss = box('.cb-bossfig'), ain = box('.cb-ain');
     const hud = '.battle-intent,.combat-log,.player-hud,.skill-grid,.pan-field-actions,.knot-hud,.cb-controls,.battle-presence';
-    const pts = [[.5, .3], [.6, .3], [.5, .45], [.65, .45]].map(([a, b]) => document.elementFromPoint(f.left + f.width * a, f.top + f.height * b));
-    return { presentation: d.presentation, failed: d.failed, variant: d.shadow?.variant, error: d.shadow?.error, covered: pts.filter(e => e && e.closest(hud)).length, w: Math.round(f.width), h: Math.round(f.height) };
+    const head = [[.5, .06], [.5, .14]].map(([a, b]) => document.elementFromPoint(boss.left + boss.width * a, boss.top + boss.height * b));
+    return { presentation: d.presentation, failed: d.failed, covered: head.filter(e => e && e.closest(hud)).length, bossHeight: boss.height / innerHeight, ainOffset: Math.abs(ain.left + ain.width / 2 - innerWidth / 2) / innerWidth, ainMid: (ain.top + ain.height / 2) / innerHeight };
   });
-  const wantVariant = { nokdong: 'lattice', naro: 'lamps' }[region] || 'duel';
-  check(stage.presentation === 'shadow' && stage.failed.length === 0 && !stage.error && stage.variant === wantVariant && stage.covered === 0 && stage.w > 300, region + ' shadow stage ' + JSON.stringify(stage));
+  check(stage.presentation === 'layered' && stage.failed.length === 0 && stage.covered === 0 && stage.bossHeight > .6 && stage.ainOffset < .05 && stage.ainMid > .38, region + ' portrait stage ' + JSON.stringify(stage));
   let maxHeatBeforeFinal = 0, leaks = [], restViolations = 0, sawStrong = false, firstNew = null, descentAtFinal = null, heatTrail = [];
   for (let n = 0; n < 80; n++) {
     const s = await page.evaluate(() => hyPan.state());
@@ -98,9 +97,7 @@ async function play(region, policy, shots, deck = 'mixed', preset = null) {
   }
   const end = await page.evaluate(() => hyPan.state());
   const field = await page.evaluate(() => hyBattleDirector.diagnostics().companionOnField);
-  const sh = await page.evaluate(() => hyBattleDirector.diagnostics().shadow);
-  if (end.manifestUsed && /c075/i.test(end.manifestCardId || '')) check(sh?.companionShadow === 'dang-5', region + ' descended 해신 당골 casts its shadow ' + JSON.stringify(sh));
-  check(sh && sh.knots === end.knotsRemaining && sh.done === (end.won ? 'won' : end.lost ? 'lost' : null) && !sh.error, region + ' shadow follows the fight ' + JSON.stringify({ sh, knots: end.knotsRemaining }));
+  if (end.manifestUsed && /c075/i.test(end.manifestCardId || '')) check(!!field, region + ' descended 해신 당골 stands on the field ' + JSON.stringify(field));
   /* v90.1: 결과 칸은 실제로 받은 것만 — 이기면 인장, 지면 '보상 없음'. 옛 정적 4칸(원화·기억 조각)은 없어야 한다 */
   if (end.won || end.lost) {
     const grid = await page.locator('#rewardGrid').innerText().catch(() => '');

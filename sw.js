@@ -1,5 +1,5 @@
 /* 흥양기 서비스워커 — 배포 시 __DEPLOY_SHA__가 실제 커밋 SHA로 치환됩니다. */
-const APP_VERSION = '90.1.0';
+const APP_VERSION = '91.0.0';
 const BUILD_ID = '__DEPLOY_SHA__';
 const CACHE_PREFIX = 'hy-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${APP_VERSION}-${BUILD_ID}`;
@@ -18,6 +18,13 @@ const CORE = [
   './admin/card-battle-v85.js',
   './admin/shadow-stage-v90.js',
   './admin/card-battle-v85.css',
+  './portrait.css',
+  './admin/portrait-journey.css',
+  './assets/portrait/title.webp',
+  './assets/portrait/logo.webp',
+  './assets/companion-3d/C075.webp',
+  './assets/cards-v91/C075.webp',
+  './assets/cards-v91/C075-wide.webp',
   './assets/hub_poster.png',
   './assets/dungeon-v75/stage-01-threshold.webp',
   './assets/dungeon-v75/stage-02-village.webp',
