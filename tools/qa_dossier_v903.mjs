@@ -38,5 +38,13 @@ try {
   }
   check(!bad.length, '125장 모두 두 화면에서 넘침·깨짐·빈틈 없음 ' + JSON.stringify(bad.slice(0, 5)) + bad.length);
   await page.locator(L + '[data-act="detail"]').click(); await page.locator(L + '[data-act="evolve"]').click(); check(await page.evaluate(() => document.querySelector('.screen.active').dataset.screen === 'cards' && !document.querySelector('#cardLoreLayer').classList.contains('open')), '진화 버튼은 진화 화면으로 간다');
+  const G = '#cardGateLayer ';
+  await page.evaluate(() => hyRoute('home', { direct: true })); await page.locator('.screen.active .nav button[data-route="cards"]').click(); await page.locator(G + '.cg-grades').waitFor(); await page.waitForTimeout(900); await shot('gate');
+  check(await page.locator(G + '[data-grade]').count() === 5 && await page.evaluate(async () => (await (await fetch('assets/codex/gate.webp')).blob()).size > 10000), '카드 탭은 주인공과 다섯 격의 문장을 보여 준다');
+  await page.locator(G + '[data-grade="상위신"]').click(); await page.locator(L + '.dz-hero').waitFor(); const inGrade = await page.evaluate(() => hyCards.find(c => c.name === document.querySelector('#cardLoreLayer h2').textContent).grade); check(inGrade === '상위신', '고른 격의 카드가 열린다');
+  for (let i = 0; i < 25; i++) await page.locator(L + '[data-act="next"]').click(); check(await page.evaluate(() => hyCards.find(c => c.name === document.querySelector('#cardLoreLayer h2').textContent).grade) === '상위신', '앞뒤로 넘겨도 같은 격 안에서 돈다');
+  await page.locator(L + '.lore-close').click(); check(await page.locator(G + '.cg-grades').isVisible(), '도감에서 뒤로 가면 격 고르기로 돌아온다');
+  await page.evaluate(() => { hyState.obtainedCards = []; hyState.craftedCards = []; }); await page.locator(G + '.cg-back').click(); await page.locator('.screen.active .nav button[data-route="cards"]').click(); const empty = page.locator(G + '.cg-grades button.empty').first(); if (await empty.count()) { await empty.click(); check(!await page.locator('#cardLoreLayer.open').count(), '얻은 카드가 없는 격은 열리지 않는다'); }
+  await page.locator(G + '.cg-all').click(); check(await page.evaluate(() => document.querySelector('.screen.active').dataset.screen === 'cards' && !document.querySelector('#cardGateLayer').classList.contains('open')), '전체 카드 목록으로 갈 수 있다');
   check(!errors.length, '페이지 오류 0 ' + errors.slice(0, 3).join('|'));
 } catch (e) { console.error('FAIL ' + e.message, errors.slice(0, 3)); await shot('failure'); process.exitCode = 1; } finally { await browser.close(); server.close(); }

@@ -241,7 +241,7 @@
 #summonStage .nm .n{font:900 4.6vh 'Nanum Myeongjo',serif;margin-top:.7vh;text-shadow:0 2px 22px #000}
 @media(prefers-reduced-motion:reduce){#summonStage *{animation-duration:.3s!important}}
 </style>
-<link rel="stylesheet" href="./portrait-journey.css?v=92.0.0">
+<link rel="stylesheet" href="./portrait-journey.css?v=93.0.0">
 </head>
 <body>
 <div id="game" data-phase="travel">
@@ -577,7 +577,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
 (() => {
   'use strict';
 
-  const PAN_VERSION = '92.0.0';
+  const PAN_VERSION = '93.0.0';
   const KNOTS = 7;
   const HEAT_MAX = 4;
   const TEMPO = [1, .93, .85, .77, .68];
@@ -1358,4 +1358,6 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
 start();
 })();
 </script>
+<script src="../assets/ui/tap.js"></script>
+<style>button:active:not(:disabled){scale:.91;filter:brightness(1.35)}.hy-ripple{position:fixed;z-index:9999;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;border:2px solid rgba(255,226,170,.95);box-shadow:0 0 14px 4px rgba(255,200,120,.55);animation:hy-ripple .46s ease-out forwards}@keyframes hy-ripple{to{width:96px;height:96px;margin:-48px 0 0 -48px;opacity:0;border-width:1px}}</style>
 </body></html>

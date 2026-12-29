@@ -159,7 +159,8 @@ let cinematicCount = 0;
 const routeFailures = [];
 const internalHeaderChecks = [];
 const minimumFontChecks = [];
-const closeSkin = async () => { if (await page.locator('#cardLoreLayer.open').count()) await page.locator('#cardLoreLayer .dz-prev').click(); };
+// 카드 탭은 격 고르기 화면으로 열린다. 도감을 닫고, 격 고르기에서는 전체 카드 목록으로 빠져나온다.
+const closeSkin = async () => { if (await page.locator('#cardLoreLayer.open').count()) await page.locator('#cardLoreLayer .dz-prev').click(); if (await page.locator('#cardGateLayer.open').count()) await page.locator('#cardGateLayer .cg-all').click(); };
 const goTo = async screen => {
   await closeSkin();
   let current = await page.locator('.screen.active').getAttribute('data-screen');
@@ -332,7 +333,9 @@ await page.locator('#buyGood').click();
 const goldAfter = await page.evaluate(() => Number(window.hyState.gold || 0));
 
 await page.locator('.screen.active .nav button[data-route="cards"]').click();
-if (!await page.locator('#cardLoreLayer.open .dz-hero').isVisible()) throw Error('카드 메뉴가 전체 일러스트 화면으로 열리지 않음');
+if (!await page.locator('#cardGateLayer.open .cg-grades').isVisible()) throw Error('카드 메뉴가 격 고르기 화면으로 열리지 않음');
+await page.locator('#cardGateLayer [data-grade]:not(.empty)').first().click();
+await page.locator('#cardLoreLayer.open .dz-hero').waitFor();
 await closeSkin();
 const renderedCards = await page.locator('#cardGrid [data-id]').count();
 await page.locator('#cardModeTabs [data-tab="craft"]').click();
