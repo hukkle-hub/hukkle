@@ -21,6 +21,8 @@ const CORE = [
   './portrait.css',
   './card-system.js',
   './card-combat.js',
+  './assets/ui/encounters.js',
+  './admin/encounter-v96.js',
   './admin/portrait-journey.css',
   './assets/portrait/title.webp',
   './assets/portrait/logo.webp',

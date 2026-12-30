@@ -44,10 +44,10 @@ function strike(S,u,coef,o={}){const B=S.B,f=fac(u.fac,B.fac);
   const cp=T.CRIT+sum(u,'crit')+tv(u,'crit')+(u.F.has('N05')?8:0),crit=!o.quiet&&rnd(S)*100<cp;
   let v=val(S,u,'ap')*coef*fm*2/(1+dp/S.ref.dp)*(crit?T.CRIT_MULT:1)*(.95+rnd(S)*.1)*(1+(B.markT?B.mark:0)/100);
   if(B.seal&&u.hid==='봉쇄')v*=1.35;if(S.leadOn&&u===S.leader)v*=T.LEAD_HIT;const fm2=S.form;if(fm2){if(fm2.id==='rush')v*=1+fm2.v*Math.min(4,S.streak)/100;if(fm2.id==='hold'&&S.grit)v*=1+fm2.v*3/100}
-  if(S.k>=4){v*=1+tv(u,'boss')/100;if(u.F.has('R07'))v*=1.3}
+  if(S.k>S.last-3){v*=1+tv(u,'boss')/100;if(u.F.has('R07'))v*=1.3}
   if(!o.quiet){if(!u.strikes&&u.F.has('R03'))v*=1.8;u.strikes++}
   if(o.wide&&u.hid==='광역')v*=1+S.k*.1;
-  const k=S.knots[S.k];k.left-=v;let t=v;if(o.wide&&S.knots[S.k+1]&&S.k<5){S.knots[S.k+1].left=Math.max(S.knots[S.k+1].max*.15,S.knots[S.k+1].left-v);t+=v}
+  const k=S.knots[S.k];k.left-=v;let t=v;if(o.wide&&S.knots[S.k+1]&&S.k<S.last-1){S.knots[S.k+1].left=Math.max(S.knots[S.k+1].max*.15,S.knots[S.k+1].left-v);t+=v}
   S.dealt+=t;if(crit)S.crit=true;
   const l=sum(u,'leech')+(o.leech||0);if(l)heal(S,u,u,v*l/100*1.6);
   return v}
@@ -69,7 +69,7 @@ function hurt(S,u,n,main){if(!u.up)return 0;
   if(main&&S.move[2]==='break')v*=1-tv(u,'dot')/100;
   if(u.shield){const a=Math.min(u.shield,v);u.shield-=a;v-=a}
   u.hp-=v;S.taken+=v;
-  if(main){const r=(u.refT?u.ref:0)+sum(u,'reflect')+tv(u,'thorn')+(u.F.has('N11')?8:0);if(r&&S.k<7){const back=v*r/100*T.FOLLOW;S.knots[S.k].left-=back;S.dealt+=back;S.reflected+=back;if(u.hid==='반격')heal(S,u,u,back)}
+  if(main){const r=(u.refT?u.ref:0)+sum(u,'reflect')+tv(u,'thorn')+(u.F.has('N11')?8:0);if(r&&S.k<=S.last){const back=v*r/100*T.FOLLOW;S.knots[S.k].left-=back;S.dealt+=back;S.reflected+=back;if(u.hid==='반격')heal(S,u,u,back)}
     const e=u.uq&&u.uq.find(e=>e.trigger==='on_hit_taken');if(e&&u.hp>0)run(S,u,e.actions)}
   if(u.hp>0&&u.hp<u.max*.5&&!u.below){u.below=true;const e=u.uq&&u.uq.find(e=>e.trigger==='hp_below');if(e)run(S,u,e.actions)}
   fall(S,u);return v}
@@ -95,19 +95,31 @@ function run(S,u,acts){const B=S.B;for(const a of acts||[]){const wide=a.target=
   case'mark':B.mark=a.amp;B.markT=a.turns*(u.hid==='약화'?2:1);break;
   case'stack':for(const m of M)if(!m.stacks.some(s=>s.src===u.id&&s.s===a.stat))m.stacks.push({src:u.id,s:a.stat,p:a.pct,m:a.max_stack,n:0});break;
   case'sacrifice':u.hp=Math.max(1,u.hp-u.max*a.hp_pct/100);break;
-  case'execute':{const k=S.knots[S.k];if(S.k<6&&k.left>0&&k.left<k.max*a.hp_below*2/100&&rnd(S)*100<a.chance+sum(u,'exec_rate')){k.left=0;say(S,'매듭을 단번에 끊음')}break}
+  case'execute':{const k=S.knots[S.k];if(S.k<S.last&&k.left>0&&k.left<k.max*a.hp_below*2/100&&rnd(S)*100<a.chance+sum(u,'exec_rate')){k.left=0;say(S,'매듭을 단번에 끊음')}break}
   case'revive':{const d=S.A.filter(x=>!x.up);if(d.length&&(S.revives=(S.revives||0)+1)<=4){const x=d[Math.floor(rnd(S)*d.length)];x.up=true;x.hp=x.max*clamp(a.hp_pct+S.reviveHp,5,90)/100;x.rest=u.hid==='되살림'?0:1;x.b=x.b.filter(b=>b.t>900);if(u.hid==='되살림')x.b.push({s:'ap',p:30,t:4});say(S,`${x.name} 다시 일어섬`);if(x===S.leader&&S.leadOn&&S.leadBuffs.length){leadSet(S,true);say(S,'리더 효과가 다시 켜짐')}}break}
   case'summon':S.tokens.push({u,p:a.ap_pct/100*T.TOKEN,t:a.turns,name:a.token});break;
   case'explore':case'convert':S.bonus[a.op==='convert'?'드롭':a.field]=(S.bonus[a.op==='convert'?'드롭':a.field]||0)+Math.abs(a.pct||a.chance);break;
   }}}
 function setHeat(S,n){S.heat=clamp(n,0,HEAT_CAP[S.phase])}
-function nextMove(S){const o=S.opt,fav=o.favored;let pool=S.phase>=2?o.moves.concat(o.moves2||[]):o.moves,m=pool[0];const w=pool.flatMap(p=>p[2]===fav?[p,p,p,p]:[p,p,p]),l=S.trail;
+/* 귀신마다 정해진 버릇. 알아내면 다음 수를 미리 읽고 카드를 남겨 둘 수 있다. order 는 세 수의 차례 */
+const KO={strike:'힘',guard:'부름',break:'환영'},NEXT={strike:'guard',guard:'break',break:'strike'};
+const HABIT={
+  cycle:{name:'장단',text:o=>`${o.map(k=>KO[k]).join(' → ')} 차례를 되풀이한다`,next:(S,o)=>o[(S.turn-1)%3]},
+  twice:{name:'되짚기',text:o=>`${o.map(k=>KO[k]).join(' → ')} 차례인데, 같은 수를 꼭 두 번씩 낸다`,next:(S,o)=>o[((S.turn-1)>>1)%3]},
+  shy:{name:'눈치',text:()=>'꺾이면 다른 수로 바꾸고, 통하면 같은 수를 한 번 더 낸다',next:(S,o)=>{if(!S.move)return o[0];const again=!S.lastWon&&!S.held;S.held=again;return again?S.move[2]:NEXT[S.move[2]]}},
+  mirror:{name:'흉내',text:()=>'내가 낸 카드를 따라 하고, 버티면 제 차례대로 움직인다. 맞서기에는 힘, 지키기에는 부름, 끊기에는 환영으로 되받는다',next:(S,o)=>S.lastMine||o[(S.turn-1)%3]},
+  heavy:{name:'세 번째 걸음',text:o=>`${o.map(k=>KO[k]).join(' → ')} 차례이고, 세 번째 수는 언제나 강수다`,next:(S,o)=>{if(S.turn%3===0)S.strong=true;return o[(S.turn-1)%3]}},
+  feint:{name:'눈속임',text:()=>'보이는 기척이 거짓이다. 힘처럼 보이면 부름, 부름처럼 보이면 환영, 환영처럼 보이면 힘이 온다',next:(S,o)=>o[Math.floor(rnd(S)*3)],lie:true}};
+const ORDERS=[['strike','guard','break'],['strike','break','guard'],['guard','strike','break'],['guard','break','strike'],['break','strike','guard'],['break','guard','strike']];
+const HABIT_BY={잡귀:['cycle','twice'],하위신:['cycle','shy','twice'],신령:['shy','mirror','heavy'],상위신:['mirror','heavy','feint'],대신:['heavy','feint','mirror']};
+function habitOf(id,grade){const n=Number(String(id).replace(/\D/g,''))||1,L=HABIT_BY[grade]||HABIT_BY.잡귀,key=L[n%L.length],order=ORDERS[(n*5+1)%6],h=HABIT[key];return{key,order,name:h.name,text:h.text(order)}}
+function nextMove(S){if(S.opt.habit){const h=S.opt.habit,k=HABIT[h.key].next(S,h.order);S.shown=HABIT[h.key].lie?Object.keys(NEXT).find(x=>NEXT[x]===k):k;return S.opt.moves.find(m=>m[2]===k)}const o=S.opt,fav=o.favored;let pool=S.phase>=2?o.moves.concat(o.moves2||[]):o.moves,m=pool[0];const w=pool.flatMap(p=>p[2]===fav?[p,p,p,p]:[p,p,p]),l=S.trail;
   for(let k=0;k<24;k++){m=w[Math.floor(rnd(S)*w.length)];if(!(l.length>1&&l.at(-1)===m[2]&&l.at(-2)===m[2])&&m[0]!==S.move?.[0])break}l.push(m[2]);return m}
 /* 전투를 연다. party: [{id,name,faction,role,star,manifested,final,hidden}], 첫 장이 리더 */
 function leadSet(S,on){for(const[w,b]of S.leadBuffs){const i=w.b.indexOf(b);if(on&&i<0)w.b.push(b);if(!on&&i>=0)w.b.splice(i,1)}}
 function create(o){const sys=o.sys||root.HY_CARD_SYSTEM,bonds=o.bonds||root.HY_CARD_BONDS||[],A=o.party.map((p,i)=>unit(p,i,sys)),reg=o.regionRule||REGION[o.region]||{},boss=BOSS[o.region]||BOSS.yeoja;
   const pp=A.reduce((n,u)=>n+powerOf([u.ap,u.dp,u.max]),0)*5/Math.max(1,A.length),E=(o.power||Math.sqrt(boss.power*pp))/5*(o.hard||1),ref={ap:.33*E,dp:.13*E,hp:1.65*E};
-  const S={opt:o,sys,A,ref,rng:o.rng||Math.random,reg,turn:1,phase:1,k:0,knots:THICK.map(t=>({max:t*T.KNOT*ref.ap,left:t*T.KNOT*ref.ap})),heat:0,strong:false,pushOpen:false,trail:[],streak:0,companion:null,B:{fac:boss.fac,dp:ref.dp,b:[],dots:[],mark:0,markT:0,seal:0,debt:0,rage:0,miss:false,guard:0},tokens:[],bonus:{},reviveHp:0,ev:[],fell:[],woke:[],over:null,dealt:0,healed:0,taken:0,reflected:0,skip:0,bondsOn:[]};
+  const S={opt:o,sys,A,ref,rng:o.rng||Math.random,reg,turn:1,phase:1,k:0,short:!!o.thick,last:(o.thick||THICK).length-1,lastMine:null,lastWon:null,shown:null,knots:(o.thick||THICK).map(t=>({max:t*T.KNOT*ref.ap,left:t*T.KNOT*ref.ap})),heat:0,strong:false,pushOpen:false,trail:[],streak:0,companion:null,B:{fac:o.fac||boss.fac,dp:ref.dp,b:[],dots:[],mark:0,markT:0,seal:0,debt:0,rage:0,miss:false,guard:0},tokens:[],bonus:{},reviveHp:0,ev:[],fell:[],woke:[],over:null,dealt:0,healed:0,taken:0,reflected:0,skip:0,bondsOn:[]};
   S.avg=o.moves.concat(o.moves2||[]).reduce((n,m)=>n+m[1],0)/(o.moves.length+(o.moves2||[]).length);
   const perm=(L,s,p)=>{for(const u of L)if(s==='hp')u.max*=1+p/100;else if(s==='spd')u.spd*=1+p/100;else u.b.push({s,p,t:999})};
   for(const b of bonds){const L=A.filter(u=>b.cards.includes(u.id));if(L.length>1){const i=Math.min(L.length,4,b.cards.length)-2;for(const[s,v]of b.fx)perm(L,s,v[i]);S.bondsOn.push({name:b.name,n:L.length,text:bondText(b,L.length)})}}
@@ -152,13 +164,14 @@ function play(S,id){const u=id&&S.A.find(x=>x.id===id);if(S.over||(id&&(!u||!can
   for(const m of alive(S)){for(const g of m.regen){heal(S,g.src,m,g.v);g.t--}m.regen=m.regen.filter(g=>g.t>0);const r=tv(m,'regen')+(m.F.has('N12')?2:0);if(r)heal(S,m,m,m.max*r/100*.6);
     const e=S.turn%3===0&&m.uq&&m.uq.find(e=>e.trigger==='turn_end');if(e)run(S,m,e.actions);
     if(m.cd>0)m.cd--;if(m.taunt>0)m.taunt--;if(m.refT>0)m.refT--;for(const s of m.stacks)s.n=Math.min(s.m,s.n+1);for(const b of m.b)if(b.t<900)b.t--;m.b=m.b.filter(b=>b.t>0)}
+  S.lastMine=u?u.kind:null;S.lastWon=won;
   /* 매듭 */
   const k=S.knots[S.k];
-  if(S.k<6&&k.left<=0){R.untied=true;S.k++;if(u&&won){if(rnd(S)*100<tv(u,'killG')*1.5)S.skip=100;const e=u.uq&&u.uq.find(e=>e.trigger==='on_kill');if(e)run(S,u,e.actions);if(R.used==='uniq'&&u.hid==='공격')S.skip=100}
+  if(S.k<S.last&&k.left<=0){R.untied=true;S.k++;if(u&&won){if(rnd(S)*100<tv(u,'killG')*1.5)S.skip=100;const e=u.uq&&u.uq.find(e=>e.trigger==='on_kill');if(e)run(S,u,e.actions);if(R.used==='uniq'&&u.hid==='공격')S.skip=100}
     /* 끊고 남은 피해는 다음 매듭으로 이어진다 */
     const nx=S.knots[S.k],over=Math.max(0,-k.left)*T.CARRY;nx.left=Math.max(nx.max*.15,nx.left-over);
-    if(S.k===3){S.phase=2;R.phase=2}if(S.k===6){S.phase=3;R.phase=3}if(R.phase&&S.reg.peakReset)setHeat(S,S.reg.peakReset)}
-  else if(S.k===6&&won&&(S.heat>=HEAT_CAP[3]||k.left<=0)){R.finale=true;S.over='won'}
+    if(!S.short&&S.k===3){S.phase=2;R.phase=2}if(!S.short&&S.k===6){S.phase=3;R.phase=3}if(R.phase&&S.reg.peakReset)setHeat(S,S.reg.peakReset)}
+  else if(S.k===S.last&&(S.short?k.left<=0:won&&(S.heat>=HEAT_CAP[3]||k.left<=0))){R.finale=true;S.over='won'}
   else if(k.left<=0)k.left=k.max*.05;
   if(!alive(S).length)S.over='lost';
   R.dealt=S.dealt;R.healed=S.healed;R.taken=S.taken;R.crit=S.crit;R.ev=S.ev;R.fell=S.fell.map(x=>x.name);
@@ -219,6 +232,11 @@ const MOVE={strike:'맞서기',guard:'지키기',break:'끊기'};
 const bondText=(b,n)=>b.fx.map(([s,v])=>`${SN[s]} +${v[Math.min(n,4,b.cards.length)-2]}%`).join(', '),facText=n=>FACSET[n]?`공격 +${FACSET[n][0]}%, 체력 +${FACSET[n][1]}%`:'';
 function describe(x){const sk=i=>`[합을 이기면 ${x.sk.r[i]}% 확률] ${x.sk.a[i].map(act).join(', ')}`,uq=e=>e.map(t=>`[${TRG[t.trigger]}] ${t.actions.map(act).join(', ')}`);
   return{skill:[x.sk.n,x.sk.d,sk(0),sk(1),sk(2)],trait:[x.tr.n,trait(x.tr.k,x.tr.v)],leader:[x.ld.n,lead(x.ld)],uniq:[x.uq.n,x.uq.d,uq(x.uq.e[0]),uq(x.uq.e[1])],hidden:[x.hid,HIDDEN[x.kind]],move:MOVE[x.mv]}}
+/* 귀신과의 짧은 겨루기. 지역이 멀수록, 격이 높을수록 세다. bold 면 더 세게 덤비는 대신 얻는 것이 많다. */
+const GHOST={잡귀:{pow:.34,thick:[1,1,1]},하위신:{pow:.46,thick:[1,1,1]},신령:{pow:.6,thick:[1,1,2]},상위신:{pow:.8,thick:[1,2,2]},대신:{pow:1.25,thick:[1,1,2,2,2]}};
+const GMOVE={strike:['덮쳐 온다',30,'strike'],guard:['이름을 부른다',30,'guard'],break:['모습이 흐려진다',30,'break']};
+function ghostFight(o){const g=GHOST[o.grade]||GHOST.잡귀,b=BOSS[o.region]||BOSS.yeoja,sys=o.sys||root.HY_CARD_SYSTEM,pp=o.party.reduce((n,p)=>n+powerOf((sys[p.id]).stat[clamp(p.star||1,1,6)-1])*(p.manifested?T.MAN:1),0)*5/Math.max(1,o.party.length);
+  return create({...o,sys,regionRule:{},thick:g.thick,habit:o.habit||habitOf(o.id,o.grade),moves:Object.values(GMOVE),power:Math.sqrt(b.power*g.pow*g.pow*pp)*(o.bold?1.12:1),fac:o.faction})}
 /* ── 저절로 두기: 균형 점검과 '예상 승률', 자동 편성이 쓴다 ── */
 function seeded(s){s>>>=0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function auto(party,region,o={}){const b=BOSS[region]||BOSS.yeoja,d=b.dmg,r=seeded(o.seed||1),S=create({region,party,sys:o.sys,bonds:o.bonds,rng:r,hard:o.hard,power:o.power,heat:b.heat,favored:b.fav,moves:[['a',d[0],'break'],['b',d[1],'guard'],['c',d[2],'strike']],moves2:[['d',d[3],'break'],['e',d[4],'guard'],['f',d[5],'strike']]}),known=new Set(['a','b','c']),skill=o.skill??.95,comp=party.find(p=>p.manifested);
@@ -241,5 +259,5 @@ function suggest(owned,region,o={}){const sys=o.sys||root.HY_CARD_SYSTEM,bonds=o
   if(o.form)add(rest.filter(inForm),6);for(const k of['strike','guard','break'])add(rest.filter(p=>sys[p.id].mv===k),o.form?3:4);const v=pool.map(val),out=[];
   const rec=(i,c)=>{if(c.length===5){const n={},F={};let t=0,m=0;for(const j of c){const x=sys[pool[j].id];n[x.mv]=(n[x.mv]||0)+1;F[x.fac]=(F[x.fac]||0)+1;m+=inForm(pool[j]);t+=v[j]}t*=[0,.62,.86,1][Object.keys(n).length]*(Math.max(...Object.values(n))>3?.95:1);t*=1+(FACSET[Math.max(...Object.values(F))]?.[0]||0)/100;if(o.form?m>2:formOf(c.map(j=>sys[pool[j].id].kind)))t*=o.form?2:1.05;for(const z of bonds){const m=c.filter(j=>z.cards.includes(pool[j].id)).length;if(m>1)t*=1+[0,0,.04,.08,.13][Math.min(m,4)]}out.push([t,c]);return}for(let j=i;j<pool.length;j++)rec(j+1,[...c,j])};rec(keep.length,keep.map((_,i)=>i));
   if(!out.length)return owned.slice(0,5);out.sort((x,y)=>y[0]-x[0]);let best=null;const top=out.slice(0,o.wide||10);for(const[,c]of top){const P=c.map(j=>pool[j]),up=P.filter(p=>p.star>3);for(const L of up.length?up:[P[0]]){const Q=[L,...P.filter(p=>p!==L)];let w=0;for(let i=0;i<20;i++){const g=auto(Q,region,{seed:i*61+3,skill:.85,sys,bonds,hard:o.hard||1.15});w+=g.won+g.hp/400}if(!best||w>best[0])best=[w,Q]}}return best[1]}
-root.HYCombat={affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
+root.HYCombat={HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
 })(typeof window!=='undefined'?window:globalThis);
