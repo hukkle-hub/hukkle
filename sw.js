@@ -1,5 +1,5 @@
 /* 흥양기 서비스워커 — 배포 시 __DEPLOY_SHA__가 실제 커밋 SHA로 치환됩니다. */
-const APP_VERSION = '94.0.0';
+const APP_VERSION = '95.0.0';
 const BUILD_ID = '__DEPLOY_SHA__';
 const CACHE_PREFIX = 'hy-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${APP_VERSION}-${BUILD_ID}`;
@@ -20,6 +20,7 @@ const CORE = [
   './admin/card-battle-v85.css',
   './portrait.css',
   './card-system.js',
+  './card-combat.js',
   './admin/portrait-journey.css',
   './assets/portrait/title.webp',
   './assets/portrait/logo.webp',

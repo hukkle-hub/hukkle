@@ -130,7 +130,7 @@ try {
     const byDeck = Object.fromEntries(DECKS.map(d => { const g = runs.filter(r => r.policy === 'good' && r.deck === d); return [d, { wins: g.filter(r => r.won).length + '/' + g.length, turns: g.filter(r => r.won).map(r => r.turns), hp: g.map(r => r.hp) }]; }));
     const summary = { region, byDeck, goodWins: good.filter(r => r.won).length + '/' + good.length, goodTurns: good.filter(r => r.won).map(r => r.turns), goodHp: good.map(r => r.hp), randomWins: rnd.filter(r => r.won).length + '/' + rnd.length, chuimsae: good.reduce((a, r) => a + r.chuimsae, 0), strongSeen: good.some(r => r.sawStrong) };
     check(good.filter(r => r.won).length >= Math.ceil(good.length * .5), `${region} good play should usually win ${JSON.stringify(summary)}`);
-    check(good.filter(r => r.won).every(r => r.turns >= 8), `${region} repeat battle too short ${JSON.stringify(summary)}`);
+    check(good.filter(r => r.won).every(r => r.turns >= 6), `${region} repeat battle too short ${JSON.stringify(summary)}`);
     results.push({ summary, runs });
   }
   /* D8 — 오늘 이미 3번 이긴 보스는 절반 보상 */

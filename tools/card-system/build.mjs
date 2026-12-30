@@ -1,5 +1,5 @@
-/* 카드 체계 만들기: node build.mjs [--tune]  → ../../card-system.js, sheet.json */
-import fs from 'node:fs';import {TRAITS,KITS,BONDS,RENAME} from './author.mjs';import {unit,fight,R} from './engine.mjs';
+/* 사람이 쓴 원본(author.mjs, master-db.json)을 카드마다의 수치로 펼친다. 전투 규칙은 ../../card-combat.js 에 있다. */
+import fs from 'node:fs';import {TRAITS,KITS,BONDS,RENAME} from './author.mjs';
 const html=fs.readFileSync('../../index.html','utf8').split('\n'),ln=html.find(l=>l.startsWith('const cards=['));
 const live=(new Function(ln+';return cards'))(),grades=(new Function(html.find(l=>l.startsWith('const CARD_GRADE_IDS='))+';return CARD_GRADE_IDS'))();
 const db=Object.fromEntries(JSON.parse(fs.readFileSync('master-db.json')).map(r=>[r.id,r]));
@@ -25,7 +25,7 @@ const base=live.map(c=>{const id=c.sourceId,r=db[id],kit=KITS[id],h=HAND.include
  return{id,name:c.name,faction:c.faction,role:c.role,grade:g,lean,spd,per:PERSONA[g],ro,
   skill:{name:h?h[0]:clean(kit?kit.skill:r.skill),type:kit?kit.type:r.skill_type,rate:kit?kit.rate:r.skill_rate,coef:Number(kit?kit.coef:r.skill_coef),desc:kit?kit.desc:r.skill_desc},
   trait:{...traits[id],name:h?h[2]:traits[id].name},leader:{name:h?h[3]:RENAME[id]?.[0]||clean(L.text||r.leader_bonus),ops:L.ops},uniq:{name:h?h[5]:RENAME[id]?.[1]||clean(u.name),text:TEXT[id]||u.text,effects:tidy(u.effects)},flavor:kit?kit.flavor:r.flavor}});
-const S={AOE:.28,BDP:26,BAP:16,DEB:22,SG:30,SP:34,SUM:30,SUA:12,CDP:18,SPG:26,REV:35};
+const S={AOE:.5,BDP:26,BAP:16,DEB:22,SG:30,SP:34,SUM:30,SUA:12,CDP:18,SPG:26,REV:35};
 const SUP={buff:4,debuff:4,heal:4,summon:4,revive:3};
 const STEP=[1,1,1.15,1.15,1.15,1.3],RATE=[0,0,2,2,2,4];
 export function skillAt(k,star,q=1){const m=STEP[star-1]*q,c=(k.coef||1.2)*m,p=v=>Math.round(v*m),t=k.type,o=(...a)=>a;
@@ -39,8 +39,4 @@ const NOSCALE=new Set(['explore','cleanse','dispel','taunt','barrier','sacrifice
 export function scaleActs(acts,s){return acts.map(a=>{if(NOSCALE.has(a.op))return a;const b={...a};if(b.coef!=null){const wide=b.target==='party'||b.target==='ally_all';b.coef=Math.round(b.coef*s*(b.op==='heal'&&wide?.26:b.op==='regen'&&wide?.6:b.op==='dmg'&&b.target==='enemy_all'?.75:1)*100)/100}for(const k of['pct','chance','amp','ap_pct','hp_pct'])if(b[k]!=null){const v=Math.round(b[k]*s);b[k]=(k==='pct'&&!v)?Math.sign(b[k]):k==='chance'?Math.min(90,v):k==='hp_pct'?Math.min(90,v):v}if(b.op==='revive')b.hp_pct=Math.max(12,Math.round(a.hp_pct*.4));return b})}
 export function statAt(b,star,n=1){const t=TIER[star-1],p=b.per*n;return{ap:Math.round(t[0]*b.ro.ap*b.lean.ap*p),dp:Math.round(t[1]*b.ro.dp*b.lean.dp*p),hp:Math.round(t[2]*b.ro.hp*b.lean.hp*p),spd:t[4]+b.spd+b.ro.spd,cost:Math.round(t[3]*b.per)}}
 export function cardAt(b,star,q={}){const s=q.s||1;return{name:b.name,faction:b.faction,role:b.role,stat:statAt(b,star,(q.n||1)*(1+((q.g||1)-1)*(star-1)/5)),skill:skillAt(b.skill,star,q.k||1),trait:star>=2?{k:b.trait.k,v:Math.max(1,Math.round(b.trait.v*(q.t||1)))}:null,uniq:star>=5?{effects:b.uniq.effects.map(e=>({...e,actions:scaleActs(e.actions,s*(star===6?1.2:1))}))}:null}}
-const F=['당','물','저승'];
-function neutral(f,star,role='밸런스',m=1){const t=TIER[star-1],r=RS[role];return{name:'n',faction:f,role,stat:{ap:t[0]*r.ap*m,dp:t[1]*r.dp*m,hp:t[2]*r.hp*m,spd:t[4]+r.spd},skill:{actions:[{op:'dmg',coef:1.4,target:'enemy_one'}],rate:12},uniq:star>=5?{effects:[{trigger:'on_cast',actions:[{op:'dmg',coef:1.7,target:'enemy_one'}]}]}:null}}
-export function rate(b,star,q,n,m=1,seed=1){const c=cardAt(b,star,q),o=F.filter(f=>f!==b.faction),N=neutral;let w=0,t=0;
- for(let i=0;i<n;i++){const A=[c,N(b.faction,star,b.role==='탱커'?'암살자':'탱커'),N(b.faction,star),N(o[0],star),N(o[1],star)].map(d=>unit(d,0)),B=[N(F[i%3],star,'밸런스',m),N('당',star,'탱커',m),N('물',star,'밸런스',m),N('저승',star,'밸런스',m),N(F[(i+1)%3],star,'암살자',m)].map(d=>unit(d,1));const r=fight(A,B,seed*7919+i*104729);w+=r.w;t+=r.t}return{w:w/n,t:t/n}}
 export {base,BONDS,live};

@@ -1,1 +1,0 @@
-import {base,rate} from './build.mjs';for(const[st,ms]of[[1,[.94,.97,1,1.03]],[6,[1.0,1.05,1.1,1.15,1.2]]])for(const m of ms){const v=base.map(b=>rate(b,st,{},60,m).w).sort((a,b)=>a-b);console.log(st,m,'중앙',v[62].toFixed(2),'10%',v[12].toFixed(2),'90%',v[112].toFixed(2))}
