@@ -260,7 +260,7 @@ const gradeCodexChecks = await page.evaluate(() => {
     normalPoolsExcludeDaesin: ['yeoja','nokdong','palyoung','geogeum','naro'].every(region => window.hyJourneyCardPool(region).every(card => card.grade !== '대신')),
     sevenDungeonPools: ['yeoja','nokdong','palyoung','geogeum','naro'].every(region => window.hyJourneyDungeonEncounters(region).length === 7 && window.hyJourneyDungeonEncounters(region).every(pool => pool.length > 0)),
     repeatableDaesin: Object.values(timeSamples).every(Boolean) && window.hyDaesinRaidStatus('yeoja', new Date('2030-01-02T22:15:00Z')).repeatable === true && !('claimed' in window.hyDaesinRaidStatus('yeoja', new Date('2030-01-02T22:15:00Z'))),
-    finalSkillRolls: window.hyRollFinalSkills(window.hyCards[0], () => .9).length === 2 && window.hyRollFinalSkills(window.hyCards[0], (() => { let first=true; return () => first ? (first=false,0) : .2; })()).length === 3,
+    finalSkillRolls: (() => { const c = window.hyCards[0], T = window.hyFinalTraits, roll = v => window.hyRollFinalSkills(c, () => v); let rare = 0, seed = 7; const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 20000; i++) rare += window.hyRollFinalSkills(c, rng).filter(x => T[x].rare).length; return roll(.9).length === 2 && new Set(roll(.9)).size === 2 && roll(.01).every(x => T[x].rare) && Math.abs(rare / 40000 - .05) < .006; })(),
     scheduledTimesOpen: Object.values(timeSamples).every(Boolean),
   };
 });

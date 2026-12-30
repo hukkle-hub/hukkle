@@ -36,6 +36,10 @@ const finalChecks=await page.evaluate(()=>{
   const s=window.hyState,c=window.hyCards.find(x=>x.id==='c071'),skills=window.hyFinalSkills(c),region=window.hyHomeRegionForCard(c);
   return{stage:s.cardStages[c.id],final:s.finalCards.includes(c.id),skills:skills.length,unique:new Set(skills.map(x=>x.id)).size,seals:s.bossSeals[region],button:document.querySelector('#cardEvolve')?.textContent};
 });
+await page.locator('#manifestResult [data-mr="ok"]').click();
+const again=await page.evaluate(()=>{const s=window.hyState,c=window.hyCards.find(x=>x.id==='c071'),region=window.hyHomeRegionForCard(c),T=window.hyFinalTraits,first=[...s.finalSkillRolls.c071],r={};r.blocked=window.hyUnlockFinal(c)===false;s.bossSeals[region]=6;s.cardFragments.c071=20;window.hyUnlockFinal(c,()=>.01);r.spent=s.bossSeals[region]===3&&s.cardFragments.c071===10;r.waiting=JSON.stringify(s.finalSkillRolls.c071)===JSON.stringify(first)&&s.finalPending.c071.every(x=>T[x].rare);r.hidden=s.finalHidden.includes('c071');r.twice=window.hyUnlockFinal(c)===false;return r});
+await page.locator('#manifestResult [data-mr="new"]').click();
+again.changed=await page.evaluate(()=>window.hyState.finalSkillRolls.c071.every(x=>window.hyFinalTraits[x].rare)&&!window.hyState.finalPending.c071&&window.hyFinalSkills(window.hyCards.find(x=>x.id==='c071')).length===3&&!document.querySelector('#manifestResult'));
 await page.locator('#cardStory').click();
 await page.waitForSelector('#cardLoreLayer.open');
 await page.locator('#cardLoreLayer [data-act="detail"]').click();await page.locator('#cardLoreLayer [data-tab="story"]').click();
@@ -51,8 +55,8 @@ const rewardChecks=await page.evaluate(async()=>{
   return{seals:s.bossSeals.yeoja,weeks:s.bossWeeklyMarks.yeoja.length,paper:Number(s.itemQty.paper||0)-beforePaper,fragments:s.cardFragments.c001,bossOwned:s.obtainedCards.includes(window.hyRegionBossCard.yeoja),bossStage:s.cardStages[window.hyRegionBossCard.yeoja]};
 });
 
-const report={assetChecks,finalChecks,loreChecks,rewardChecks,errors};
+const report={again,assetChecks,finalChecks,loreChecks,rewardChecks,errors};
 console.log(JSON.stringify(report));
 await browser.close();server.close();
-const pass=assetChecks.every(Boolean)&&finalChecks.stage===6&&finalChecks.final&&[2,3].includes(finalChecks.skills)&&finalChecks.unique===finalChecks.skills&&finalChecks.seals===0&&Object.values(loreChecks).every(Boolean)&&rewardChecks.seals===2&&rewardChecks.weeks===1&&rewardChecks.paper===10&&rewardChecks.fragments>=10&&rewardChecks.bossOwned&&rewardChecks.bossStage===6&&!errors.length;
+const pass=Object.values(again).every(Boolean)&&assetChecks.every(Boolean)&&finalChecks.stage===6&&finalChecks.final&&[2,3].includes(finalChecks.skills)&&finalChecks.unique===finalChecks.skills&&finalChecks.seals===0&&Object.values(loreChecks).every(Boolean)&&rewardChecks.seals===2&&rewardChecks.weeks===1&&rewardChecks.paper===10&&rewardChecks.fragments>=10&&rewardChecks.bossOwned&&rewardChecks.bossStage===6&&!errors.length;
 if(!pass)process.exit(1);
