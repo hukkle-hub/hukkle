@@ -24,6 +24,7 @@ const CORE = [
   './assets/ui/encounters.js',
   './admin/encounter-v96.js',
   './admin/portrait-journey.css',
+  './admin/battle-v97.css',
   './assets/portrait/title.webp',
   './assets/portrait/logo.webp',
   './assets/companion-3d/C075.webp',

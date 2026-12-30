@@ -48,7 +48,7 @@ try{
   await page.setViewportSize({width,height});await page.waitForTimeout(150);
   const geometry=await page.evaluate(()=>[...document.querySelectorAll('#skillGrid button,.cb-controls button,.pan-field-actions button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim(),inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};}));
   check(geometry.every(e=>e.inside&&e.hit),'Touch obstruction '+width+': '+JSON.stringify(geometry));
-  check(await page.locator('#manifestSkill').isVisible(),'Manifest control hidden');
+  check(await page.locator('#manifestSkill').isVisible()===await page.locator('#manifestSkill').isEnabled(),'Manifest control must show only when ready');
   check(await page.locator('.battle-actors').evaluate(e=>getComputedStyle(e).display==='none'),'Old actors visible');
   await page.screenshot({path:join(out,width+'-card-battle.png')});
   report.viewports.push({width,height,geometry});
