@@ -319,3 +319,29 @@
 
 /* 최종현현: 뒤의 카드 원화는 어둡게 눌러 전신이 도드라지게 */
 .card-stage-v4.has3d .living-card img{filter:brightness(.34) blur(3px)}
+
+/* ── v98 도감: 시안의 비율로. 이름과 글은 작게, 그림이 넓게 보이도록 ── */
+#game .dz-name{left:20px;top:80px;gap:12px}#game .dz-name b{font-size:47px}#game .dz-name.long b{font-size:39px}#game .dz-name span{transform:scale(.86);transform-origin:50% 0}
+#game .dz-hero blockquote{font-size:16px;line-height:1.55;bottom:150px;left:22px}
+#game .dossier .dz-pager button,#game .dossier .dz-pager button:focus{background:rgba(5,9,14,.62);width:44px;height:44px}
+#game .dz-frame .dz-main.tall{object-fit:cover;object-position:46% 30%}
+#game .dossier.main .dz-frame .dz-main.tall{transform-origin:50% 40%}
+/* 상세보기: 기술마다 두세 줄, 숨 쉴 틈 */
+#game .dz-skill{padding:.55em 0;gap:.7em}#game .dz-skill p{font-size:.94em;line-height:1.5;color:#c9c3b5;margin:0}#game .dz-skill h4{margin-bottom:.15em}
+/* 전체 카드 목록 */
+#game #cardBookLayer{position:absolute;inset:0;z-index:890;display:none;flex-direction:column;padding:0 12px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(120% 46% at 50% 0,color-mix(in srgb,var(--c,#e2c48c) 15%,#0a111b),#070b11 70%);color:#efe9dc;overflow:hidden}#game #cardBookLayer.open{display:flex;animation:cg-fade .25s both}
+#game #cardBookLayer :is(button){border:0;color:inherit;font-family:inherit;cursor:pointer;transition:transform .12s,filter .12s}#game #cardBookLayer button:active{transform:scale(.95);filter:brightness(1.3)}
+#game #cardBookLayer svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#game #cardBookLayer header{flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(235,211,160,.25)}#game #cardBookLayer header h3{margin:0;font:700 20px "Noto Serif KR",serif}#game #cardBookLayer header button{width:44px;height:44px;display:grid;place-items:center;background:none}
+#game .bk-grades{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;border-bottom:1px solid rgba(235,211,160,.18)}#game #cardBookLayer .bk-grades button{height:52px;padding:0;background:none;color:#a39d8f;position:relative}#game .bk-grades b{display:block;font:700 14.5px/1.3 "Noto Serif KR",serif}#game .bk-grades small{font-size:11.5px;opacity:.85}#game #cardBookLayer .bk-grades .on{color:var(--g)}#game .bk-grades .on:after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:2px;background:var(--g);box-shadow:0 0 10px var(--g)}
+#game .bk-bar{flex:0 0 auto;display:flex;gap:6px;padding:10px 0;overflow-x:auto;scrollbar-width:none}#game #cardBookLayer .bk-bar button{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:36px;padding:0 11px;border-radius:18px;border:1px solid rgba(235,211,160,.2);background:rgba(8,13,21,.7);font-size:13px;color:#c9c3b5}#game .bk-bar img{width:19px;height:19px;border-radius:50%}#game #cardBookLayer .bk-bar .on{border-color:#e2c48c;color:#ffe9bf;background:rgba(120,88,38,.34)}#game #cardBookLayer .bk-own{margin-left:auto}
+#game .bk-grid{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start;padding:2px 1px 14px;scrollbar-width:none;container-type:inline-size}
+#game #cardBookLayer .bk-card{position:relative;height:46cqw;min-width:0;padding:0;border-radius:11px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--g) 62%,#2a2418);background:#0b1019;box-shadow:0 5px 14px #0008}
+#game .bk-pic{position:absolute;inset:0;overflow:hidden}#game .bk-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}#game .bk-pic img.crop{left:50%;right:auto;width:var(--cw);transform:translateX(-50%)}
+#game .bk-card:after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(#0000,#05080ee6 72%)}
+#game .bk-name{position:absolute;z-index:2;left:4px;right:4px;bottom:7px;text-align:center}#game .bk-name b{display:block;font:700 14.5px/1.25 "Noto Serif KR",serif;color:#fdf4de;text-shadow:0 1px 5px #000;word-break:keep-all}#game .bk-name small{font-size:10.5px;letter-spacing:.02em;color:#f0c66e}
+#game .bk-el{position:absolute;z-index:2;left:6px;top:6px;width:23px;height:23px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px #000a,0 2px 6px #000a}#game .bk-el img{width:100%;height:100%;display:block}#game .bk-tag{position:absolute;z-index:2;right:5px;top:6px;padding:3px 7px;border-radius:8px;background:#0d2a4ce0;border:1px solid #6fa8e6;color:#d7eaff;font:700 11px/1.1 system-ui,sans-serif}
+#game #cardBookLayer .bk-card.no{border-color:#2b303a}#game .bk-card.no .bk-pic img{filter:brightness(.13) saturate(0) contrast(1.2)}#game .bk-card.no .bk-name b,#game .bk-card.no .bk-name small{color:#747b88}#game .bk-card.shake{animation:cg-no .3s}
+#game .bk-none{grid-column:1/-1;text-align:center;color:#a39d8f;padding:60px 0}
+#game #cardBookLayer footer{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-top:9px;border-top:1px solid rgba(235,211,160,.16)}#game #cardBookLayer footer button{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:11px;border:1px solid rgba(214,160,76,.55);background:rgba(20,15,9,.8);font:700 16px "Noto Serif KR",serif;color:#f3dcae}#game #cardBookLayer footer button+button{border-color:#4f86c9;background:linear-gradient(#173a66,#0d2140);color:#e6f1ff}
+@media (min-width:600px){#game .bk-grid{grid-template-columns:repeat(5,1fr);gap:12px}#game #cardBookLayer .bk-card{height:28cqw}#game .bk-name b{font-size:17px}#game .bk-grades b{font-size:17px}#game .dz-name b{font-size:66px}#game .dz-name.long b{font-size:54px}}
