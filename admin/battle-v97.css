@@ -148,6 +148,7 @@ html body #game#game#game.cb-tall .cb-challenge{display:none!important}
 html body #game#game#game.cb-tall:not(.cb-first-encounter) .combat-log.said{animation:v97said 5.2s ease both}
 @keyframes v97said{0%{opacity:0}5%,82%{opacity:1}100%{opacity:0}}
 html body #game#game#game.cb-tall:has(#panChuimsae:not([hidden])) .combat-log{right:128px!important}
+html body #game#game#game.cb-tall .toast{top:auto!important;bottom:calc(var(--cards) + 104px)!important}
 /* 부딪치는 동안 글씨는 물러난다 */
 html body #game#game#game.cb-tall :is(.battle-intent,.combat-log){transition:opacity .18s}
 html body #game#game#game.cb-tall [data-card-action] :is(.battle-intent,.combat-log){opacity:0!important;animation:none!important}
