@@ -84,6 +84,11 @@
 #game .card-world{height:100%;width:auto;max-width:92%;max-height:none}
 #game .evolution-strip-v4{bottom:56px;overflow-x:auto}
 #game .card-info-v4{flex:0 0 auto;overflow:visible}
+/* 제작: 그림은 작게, 드는 재료가 한 화면에 */
+#game .cards-layout-v4.craft .card-center-v4{height:250px;min-height:0;flex:0 0 250px}
+#game .cards-layout-v4.craft .card-stage-v4{top:58px;bottom:62px}
+#game .cards-layout-v4.craft .evolution-strip-v4,#game .cards-layout-v4.craft .card-context,#game .cards-layout-v4.craft .card-stage-note,#game .cards-layout-v4.craft .card-nameplate{display:none}
+#game .card-stage-actions button:disabled{background:#1b2027!important;color:#9b968a!important;border:1px solid #5a5240!important;box-shadow:none!important}
 
 /* 기록 */
 #game .codex-layout-v5{height:auto!important;max-height:none!important;overflow:auto;display:flex}

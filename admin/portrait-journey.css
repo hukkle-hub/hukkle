@@ -34,12 +34,26 @@ body #game .toast{width:max-content;max-width:92%}
 body #game.card-battle-v85 .cb-boss{width:88%;height:44%;top:16%}
 body #game.cb-layered .cb-l.far img{filter:blur(1px) brightness(.9)}
 body #game.cb-layered .cb-bossfig{left:50%;filter:drop-shadow(0 18px 30px #000c) brightness(1.12)}
-body #game.cb-layered .cb-ain{left:50%;translate:-50% 0;bottom:362px;height:29%}
-body #game.cb-layered .cb-companion{left:0;bottom:405px;height:26%}
+/* 아인은 왼쪽 곁에서 굿을 하고, 겨루는 카드는 보스 앞 오른쪽에 선다 */
+body #game.cb-layered .cb-ain{left:22%;translate:-50% 0;bottom:362px;height:27%}
+.cb-prop{position:absolute;pointer-events:none;opacity:0;transition:opacity .35s}.cb-prop svg{display:block;width:100%;height:auto;overflow:visible}
+.cb-ain:not([data-rite=""]) .cb-prop{opacity:1}
+.cb-prop[data-id=call]{left:14%;top:4%;width:32%}.cb-prop[data-id=raise]{left:74%;top:-24%;width:36%}.cb-prop[data-id=knots]{left:0;top:18%;width:101%}.cb-prop[data-id=wash]{left:76%;top:-6%;width:62%}.cb-prop[data-id=road]{left:86%;top:0;width:120%}
+.cb-prop{filter:drop-shadow(0 3px 6px #000a)}.cb-prop[data-id=raise]{filter:drop-shadow(0 0 9px #ffd98a99)}.cb-prop[data-id=road]{filter:drop-shadow(0 0 8px #ffe0a066)}
+.cb-prop .bells{transform-origin:60px 4px;animation:cbBell 2.4s ease-in-out infinite}@keyframes cbBell{0%,46%,100%{transform:none}8%{transform:rotate(16deg)}16%{transform:rotate(-14deg)}24%{transform:rotate(10deg)}32%{transform:rotate(-6deg)}}
+.cb-prop .paper{animation:cbPaper 3.4s ease-in-out infinite}@keyframes cbPaper{50%{transform:translateY(-12px)}}
+.cb-prop .drops{animation:cbDrops 2.2s ease-in infinite}@keyframes cbDrops{from{transform:translateY(-14px);opacity:0}30%{opacity:.95}to{transform:translateY(60px);opacity:0}}
+.cb-motion-name{position:absolute;z-index:4;left:22%;bottom:calc(362px + 27.6%);translate:-50% 0;padding:2px 10px;border-radius:999px;background:#0b1118b8;color:#f3dfae;font:700 13px/1.5 "Noto Serif KR",serif;white-space:nowrap;display:none}
+body #game.cb-layered.cb-tall .cb-motion-name{display:block}
+.cb-front{position:absolute;z-index:3;right:12%;bottom:418px;height:17%;aspect-ratio:3/4.2;border-radius:9px;overflow:hidden;border:2px solid #d9b45c;box-shadow:0 10px 26px #000b,0 0 18px #ffcf6b55;opacity:0;transform:translateY(26px) rotate(3deg);transition:opacity .25s,transform .25s;display:none}
+.cb-front img{width:100%;height:100%;object-fit:cover}.cb-front.on{opacity:1;transform:rotate(3deg)}
+body #game.cb-layered.cb-tall .cb-front{display:block}
+.cb-reduced .cb-prop *{animation:none!important}@media(prefers-reduced-motion:reduce){.cb-prop *{animation:none!important}}
+body #game.cb-layered .cb-companion{left:auto;right:0;bottom:405px;height:26%}
 body #game.cb-layered .cb-stage:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#05080ccc,transparent 17% 52%,#05080ce6 70%,#05080c)}
 body #game.cb-layered .cb-ain,body #game.cb-layered .cb-companion,body #game.cb-layered .cb-clash,body #game.cb-layered .cb-fx{z-index:3}
 /* 7성 현현: 카드 화풍 전신이 아인 뒤에 크게 떠오른다 */
-body #game.cb-layered .cb-companion.cb-spirit{left:-9%;bottom:392px;height:40%;z-index:2;filter:drop-shadow(0 0 26px #8fd8ff77)}
+body #game.cb-layered .cb-companion.cb-spirit{left:auto;right:-6%;bottom:392px;height:40%;z-index:2;filter:drop-shadow(0 0 26px #8fd8ff77)}
 body #game.cb-layered .cb-companion.cb-spirit img{animation:cb-float 4.2s ease-in-out infinite}
 @keyframes cb-float{50%{translate:0 -10px}}
 @media(prefers-reduced-motion:reduce){body #game.cb-layered .cb-companion.cb-spirit img{animation:none}}

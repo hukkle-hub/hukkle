@@ -65,7 +65,7 @@ async function play(region, policy, shots, deck = 'mixed', preset = null) {
     const head = [[.5, .06], [.5, .14]].map(([a, b]) => document.elementFromPoint(boss.left + boss.width * a, boss.top + boss.height * b));
     return { presentation: d.presentation, failed: d.failed, covered: head.filter(e => e && e.closest(hud)).length, bossHeight: boss.height / innerHeight, ainOffset: Math.abs(ain.left + ain.width / 2 - innerWidth / 2) / innerWidth, ainMid: (ain.top + ain.height / 2) / innerHeight };
   });
-  check(stage.presentation === 'layered' && stage.failed.length === 0 && stage.covered === 0 && stage.bossHeight > .6 && stage.ainOffset < .05 && stage.ainMid > .38, region + ' portrait stage ' + JSON.stringify(stage));
+  check(stage.presentation === 'layered' && stage.failed.length === 0 && stage.covered === 0 && stage.bossHeight > .6 && stage.ainOffset > .2 && stage.ainOffset < .34 && /* 아인은 곁에서 굿을 한다 */ stage.ainMid > .38, region + ' portrait stage ' + JSON.stringify(stage));
   let maxHeatBeforeFinal = 0, leaks = [], restViolations = 0, sawStrong = false, firstNew = null, descentAtFinal = null, heatTrail = [];
   for (let n = 0; n < 80; n++) {
     const s = await page.evaluate(() => hyPan.state());

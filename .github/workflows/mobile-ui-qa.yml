@@ -44,6 +44,11 @@ jobs:
       - run: npm run qa:yeojaman
       - run: npm run qa:combat
       - run: npm run qa:cinematic
+      - run: npm run qa:ghost
+      - run: npm run qa:practice
+      - run: npm run qa:rite
+      - run: npm run qa:party
+      - run: npm run qa:walk
       - run: npm run qa:repeat
       - name: Upload repeat-encounter pan QA
         if: always()

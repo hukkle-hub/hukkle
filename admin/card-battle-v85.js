@@ -27,6 +27,15 @@
     palyoung: 'travel-v78/palyoung-eight-peaks.webp', geogeum: 'travel-v78/geogeum-bridge-coast.webp',
     naro: 'travel-v78/naro-space-harbor.webp'
   };
+  /* 씻김 다섯 동작. pose 는 battle-v89/ain-N 그림, svg 는 손에 든 무구. 새 그림이 오면 여기만 바꾼다. */
+  const V = (box, body) => `<svg viewBox="${box}">${body}</svg>`;
+  const RITE = [
+    { id: 'call', name: '부르기', pose: 1, svg: V('0 0 120 150', '<defs><radialGradient id="cbBell" cx=".34" cy=".28"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".4" stop-color="#c08a33"/><stop offset="1" stop-color="#3f240a"/></radialGradient></defs><g class="bells"><path d="M60 0v28" stroke="#7a5320" stroke-width="7" stroke-linecap="round"/><path d="M52 28c-16 26-22 52-30 74M68 28c16 26 22 52 30 74M60 28v78" stroke="#8f2a20" stroke-width="4" fill="none"/><path d="M48 26c-20 34-26 70-24 122M72 26c20 34 26 70 24 122M56 28c-6 40-6 80 2 116" stroke="#2d5674" stroke-width="3" fill="none"/><g fill="url(#cbBell)" stroke="#2c1906" stroke-width="1.5"><circle cx="24" cy="100" r="14"/><circle cx="96" cy="100" r="14"/><circle cx="60" cy="110" r="16"/><circle cx="41" cy="74" r="12"/><circle cx="79" cy="74" r="12"/></g><path d="M14 103h20M86 103h20M49 114h22" stroke="#2c1906" stroke-width="2.5"/></g>') },
+    { id: 'raise', name: '넋 올리기', pose: 5, svg: V('0 0 104 150', '<defs><linearGradient id="cbPap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ead0"/><stop offset=".55" stop-color="#d8c9a4"/><stop offset="1" stop-color="#a8966f"/></linearGradient></defs><g class="paper"><path fill="url(#cbPap)" stroke="#75664a" stroke-width="1.4" d="M52 4c12 0 19 8 19 19 0 7-4 13-9 16l3 7 31 5-4 14-26-3 3 24 15 56-14 3-14-44h-8l-14 44-14-3 15-56 3-24-26 3-4-14 31-5 3-7c-5-3-9-9-9-16 0-11 7-19 19-19z"/><path d="M52 6v84M36 98l-8 36M68 98l8 36M12 58l28-4M92 58l-28-4" stroke="#7d6d4e" stroke-width="1.3" opacity=".65" fill="none"/><path d="M42 62l10 7 10-7M42 72l10 7 10-7M42 82l10 7 10-7" stroke="#5a4a30" stroke-width="2" fill="none"/></g>') },
+    { id: 'knots', name: '고풀이', pose: 3, svg: V('0 0 400 190', '<defs><linearGradient id="cbCl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e8d2"/><stop offset=".5" stop-color="#cbbd9b"/><stop offset="1" stop-color="#7f7257"/></linearGradient><radialGradient id="cbKn" cx=".38" cy=".28"><stop offset="0" stop-color="#f7efdb"/><stop offset=".6" stop-color="#bdae8a"/><stop offset="1" stop-color="#5f543d"/></radialGradient></defs><g class="cloth"><path d="M2 20c-10 40 2 80-10 126l22 6c8-46-2-84 8-128zM382 8c12 48-4 92 6 150l20-6c-8-56 2-94-6-144z" fill="url(#cbCl)" stroke="#4e452f" stroke-width="1.2"/><path d="M2 14C80 104 310 106 396 2l6 20C316 138 78 138 0 36z" fill="url(#cbCl)" stroke="#4e452f" stroke-width="1.2"/><path d="M6 24C86 116 306 118 398 12M12 32C92 126 300 128 392 24" stroke="#6b5f45" stroke-width="1.1" fill="none" opacity=".6"/><g fill="url(#cbKn)" stroke="#4e452f" stroke-width="1.6"><path d="M50 62q20-14 34 2 6 20-12 24-26-4-22-26zM116 90q20-14 36 0 5 20-14 25-26-3-22-25zM186 97q20-13 36 0 5 20-14 25-26-3-22-25zM258 88q20-14 36-1 5 20-14 25-26-3-22-24zM326 58q18-15 34-2 6 20-12 25-24-2-22-23z"/></g><path d="M56 70q12 6 22-2M122 98q14 7 24-1M192 105q14 7 24-1M264 96q14 7 24-1M332 66q12 6 22-2" stroke="#4e452f" stroke-width="1.8" fill="none"/></g>') },
+    { id: 'wash', name: '씻기기', pose: 2, svg: V('0 0 190 230', '<g class="herb"><path d="M26 66L96 20" stroke="#4d3818" stroke-width="7" stroke-linecap="round"/><g fill="#4b6b3c" stroke="#1d2f18" stroke-width="1.6"><path d="M84 30c2-26 28-36 50-30-4 22-26 34-50 30z"/><path d="M90 26c24-8 48 6 54 28-24 6-46-6-54-28z" fill="#3b5730"/><path d="M80 30c-8-20 0-34 16-38 6 18 0 32-16 38z" fill="#5e8149"/><path d="M86 34c16 8 22 28 14 46-20-8-24-28-14-46z"/></g><path d="M88 28l40-22M94 28l44 22M84 26l10-28M90 38l8 34" stroke="#9db588" stroke-width="1.2" opacity=".7"/></g><g class="drops" fill="#a9d8ee" opacity=".9"><path d="M120 66q7 13 0 19-7-6 0-19zM146 82q7 13 0 19-7-6 0-19zM106 98q6 11 0 16-6-5 0-16zM136 122q7 13 0 19-7-6 0-19zM166 114q6 11 0 16-6-5 0-16z"/></g>') },
+    { id: 'road', name: '길 닦기', pose: 2, svg: V('0 0 330 230', '<defs><linearGradient id="cbRoad" x1="0" x2="1"><stop offset="0" stop-color="#eee3c8"/><stop offset=".25" stop-color="#b9aa86"/><stop offset=".5" stop-color="#efe5cb"/><stop offset="1" stop-color="#f5e6bd" stop-opacity=".15"/></linearGradient></defs><g class="cloth"><path d="M4 34C60 0 70 114 150 122S250 78 326 144l0 48C250 128 190 174 128 170S52 66 14 82z" fill="url(#cbRoad)"/><path d="M8 48C60 22 74 128 150 138S250 94 326 160M12 66C58 46 70 146 140 156S250 112 326 176" stroke="#75683f" stroke-width="1.3" fill="none" opacity=".5"/><ellipse cx="9" cy="58" rx="14" ry="25" fill="#cfc2a0" stroke="#5c5137" stroke-width="1.6"/><path d="M9 40c8 6 8 30 0 36-7-6-7-26 0-30 4 6 4 18 0 22" fill="none" stroke="#5c5137" stroke-width="1.6"/></g>') }
+  ];
   class CardBattle {
     constructor(root) {
       this.root = root;
@@ -41,7 +50,7 @@
       root.prepend(this.board);
       this.stage = document.createElement('div');
       this.stage.className = 'cb-stage';
-      this.stage.innerHTML = '<div class="cb-l far"><img alt=""></div><div class="cb-fog back"></div><div class="cb-l mid"><img alt=""></div><div class="cb-bossfig"><img alt=""></div><div class="cb-clash"></div><div class="cb-l near"><img alt=""></div><div class="cb-fog front"></div><div class="cb-ain"><img alt="아인"></div><div class="cb-companion"><img alt=""></div><div class="cb-fx"></div>';
+      this.stage.innerHTML = '<div class="cb-l far"><img alt=""></div><div class="cb-fog back"></div><div class="cb-l mid"><img alt=""></div><div class="cb-bossfig"><img alt=""></div><div class="cb-clash"></div><div class="cb-l near"><img alt=""></div><div class="cb-fog front"></div><div class="cb-ain"><img alt="아인"><div class="cb-prop" aria-hidden="true"></div></div><div class="cb-front"><img alt=""></div><div class="cb-motion-name"></div><div class="cb-companion"><img alt=""></div><div class="cb-fx"></div>';
       this.board.prepend(this.stage);
       this.shadow = window.HYShadowStage ? new window.HYShadowStage(this.stage) : null;
       this.ro = new ResizeObserver(() => this.layout());
@@ -92,7 +101,16 @@
       const boss = this.query('.cb-bossfig'); boss.style.height = `${bh}px`; boss.style.top = `${feet - bh}px`;
       this.bossBox = { x: W * .56, y: feet - bh * .62 };
     }
-    pose(name) { const i = this.query('.cb-ain img'); const n = POSE[name] ?? 0; i.src = `${L}ain-${n}.webp`; }
+    /* 아인은 카드를 던지지 않는다. 카드가 겨루는 동안 곁에서 씻김을 한다. 풀린 매듭 수에 따라 동작이 넘어간다. */
+    pose(name) {
+      const m = RITE[this.riteStep || 0], busy = name === 'block' || name === 'hit', a = this.query('.cb-ain'), n = busy ? POSE[name] : m.pose;
+      this.query('.cb-ain img').src = `${L}ain-${n}.webp`; a.dataset.rite = busy ? '' : m.id; a.dataset.pose = n;
+      const p = this.query('.cb-prop'); if (p.dataset.id !== m.id) { p.dataset.id = m.id; p.innerHTML = m.svg; this.query('.cb-motion-name').textContent = m.name; }
+    }
+    /* 매듭이 풀릴 때마다 다음 동작으로: 부르기 → 넋 올리기 → 고풀이(셋) → 씻기기 → 길 닦기 */
+    rite(released) { const k = [0, 1, 2, 2, 2, 3, 4, 4][Math.max(0, Math.min(7, released))]; if (k === this.riteStep) return; this.riteStep = k; if (this.layered && !this.shadow?.running) this.pose('idle'); }
+    /* 보스와 마주 선 카드 */
+    front(card) { const f = this.query('.cb-front'); if (!card?.img) return f.classList.remove('on'); f.querySelector('img').src = card.img; f.classList.add('on'); }
     point(el) { const r = el.getBoundingClientRect(), b = this.board.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top }; }
     atlas([url, frames, fw, fh], x, y, scale, ms, layer = '.cb-fx') {
       const e = document.createElement('div'), w = fw * scale, h = fh * scale;
@@ -148,7 +166,7 @@
         const cfg = STAGE[region] || STAGE.nokdong;
         for (const band of ['far', 'mid', 'near']) { const img = this.query(`.cb-l.${band} img`); this.picture(img, `${L}${region}-${band}.webp`, ''); img.style.filter = cfg.grade; }
         this.picture(this.query('.cb-bossfig img'), `${L}boss-${region}.webp`, document.querySelector('#battleBossName')?.textContent || '보스');
-        this.pose('idle');
+        this.riteStep = 0; this.front(null); this.pose('idle');
         this.query('.cb-ain img').onerror = () => this.failed.push('ain');
         const comp = this.query('.cb-companion'); comp.classList.remove('on', 'mirror', 'cb-spirit'); comp.querySelector('img').removeAttribute('src');
         if (this.figure) { this.picture(comp.querySelector('img'), this.figure, companion?.name || '동행자'); comp.classList.add('on', 'cb-spirit'); }
@@ -162,6 +180,7 @@
       if (Number.isFinite(knots)) {
         this.query('.cb-knots').textContent = `${knots} / 7`;
         this.query('.cb-progress i').style.width = `${knots / 7 * 100}%`;
+        this.rite(7 - knots);
       }
       this.heat = heat;
       if (this.layered && this.shadow?.running) this.shadow.sync(window.hyPan?.state?.());
@@ -236,7 +255,7 @@
       const meet = H > W ? { x: W * .5, y: H * .38 } : { x: W * .39, y: H * .42 }, boss = this.bossBox || { x: W * .56, y: H * .32 }, ain = this.point(this.query('.cb-ain img'));
       const btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`);
       const from = btn ? this.point(btn) : { x: ain.x, y: ain.y - H * .1 };
-      this.pose(block ? 'block' : companionCard ? 'any' : ({ strike: 'strike', guard: 'guard', break: 'break' }[kind] || 'strike'));
+      if (block) this.pose('block'); this.front(null);
       const comp = this.query('.cb-companion'), compImg = comp.querySelector('img'), compIdle = compImg.getAttribute('src');
       if (companionCard && this.companionCast) { compImg.src = this.companionCast; comp.classList.remove('cb-cast'); void comp.offsetWidth; comp.classList.add('cb-cast'); }
       const mine = this.flyCard(block ? '<b>버티기</b>' : `<img src="${card?.img || ''}" alt=""><b>${skill || ''}</b>`, block ? 'block' : 'mine', from, { x: meet.x - W * .035, y: meet.y }, dur * .45, -8);
@@ -261,11 +280,12 @@
       } else {
         this.pose('hit'); const a = this.query('.cb-ain'); a.classList.remove('cb-recoil'); void a.offsetWidth; a.classList.add('cb-recoil');
       }
+      window.HYSfx?.play(won ? 'hit' : 'miss');
       await new Promise(r => setTimeout(r, dur * .33));
       verdict.classList.remove('show', 'critical');
       if (companionCard && compIdle) compImg.src = compIdle;
       delete this.root.dataset.cardAction;
-      if (this.running) this.pose('idle');
+      if (this.running) { this.pose('idle'); if (!block) this.front(card); }
     }
     async playCards({ card, skill, route, won, critical, intent, response, firstEncounter, challenge, strong, block, ms }) {
       this.picture(this.query('.cb-resolve>img'), card?.img, card?.name || '아인');
