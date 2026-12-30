@@ -22,7 +22,11 @@ const G = '#cardGateLayer ', L = '#cardLoreLayer ';
 const openCard = async () => { await nav('cards'); await page.locator(G + '[data-grade="상위신"]').click(); await page.locator(L + '.dz-hero').waitFor(); };
 const SCREENS = {
   home: ['.screen.active', async () => {}],
-  map: ['.screen.active', () => nav('map')],
+  map: ['.screen.active', async () => { await nav('map'); await page.locator('#mapSceneLayer .mj-detail').click(); }],
+  지도장면: ['#mapSceneLayer ', async () => { await nav('map'); await page.locator('#mapSceneLayer.board .mj-place').first().waitFor(); }],
+  지도대화: ['#mapSceneLayer ', async () => { await nav('map'); await page.locator('#mapSceneLayer.board .mj-place[data-region="yeojaman"]').click(); await page.locator('#mapSceneLayer .mj-choices button').first().waitFor(); }],
+  지도대화잠김: ['#mapSceneLayer ', async () => { await nav('map'); await page.locator('#mapSceneLayer.board .mj-place[data-region="palyoung"]').click(); await page.locator('#mapSceneLayer .mj-choices button').first().waitFor(); }],
+  지도대화고흥읍: ['#mapSceneLayer ', async () => { await nav('map'); await page.locator('#mapSceneLayer.board .mj-place[data-region="goheung"]').click(); await page.locator('#mapSceneLayer .mj-choices button').first().waitFor(); }],
   party: ['.screen.active', () => nav('party')],
   codex: ['.screen.active', () => nav('codex')],
   inventory: ['.screen.active', () => page.locator('.screen.active .home-hit[data-screen="inventory"]').click()],
