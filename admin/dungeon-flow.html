@@ -734,7 +734,11 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
   function repeatSetHeat(next) { panSetHeat(clamp(next, 0, heatCap())); }
   async function repeatPhase(phase) {
     const lines = PHASE_LINE[current] || PHASE_LINE._;
-    if (phase === 2) return ` <b>${refs[current].boss.name}</b> ${lines[0]}${regionPan().peakReset ? ' 봉우리를 넘자 판이 처음으로 돌아갑니다.' : ''}`;
+    if (phase === 2) {
+      const E = window.HY_ENCOUNTERS?.[current], g = window.HYEncounter ? await window.HYEncounter.rite(current, { bg: E?.bg, boss: refs[current].boss.name }) : null;
+      let riteLine = ''; if (g?.knots) { const from = battle.sim.k; Combat.loosen(battle.sim, g.knots); const d = battle.sim.k - from; riteLine = d > 0 ? ` <b>${window.HY_RITES[current].name}으로 매듭 ${d === 2 ? '둘' : '하나'}을 풀었습니다.</b>` : d < 0 ? ' <b>금기를 어겨 매듭 하나가 다시 맺혔습니다.</b>' : ''; }
+      return ` <b>${refs[current].boss.name}</b> ${lines[0]}${regionPan().peakReset ? ' 봉우리를 넘자 판이 처음으로 돌아갑니다.' : ''}${riteLine}`;
+    }
     let note = ` ${lines[1]}${regionPan().peakReset ? ' 마지막 봉우리 앞에서 판이 다시 가라앉습니다.' : ''}`;
     /* D2 — 마지막 매듭에 들어서는 순간 7성 동행자가 내린다. 마지막 매듭은 함께 푼다. */
     if (parentCtx.companionManifested && !battle.manifestUsed) {

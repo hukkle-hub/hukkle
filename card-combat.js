@@ -3,7 +3,7 @@
 (function(root){
 'use strict';
 const T={ /* 전투 전체를 움직이는 값 */
-  KNOT:1.45, HIT:.5, SPLASH:.145, BLOCK:.06, STRONG:1.6, CALL_AP:20, FORCE:1.2, CRIT:5, CRIT_MULT:1.6, ADV:1.12, DIS:.9,
+  KNOT:1.56, HIT:.5, SPLASH:.145, BLOCK:.06, STRONG:1.6, CALL_AP:20, FORCE:1.2, CRIT:5, CRIT_MULT:1.6, ADV:1.12, DIS:.9,
   RAGE_FROM:6, RAGE:4, SEAL:30, RATE_MUL:2, RATE_ADD:14, WAKE:1.5, SLOW:1.5, UNIQ_CD:4, MAN:1.1, FOLLOW:.5, TOKEN:.45, TANK:.4, LEAD_HIT:1.15, CARRY:1 };
 const THICK=[1,1,1,2,2,3,3],HEAT_CAP=[0,2,3,4];
 const BEATS={당:'저승',저승:'물',물:'당'};
@@ -170,7 +170,7 @@ function play(S,id){const u=id&&S.A.find(x=>x.id===id);if(S.over||(id&&(!u||!can
   if(S.k<S.last&&k.left<=0){R.untied=true;S.k++;if(u&&won){if(rnd(S)*100<tv(u,'killG')*1.5)S.skip=100;const e=u.uq&&u.uq.find(e=>e.trigger==='on_kill');if(e)run(S,u,e.actions);if(R.used==='uniq'&&u.hid==='공격')S.skip=100}
     /* 끊고 남은 피해는 다음 매듭으로 이어진다 */
     const nx=S.knots[S.k],over=Math.max(0,-k.left)*T.CARRY;nx.left=Math.max(nx.max*.15,nx.left-over);
-    if(!S.short&&S.k===3){S.phase=2;R.phase=2}if(!S.short&&S.k===6){S.phase=3;R.phase=3}if(R.phase&&S.reg.peakReset)setHeat(S,S.reg.peakReset)}
+    if(!S.short&&S.k===3&&S.phase<2){S.phase=2;R.phase=2}if(!S.short&&S.k===6){S.phase=3;R.phase=3}if(R.phase&&S.reg.peakReset)setHeat(S,S.reg.peakReset)}
   else if(S.k===S.last&&(S.short?k.left<=0:won&&(S.heat>=HEAT_CAP[3]||k.left<=0))){R.finale=true;S.over='won'}
   else if(k.left<=0)k.left=k.max*.05;
   if(!alive(S).length)S.over='lost';
@@ -188,6 +188,8 @@ function play(S,id){const u=id&&S.A.find(x=>x.id===id);if(S.over||(id&&(!u||!can
   S.strong=false;S.turn++;
   if(S.reg.tide&&(S.turn-1)%S.reg.tide===0){const h=S.heat;setHeat(S,h>2?h-1:h<2?h+1:2);R.tide=S.heat-h}
   S.pushOpen=won&&S.heat<HEAT_CAP[S.phase];S.move=nextMove(S);return R}
+/* 굿거리로 매듭을 풀거나 다시 맺는다. 마지막 매듭은 겨루기로만 푼다. */
+function loosen(S,n){for(;n>0&&S.k<S.last-1;n--){S.knots[S.k].left=0;S.k++}for(;n<0&&S.k>0;n++){S.k--;S.knots[S.k].left=S.knots[S.k].max*.6}return S.k}
 const hpPct=S=>{const m=S.A.reduce((n,u)=>n+u.max,0);return m?S.A.reduce((n,u)=>n+Math.max(0,u.hp),0)/m*100:0};
 
 /* ── 문장 ── */
@@ -243,7 +245,7 @@ function auto(party,region,o={}){const b=BOSS[region]||BOSS.yeoja,d=b.dmg,r=seed
   let blocks=0,uses=0;while(!S.over&&S.turn<70){if(S.pushOpen&&hpPct(S)>55&&r()<skill)push(S);const F=S.A.filter(u=>canPlay(S,u));let k=S.move[2];if(!known.has(S.move[0])&&r()<.5||r()>skill)k=['strike','guard','break'][r()*3|0];if(o.random)k=null;
     const L=S.B.miss||!k?F:F.filter(u=>u.kind===k||S.companion===u.id);known.add(S.move[0]);let id=null;
     if(L.length){L.sort((a,b)=>o.watch?(b.id===o.watch)-(a.id===o.watch):(b.uq&&b.cd<=0)-(a.uq&&a.cd<=0)||b.ap*b.hp/b.max-a.ap*a.hp/a.max);id=(o.random?L[r()*L.length|0]:L[0]).id}else blocks++;
-    if(id&&id===o.watch)uses++;play(S,id);if(S.phase===3&&comp&&!S.companion&&S.A.find(u=>u.id===comp.id)?.up)S.companion=comp.id}
+    if(id&&id===o.watch)uses++;{const R=play(S,id);if(R&&R.phase===2)loosen(S,o.rite??1)}if(S.phase===3&&comp&&!S.companion&&S.A.find(u=>u.id===comp.id)?.up)S.companion=comp.id}
   return{won:S.over==='won',turns:S.turn,hp:hpPct(S),blocks,uses}}
 /* 실제 사람은 실수를 하므로 조금 낮춰(skill .85) 잰다 */
 function odds(party,region,n=120){let w=0;for(let i=0;i<n;i++)w+=auto(party,region,{seed:i*97+13,skill:.85}).won;return w/n}
@@ -259,5 +261,5 @@ function suggest(owned,region,o={}){const sys=o.sys||root.HY_CARD_SYSTEM,bonds=o
   if(o.form)add(rest.filter(inForm),6);for(const k of['strike','guard','break'])add(rest.filter(p=>sys[p.id].mv===k),o.form?3:4);const v=pool.map(val),out=[];
   const rec=(i,c)=>{if(c.length===5){const n={},F={};let t=0,m=0;for(const j of c){const x=sys[pool[j].id];n[x.mv]=(n[x.mv]||0)+1;F[x.fac]=(F[x.fac]||0)+1;m+=inForm(pool[j]);t+=v[j]}t*=[0,.62,.86,1][Object.keys(n).length]*(Math.max(...Object.values(n))>3?.95:1);t*=1+(FACSET[Math.max(...Object.values(F))]?.[0]||0)/100;if(o.form?m>2:formOf(c.map(j=>sys[pool[j].id].kind)))t*=o.form?2:1.05;for(const z of bonds){const m=c.filter(j=>z.cards.includes(pool[j].id)).length;if(m>1)t*=1+[0,0,.04,.08,.13][Math.min(m,4)]}out.push([t,c]);return}for(let j=i;j<pool.length;j++)rec(j+1,[...c,j])};rec(keep.length,keep.map((_,i)=>i));
   if(!out.length)return owned.slice(0,5);out.sort((x,y)=>y[0]-x[0]);let best=null;const top=out.slice(0,o.wide||10);for(const[,c]of top){const P=c.map(j=>pool[j]),up=P.filter(p=>p.star>3);for(const L of up.length?up:[P[0]]){const Q=[L,...P.filter(p=>p!==L)];let w=0;for(let i=0;i<20;i++){const g=auto(Q,region,{seed:i*61+3,skill:.85,sys,bonds,hard:o.hard||1.15});w+=g.won+g.hp/400}if(!best||w>best[0])best=[w,Q]}}return best[1]}
-root.HYCombat={HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
+root.HYCombat={loosen,HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
 })(typeof window!=='undefined'?window:globalThis);

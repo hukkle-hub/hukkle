@@ -4,6 +4,7 @@
  * (3) 홈 카드를 누르면 녹동항 여정이 열린다 / 중간에 나오면 '이어가기'
  * (4) 날짜가 바뀌면 일일 임무가, 주가 바뀌면 주간 임무가 초기화된다. 이야기 임무는 그대로다
  * (5) 다섯 지역을 다 깨면 지도로 보낸다 */
+import { autoSkipRite, playEncounter } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -14,7 +15,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const server = createServer(async (q, r) => { try { const p = decodeURIComponent(q.url.split('?')[0]); if (p === '/favicon.ico') { r.writeHead(204); return r.end(); } const f = join(root, p === '/' ? 'index.html' : p), b = await readFile(f); r.writeHead(200, { 'content-type': mime[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
 await new Promise(r => server.listen(4191, '127.0.0.1', r)); await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
-const page = await browser.newPage({ viewport: { width: 800, height: 1280 } }); page.setDefaultTimeout(15000);
+const page = await browser.newPage({ viewport: { width: 800, height: 1280 } }); await autoSkipRite(page); page.setDefaultTimeout(15000);
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
 const check = (ok, m) => { if (!ok) throw Error(m); console.log('ok  ' + m); };
 const open = async () => { await page.goto('http://127.0.0.1:4191/'); await page.waitForFunction(() => window.hyCards?.length === 125); await page.waitForTimeout(500); };
@@ -28,12 +29,12 @@ try {
   await go('map'); await page.locator('#mapDepart').click();
   let f; for (let i = 0; i < 60 && !f; i++) { await page.waitForTimeout(500); f = page.frames().find(x => /dungeon-flow/.test(x.url())); }
   await f.waitForSelector('#nextTravel'); await page.waitForTimeout(800);
-  for (let i = 0; i < 4; i++) await f.locator('#nextTravel').click();
+  for (let i = 0; i < 4; i++) { await f.locator('#nextTravel').click(); if (i === 1) await playEncounter(f, page); }
   for (let c = 0; c < 3; c++) { if (!await f.locator('#investSheet').evaluate(e => e.classList.contains('open'))) await f.locator('#nextClue').click(); for (let k = 0; k < 4; k++) { await f.locator('#advanceInvest').click(); await page.waitForTimeout(150); } }
   const mid = await home(); check(/진행 중인 이야기 여자만/.test(mid.t), '중간에 나온 홈: ' + mid.t);
   await page.locator('.home-action').click(); await page.waitForTimeout(1500); f = page.frames().find(x => /region=yeoja/.test(x.url()));
   await f.locator('#enterDungeon').click().catch(() => {});
-  for (const z of [0, 1, 3, 5, 6]) { await f.locator(`.zone[data-i="${z}"]`).click(); await f.locator('#stageChoices [data-choice="safe"]').click(); await page.waitForTimeout(200); }
+  for (const z of [0, 1, 3, 5, 6]) { await f.locator(`.zone[data-i="${z}"]`).click(); await f.locator('#stageChoices [data-choice="safe"]').click(); await playEncounter(f, page); await page.waitForTimeout(200); }
   await f.locator('#completeRegion').click(); await f.locator('#confirmBoss').click();
   await f.waitForFunction(() => window.hyPan?.state() && !hyPan.state().busy);
   for (let i = 0; i < 20; i++) { const x = await f.evaluate(() => hyPan.state()); if (x.won) break; await f.locator(`[data-skill="${x.response}"]:visible`).first().click(); await page.waitForTimeout(300); await f.waitForFunction(() => !hyPan.state().busy, null, { timeout: 20000 }); }

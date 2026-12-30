@@ -1,3 +1,4 @@
+import { autoSkipRite } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -8,7 +9,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/jav
 const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(req.url.split('?')[0]);if(p==='/favicon.ico'){res.writeHead(204);res.end();return;}const f=join(root,p==='/'?'index.html':p);res.writeHead(200,{'content-type':mime[extname(f)]||'application/octet-stream'});res.end(await readFile(f));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(4185,'127.0.0.1',r));await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],results=[];
+const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],results=[]; await autoSkipRite(page);
 page.on('pageerror',e=>errors.push(String(e)));
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4185/';
 const regions=(process.env.HY_PAN_REGIONS||'yeoja,nokdong,palyoung,geogeum,naro').split(',');

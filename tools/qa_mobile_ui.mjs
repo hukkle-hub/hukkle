@@ -409,7 +409,7 @@ const travelDirectHome = await page.evaluate(() => ({
 }));
 await page.evaluate(() => {
   const key='hy-dungeon-flow-v660',saved=JSON.parse(localStorage.getItem(key)||'{}');
-  saved.naro={routeDone:true,routeVersion:73,investigationComplete:true,zones:[],clueStates:Array.from({length:3},()=>({observed:true,verified:true,recorded:true,method:'qa',confidence:3}))};
+  saved._meta={day:{naro:new Date().toLocaleDateString('sv-SE')}};saved.naro={routeDone:true,routeVersion:73,investigationComplete:true,zones:[],clueStates:Array.from({length:3},()=>({observed:true,verified:true,recorded:true,method:'qa',confidence:3}))};
   localStorage.setItem(key,JSON.stringify(saved));
   window.hyState.firstDestination='naro';
   window.hyState.selectedRegion='naro';

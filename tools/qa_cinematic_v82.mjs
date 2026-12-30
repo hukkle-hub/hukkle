@@ -1,3 +1,4 @@
+import { autoSkipRite } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -10,7 +11,7 @@ const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(req.ur
 await new Promise(r=>server.listen(4176,'127.0.0.1',r));
 const b=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
 const ctx=await b.newContext({viewport:{width: 390, height: 844},recordVideo:{dir:out,size:{width: 390, height: 844}}});
-const p=await ctx.newPage(),errors=[],report={};
+const p=await ctx.newPage(),errors=[],report={}; await autoSkipRite(p);
 p.on('pageerror',e=>errors.push(String(e)));
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4176/';
 function check(v,m){if(!v)throw Error(m)}

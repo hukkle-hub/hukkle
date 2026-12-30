@@ -34,3 +34,12 @@ node decks.mjs 1                               # 실제 덱으로 다섯 지역 
 - **다양성 기준**: `variety.mjs` 가 125장 각각을 꼭 넣은 최선의 덱을 짜서, 전체 최선과 얼마나 벌어지는지·짝으로 어떤 카드가 몰리는지 잰다. 한 카드가 짝의 25%를 넘거나 진 사이 차이가 15%p를 넘으면 다시 맞춘다. `worth.mjs`/`even.mjs` 는 아무 덱에 섞였을 때의 기여도를 재고 ±12% 안에서 스탯을 고른다.
 
 맞추는 순서(`tools/card-system`): `tune.mjs` → `merge.mjs` → `even.mjs 4 & even.mjs 6` → `even.mjs apply` → `leader.mjs tune 0 2 & leader.mjs tune 1 2` → `leader.mjs merge` → `leader.mjs bonds` → `export.mjs`. 점검은 `leader.mjs`, `leader.mjs check`, `leader.mjs facset`, `leader.mjs form`, `variety.mjs`, `synergy.mjs`, `decks.mjs`, 화면은 `npm run qa:party`.
+
+## v96 — 귀신 만나기와 굿거리
+
+- 화면은 `admin/encounter-v96.js`, 문장·배경·만나는 귀신·굿거리는 `assets/ui/encounters.js`. 카드 그림 여백은 `HY_ART_CROP`.
+- 길에서 지역마다 처음 한 번, 그 뒤에는 하루 한 번 만난다. 던전 지점(5번 쉼터 제외)과 대신 현현도 이제 단추만 눌러 끝나지 않고 직접 겨룬다.
+- 버릇(`HYCombat.HABIT`): 장단·되짚기·눈치·흉내·세 번째 걸음·눈속임. 카드마다 정해져 있고, 한 번 이기거나 두 번 지면 공책에 적힌다.
+- 동행 확률: 잡귀·하위신 40, 신령 25, 상위신 10에서 시작해 정성 한 칸마다 +10, 남기로 한 적이 있으면 만날 때마다 +10, 최고 95. 첫 씻김은 반드시 동행.
+- 굿거리는 보스의 매듭 셋을 풀면 한 번 열린다. 잘하면 매듭 둘, 보통이면 하나, 금기를 어기면 하나를 다시 맺는다. 실수로 지지는 않는다.
+- 난이도 점검: `tools/card-system/ghosts.mjs`. 화면 점검: `npm run qa:ghost`, `qa:rite`.

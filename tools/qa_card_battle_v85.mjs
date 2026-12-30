@@ -1,3 +1,4 @@
+import { autoSkipRite } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ const server=createServer(async(req,res)=>{try{const path=decodeURIComponent(req
 await new Promise(r=>server.listen(4176,'127.0.0.1',r));
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],report={};
+const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],report={}; await autoSkipRite(page);
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('response',r=>{if(r.url().includes('card-battle-v85')&&r.status()>=400)errors.push('asset '+r.url());});
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4176/';

@@ -15,3 +15,22 @@ export async function playEncounter(ctx, page, o = {}) {
   }
   throw new Error('만남이 끝나지 않음 ' + log.join('>'));
 }
+
+/* 보스 굿거리. mode: skip 건너뛰기, good 잘하기, taboo 금기 어기기 */
+export async function playRite(ctx, page, mode = 'skip', shot = '') {
+  const L = '#enc ', V = () => ctx.evaluate(() => window.HYEncounter?.view() || null); if (mode === 'skip') { await ctx.locator(L + '.easy').click({ timeout: 4000 }); return 'skip'; }
+  await ctx.locator(L + '[data-pick="start"]').click({ timeout: 4000 }); let baited = mode !== 'taboo', shots = 0; const t0 = Date.now();
+  while (Date.now() - t0 < 45000) {
+    const v = await V(); if (!v) return 'done'; if (v.tap) { if (shot) await page.screenshot({ path: shot + '-end.png' }); const text = await ctx.locator(L + '.talk').textContent(); await ctx.locator(L + '.talk').click(); return text; }
+    if (shot && !shots && Date.now() - t0 > 1500) { shots = 1; await page.screenshot({ path: shot + '.png' }); }
+    if (!baited && await ctx.locator(L + '.bait').count()) { await ctx.locator(L + '.bait').click(); baited = true; }
+    if (v.play === 'hold' && v.knot < 5) { const b = await ctx.locator(L + '.knot').nth(v.knot).boundingBox(); if (!b) continue; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(1060); await page.mouse.up(); }
+    else if (v.play === 'catch') { if (v.x > 40 && v.x < 60) await ctx.evaluate(() => { const x = window.HYEncounter.view()?.x; if (Math.abs(x - 50) < 11) document.querySelector('#enc .act').click(); }); }
+    else if (v.want?.length) await ctx.evaluate(() => { const w = window.HYEncounter.view()?.want; if (w?.length) document.querySelector(`#enc [data-n="${w[0]}"]`).click(); });
+    else if (v.play === 'steer' && v.aim) { const b = await ctx.locator(L + '.lane').boundingBox(); if (b) await page.mouse.move(b.x + v.aim * b.width, b.y + b.height * .8); }
+    await page.waitForTimeout(v.play === 'catch' ? 12 : 30);
+  }
+  throw new Error('굿거리가 끝나지 않음');
+}
+/* 다른 검사에서 굿거리가 열리면 저절로 건너뛴다 */
+export const autoSkipRite = page => page.addInitScript(() => setInterval(() => { if (window.HYEncounter?.view()?.step === 'rite') document.querySelector('#enc .easy')?.click(); }, 150));
