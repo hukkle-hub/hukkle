@@ -1,3 +1,4 @@
+import { autoSkipRite } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ const server=createServer(async(req,res)=>{try{const path=decodeURIComponent(req
 await new Promise(r=>server.listen(4176,'127.0.0.1',r));
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined});
-const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],report={};
+const page=await browser.newPage({viewport:{width: 390, height: 844}}),errors=[],report={}; await autoSkipRite(page);
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('response',r=>{if(r.url().includes('card-battle-v85')&&r.status()>=400)errors.push('asset '+r.url());});
 const origin=process.env.HY_LIVE_URL||'http://127.0.0.1:4176/';
@@ -43,11 +44,12 @@ try{
  await page.waitForFunction(t=>hyPan.state().turn>t&&!hyPan.state().busy,before.turn);
  check(await page.evaluate(()=>hyPan.state().knotsRemaining===6),'Counter did not resolve');
  report.viewports=[];
+ await page.waitForTimeout(700);
  for(const [width,height] of [[390,844],[360,780],[800,1280],[412,915]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(150);
   const geometry=await page.evaluate(()=>[...document.querySelectorAll('#skillGrid button,.cb-controls button,.pan-field-actions button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim(),inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};}));
   check(geometry.every(e=>e.inside&&e.hit),'Touch obstruction '+width+': '+JSON.stringify(geometry));
-  check(await page.locator('#manifestSkill').isVisible(),'Manifest control hidden');
+  check(await page.locator('#manifestSkill').isVisible()===await page.locator('#manifestSkill').isEnabled(),'Manifest control must show only when ready');
   check(await page.locator('.battle-actors').evaluate(e=>getComputedStyle(e).display==='none'),'Old actors visible');
   await page.screenshot({path:join(out,width+'-card-battle.png')});
   report.viewports.push({width,height,geometry});

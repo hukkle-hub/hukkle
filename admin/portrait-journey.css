@@ -34,12 +34,11 @@ body #game .toast{width:max-content;max-width:92%}
 body #game.card-battle-v85 .cb-boss{width:88%;height:44%;top:16%}
 body #game.cb-layered .cb-l.far img{filter:blur(1px) brightness(.9)}
 body #game.cb-layered .cb-bossfig{left:50%;filter:drop-shadow(0 18px 30px #000c) brightness(1.12)}
-body #game.cb-layered .cb-ain{left:50%;translate:-50% 0;bottom:362px;height:29%}
-body #game.cb-layered .cb-companion{left:0;bottom:405px;height:26%}
+body #game.cb-layered .cb-companion{left:auto;right:0;bottom:405px;height:26%}
 body #game.cb-layered .cb-stage:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#05080ccc,transparent 17% 52%,#05080ce6 70%,#05080c)}
 body #game.cb-layered .cb-ain,body #game.cb-layered .cb-companion,body #game.cb-layered .cb-clash,body #game.cb-layered .cb-fx{z-index:3}
 /* 7성 현현: 카드 화풍 전신이 아인 뒤에 크게 떠오른다 */
-body #game.cb-layered .cb-companion.cb-spirit{left:-9%;bottom:392px;height:40%;z-index:2;filter:drop-shadow(0 0 26px #8fd8ff77)}
+body #game.cb-layered .cb-companion.cb-spirit{left:auto;right:-6%;bottom:392px;height:40%;z-index:2;filter:drop-shadow(0 0 26px #8fd8ff77)}
 body #game.cb-layered .cb-companion.cb-spirit img{animation:cb-float 4.2s ease-in-out infinite}
 @keyframes cb-float{50%{translate:0 -10px}}
 @media(prefers-reduced-motion:reduce){body #game.cb-layered .cb-companion.cb-spirit img{animation:none}}

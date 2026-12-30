@@ -1,0 +1,9 @@
+/* 속성 상성·인연·수 구성이 승률을 얼마나 바꾸는지 잰다 */
+import {base,game,REG} from './sim.mjs';import {sysOf,tuned,bonds,C,moveOf} from './sys.mjs';
+const t=tuned(),sys=Object.fromEntries(base.map(b=>[b.id.toLowerCase(),sysOf(b,t[b.id])])),B=Object.fromEntries(base.map(b=>[b.id.toLowerCase(),b])),K=['strike','guard','break'];
+let s=11;const rr=()=>(s=s*16807%2147483647)/2147483647,pick=a=>a[rr()*a.length|0],P=(id,star)=>({id,name:id,star});
+const W=(mk,o={})=>{let w=0,N=o.n||1500;for(let i=0;i<N;i++){const r=o.r||REG[i%5];w+=game(mk(r),r,sys,{bonds:o.b||[],seed:i*31+7,hard:o.hard||1.25}).won}return Math.round(w/N*100)};
+const deck=(f,kinds)=>()=>{const ids=[];for(const k of kinds||[...K,pick(K),pick(K)]){let b;do b=pick(base);while(moveOf(b)!==k||(f&&b.faction!==f)||ids.includes(b.id));ids.push(b.id)}return ids.map(i=>P(i.toLowerCase(),4))};
+console.log('■ 속성');for(const r of REG)console.log(r,'보스',C.BOSS[r].fac,['당','물','저승'].map(f=>f+' '+W(deck(f),{r,hard:1})+'%').join('  '));
+console.log('■ 수 구성 (4성)','셋 고루',W(deck()),'끊기 없음',W(deck(null,['strike','strike','strike','guard','guard'])),'지키기 없음',W(deck(null,['strike','strike','strike','break','break'])),'맞서기 없음',W(deck(null,['guard','guard','guard','break','break'])));
+console.log('■ 인연 (같은 덱, 인연 켬−끔 %p)');for(const b of bonds){const row=[2,3,4].map(n=>{if(b.cards.length<n)return'-';const mk=()=>{const c=[...b.cards].sort(()=>rr()-.5).slice(0,n),ks=c.map(i=>sys[i].mv),out=[...c];while(out.length<5){const need=K.find(k=>!ks.includes(k))||pick(K);let x;do x=pick(base).id.toLowerCase();while(out.includes(x)||b.cards.includes(x)||sys[x].mv!==need);out.push(x);ks.push(need)}return out.map(i=>P(i,4))};const s0=s,on=W(mk,{b:[b],n:1200});s=s0;return(on-W(mk,{n:1200}))});const ks=new Set(b.cards.map(i=>sys[i].mv));console.log(b.name.padEnd(10),'→',row.join(' / '),'| 수',[...ks].length)}

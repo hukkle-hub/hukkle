@@ -17,7 +17,7 @@
 
   function closeMapScene() { stop(); document.getElementById('mapSceneLayer')?.classList.remove('open'); }
 
-  function openMapScene() {
+  function openMapScene(target) {
     const S = cfg().mapScene; if (!S) return;
     stop();
     const [w, h] = S.mapRatio;
@@ -66,11 +66,40 @@
       layer.querySelectorAll('.mj-place').forEach(b => b.classList.toggle('selected', b.dataset.region === window.hyState.selectedRegion));
     };
 
+    /* 둘러보기: 보스전 없이 장소를 하나씩 걸으며 기록한다. 내용은 scenes.js 의 walk 에 있다. */
+    const walked = id => { const st = window.hyState; st.walks = st.walks || {}; return st.walks[id] = Array.isArray(st.walks[id]) ? st.walks[id] : []; };
+    const gain = list => { const st = window.hyState; st.itemQty = st.itemQty || {}; for (const [item, n] of Object.entries(list || {})) st.itemQty[item] = Number(st.itemQty[item] || 0) + n; };
+    const recordNote = id => { const r = api.record(id); q('.mj-where small').textContent = r === '—' ? api.regions[id].state : '지역 기록 ' + r; };
+    const tell = ([mood, line], then) => { face(mood); say(line, then); };
+    const walk = id => {
+      const P = S.places[id], K = P.walk, W = S.words, bg = q('.mj-bg');
+      bg.style.backgroundPosition = P.focus; bg.style.backgroundSize = '';
+      tell(K.ask, () => choose([...K.spots.map((s, n) => [s.name + (walked(id).includes(n) ? ` · ${W.seen}` : ''), () => spot(id, n)]), [W.back, board]]));
+    };
+    const spot = (id, n) => {
+      const P = S.places[id], K = P.walk, s = K.spots[n], W = S.words, bg = q('.mj-bg');
+      bg.style.backgroundPosition = s.focus; bg.style.backgroundSize = 'auto 128%';
+      const line = i => tell(s.lines[i], () => i + 1 < s.lines.length ? choose([[W.next, () => line(i + 1)]]) : choose(s.choices.map(([label, mood, text]) => [label, () => tell([mood, text], leave)])));
+      const leave = () => {
+        const seenSpots = walked(id), first = !seenSpots.includes(n);
+        if (first) { seenSpots.push(n); gain(K.each); const all = seenSpots.length === K.spots.length; if (all) gain(K.all); window.hySave(); window.hyRenderInv?.(); recordNote(id); window.hyToast?.(`${s.name} 기록${K.each ? ' · 재료를 얻었습니다' : '을 남겼습니다'}`); if (all) return choose([[W.next, () => tell(K.finish, () => choose([[W.back, board]]))]]); }
+        choose([[W.more, () => walk(id)], [W.back, board]]);
+      };
+      line(0);
+    };
+
+    /* 연습: 귀신도 보상도 없이 씻김 다섯 동작을 익힌다. 화면은 admin/encounter-v96.js 의 practice */
+    const practice = id => { const P = S.places[id].practice, st = window.hyState; tell(P.ask, async () => {
+      const token = run; if (!window.HYEncounter?.practice) return choose([[S.words.back, board]]);
+      if (window.HYSfx) window.HYSfx.on = st.sound !== false;
+      const r = await window.HYEncounter.practice({ bg: new URL(P.bg, location.href).href, best: st.ritePractice || 0 }); if (token !== run) return;
+      st.ritePractice = Math.max(Number(st.ritePractice || 0), r.best || 0); window.hySave(); tell(P.done, () => choose([[S.words.more, () => visit(id)], [S.words.back, board]])); }); };
+
     const visit = id => {
       const P = S.places[id], locked = lockedFor(id) && P.locked, record = api.record(id);
       const [mood, line] = locked ? P.locked : (record === '100%' && P.done) || P.open;
       const bg = q('.mj-bg'), fig = q('.mj-figure');
-      bg.style.backgroundImage = `url('${P.bg}')`; bg.style.backgroundPosition = P.focus;
+      bg.style.backgroundImage = `url('${P.bg}')`; bg.style.backgroundPosition = P.focus; bg.style.backgroundSize = '';
       fig.style.left = P.stand + '%'; fig.style.filter = P.light;
       q('.mj-where b').textContent = api.regions[id].name;
       q('.mj-where small').textContent = record === '—' ? api.regions[id].state : '지역 기록 ' + record;
@@ -83,8 +112,8 @@
       };
       later(() => say(line, () => choose(
         locked ? [[W.first, () => pick('yeojaman')], [W.back, board]]
-          : P.yes ? [[W.go, go], [W.other, board]]
-          : id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }], [W.other, board]]
+          : P.yes ? [[W.go, go], [W.party, () => { closeMapScene(); window.hyRoute('party'); }], [W.other, board]]
+          : P.walk ? [[P.walk.go, () => walk(id)], ...(P.practice ? [[P.practice.go, () => practice(id)]] : []), ...(id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }]] : []), [W.other, board]]
           : [[W.back, board]])), still() ? 0 : 450);
     };
 
@@ -105,6 +134,7 @@
     q('.mj-intro').onclick = board;
     Object.values(S.places).forEach(p => { new Image().src = p.bg; });
 
+    if (typeof target === 'string' && S.places[target]) return pick(target);
     if (still() || (S.replay === 'session' && seen())) return board();
     layer.classList.add('intro');
     const shots = [...layer.querySelectorAll('.mj-shot')];

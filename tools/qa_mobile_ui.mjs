@@ -342,6 +342,7 @@ await page.locator('#cardModeTabs [data-tab="craft"]').click();
 const craftOnlyCount = await page.locator('#cardGrid [data-id]').count();
 const craftLabels = await page.locator('#cardGrid .craft-only-mark').allTextContents();
 await page.evaluate(() => { window.hyState.gold=200000; window.hyState.itemQty.mirror=2; window.hyState.itemQty.paper=40; window.hyState.bossWeeklyMarks={yeoja:['w1','w2','w3','w4'],nokdong:['w1','w2','w3','w4'],palyoung:['w1','w2','w3','w4'],geogeum:['w1','w2','w3','w4'],naro:['w1','w2','w3','w4']}; window.hyRenderCards(); });
+await page.locator('#cardGrid [data-id="c088"]').click();
 const craftBefore = await page.evaluate(() => ({gold:window.hyState.gold,mirror:window.hyState.itemQty.mirror,paper:window.hyState.itemQty.paper}));
 await page.locator('#cardEvolve').click();
 const craftAfter = await page.evaluate(() => ({gold:window.hyState.gold,mirror:window.hyState.itemQty.mirror,paper:window.hyState.itemQty.paper,made:window.hyState.craftedCards.includes('c088')}));
@@ -363,7 +364,7 @@ const functionalChecks = {
   inventoryConsume: waterAfter === waterBefore - 1,
   shopPurchase: goldAfter < goldBefore,
   renderedCards: renderedCards > 0,
-  craftOnlyCount: craftOnlyCount === 5,
+  craftOnlyCount: craftOnlyCount === 47,
   craftLabels: craftLabels.length === 5 && craftLabels.every(x => x.trim() === '제작'),
   craftTransaction: craftAfter.made && craftAfter.gold === craftBefore.gold - 45000 && craftAfter.mirror === craftBefore.mirror - 1 && craftAfter.paper === craftBefore.paper - 20,
   partySize: partySize === 5,
@@ -409,7 +410,7 @@ const travelDirectHome = await page.evaluate(() => ({
 }));
 await page.evaluate(() => {
   const key='hy-dungeon-flow-v660',saved=JSON.parse(localStorage.getItem(key)||'{}');
-  saved.naro={routeDone:true,routeVersion:73,investigationComplete:true,zones:[],clueStates:Array.from({length:3},()=>({observed:true,verified:true,recorded:true,method:'qa',confidence:3}))};
+  saved._meta={day:{naro:new Date().toLocaleDateString('sv-SE')}};saved.naro={routeDone:true,routeVersion:73,investigationComplete:true,zones:[],clueStates:Array.from({length:3},()=>({observed:true,verified:true,recorded:true,method:'qa',confidence:3}))};
   localStorage.setItem(key,JSON.stringify(saved));
   window.hyState.firstDestination='naro';
   window.hyState.selectedRegion='naro';

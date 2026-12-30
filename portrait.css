@@ -84,6 +84,11 @@
 #game .card-world{height:100%;width:auto;max-width:92%;max-height:none}
 #game .evolution-strip-v4{bottom:56px;overflow-x:auto}
 #game .card-info-v4{flex:0 0 auto;overflow:visible}
+/* 제작: 그림은 작게, 드는 재료가 한 화면에 */
+#game .cards-layout-v4.craft .card-center-v4{height:250px;min-height:0;flex:0 0 250px}
+#game .cards-layout-v4.craft .card-stage-v4{top:58px;bottom:62px}
+#game .cards-layout-v4.craft .evolution-strip-v4,#game .cards-layout-v4.craft .card-context,#game .cards-layout-v4.craft .card-stage-note,#game .cards-layout-v4.craft .card-nameplate{display:none}
+#game .card-stage-actions button:disabled{background:#1b2027!important;color:#9b968a!important;border:1px solid #5a5240!important;box-shadow:none!important}
 
 /* 기록 */
 #game .codex-layout-v5{height:auto!important;max-height:none!important;overflow:auto;display:flex}
@@ -112,6 +117,24 @@
 #game .party-slot-v6{grid-column:span 2;height:auto;max-height:none;transform:none!important}
 #game .party-slot-v6:nth-child(4){grid-column:2/4}
 #game .party-slot-v6:nth-child(5){grid-column:4/6}
+#game .party-main-head{flex-direction:column;align-items:stretch;gap:8px}#game .party-main-head small,#game .party-main-head b{white-space:nowrap}
+#game#game .party-slot-v6 .companion-ribbon{top:27px!important;left:6px;right:auto;bottom:auto;font-size:12px!important;line-height:1.1;padding:3px 7px;border-radius:9px}#game#game #partyFit{max-width:none;overflow:visible;white-space:nowrap}
+#game .party-side-v6{display:flex;flex-direction:column}#game .party-side-v6 .party-detail-v6{order:1;margin-bottom:10px}#game .party-side-v6 .roster-grid-v6{order:2}
+#game .roster-card-v6{position:relative}
+#game .aff-mark,#game .lead-mark{position:absolute;z-index:3;top:6px;padding:3px 7px;border-radius:9px;font:800 12px/1 system-ui,sans-serif;font-style:normal;color:#fff}
+#game .aff-mark{right:6px;background:#2d7d4a}#game .aff-mark.down{background:#9a2e22}#game .lead-mark{left:6px;background:#b9832a;color:#1a0f03!important}
+#game .party-slot-v6 .keep-mark{position:absolute;z-index:3;right:6px;top:28px;padding:3px 7px;border-radius:9px;font:800 12px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:#3f5f8f}
+#game .party-presets{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#game .party-presets button{min-height:52px;height:auto;padding:6px;font-size:14px;transition:transform .12s}#game .party-presets button:first-child{grid-column:1/-1}#game .party-presets small,#game .party-saves small,#game #autoParty small{display:block;margin-top:3px;font-size:12px;opacity:.75;font-weight:400}
+#game #autoParty{height:auto;min-height:56px;margin-top:8px}
+#game .party-saves{display:grid;grid-template-columns:repeat(3,1fr) 52px;gap:6px}#game .party-saves button{min-height:52px;min-width:0;padding:4px;border-radius:10px;border:1px solid rgba(231,190,110,.3);background:#10161c;color:#e6dac0;font-size:13px;transition:transform .12s}#game .party-saves small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#game .party-saves .active{background:#6b4a18;color:#fff;border-color:#e7be6e}#game .party-saves .saving{border-style:dashed;border-color:#e7be6e}
+#game .party-presets button:active,#game .party-saves button:active,#game .party-actions-v6 button:active,#game #autoParty:active{transform:scale(.95)}
+#game .synergy-chip-v6.form{border-color:#6fa3d8;background:rgba(30,60,95,.4)}#game #partyKeepCard.on{background:#3f5f8f;color:#fff}
+#game .party-regions{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}#game .party-regions button{min-height:40px;padding:0;border-radius:10px;border:1px solid rgba(231,190,110,.3);background:#10161c;color:#d9cdb4;font-size:12px;transition:transform .12s}#game .party-regions button:active{transform:scale(.94)}#game .party-regions button.active{background:#6b4a18;color:#fff;border-color:#e7be6e}
+#game .route-brief-v6 #partyRouteHint{font-size:12px;line-height:1.5}
+#game #partyOdds{display:block;margin-top:4px;font-size:12px;color:#ffe0a0;white-space:nowrap}
+#game .party-synergy-v6{display:flex;flex-direction:column;gap:6px;margin-top:8px}#game .synergy-chip-v6{width:100%;height:auto;min-width:0;padding:8px 10px;text-align:left}#game .synergy-chip-v6 b{font-size:13px;white-space:normal}#game .synergy-chip-v6 span{font-size:12px;line-height:1.45;white-space:normal;display:block;overflow:visible}
+#game .synergy-chip-v6.warn{border-color:#c9543f;background:rgba(120,30,20,.35)}#game .synergy-chip-v6.lead{border-color:#e7be6e}
+#game .party-card-summary p{font-size:12px;line-height:1.5}#game .party-card-summary .lead-line b{color:#ffdf9c}
 #game .roster-grid-v6{max-height:none;grid-template-columns:repeat(3,1fr);overflow:visible}
 
 /* 상점 */
