@@ -159,8 +159,8 @@ let cinematicCount = 0;
 const routeFailures = [];
 const internalHeaderChecks = [];
 const minimumFontChecks = [];
-// 카드 탭은 격 고르기 화면으로 열린다. 도감을 닫고, 격 고르기에서는 전체 카드 목록으로 빠져나온다.
-const closeSkin = async () => { if (await page.locator('#cardLoreLayer.open').count()) await page.locator('#cardLoreLayer .dz-prev').click(); if (await page.locator('#cardGateLayer.open').count()) await page.locator('#cardGateLayer .cg-all').click(); };
+// 카드 탭은 격 고르기, 지도 탭은 지도 장면으로 열린다. 덮은 화면을 닫고 원래 검사를 이어 간다.
+const closeSkin = async () => { if (await page.locator('#cardLoreLayer.open').count()) await page.locator('#cardLoreLayer .dz-prev').click(); if (await page.locator('#cardGateLayer.open').count()) await page.locator('#cardGateLayer .cg-all').click(); if (await page.locator('#mapSceneLayer.open').count()) await page.locator('#mapSceneLayer .mj-detail').click(); };
 const goTo = async screen => {
   await closeSkin();
   let current = await page.locator('.screen.active').getAttribute('data-screen');

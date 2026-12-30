@@ -17,5 +17,63 @@ window.HY_SCENES={
    상위신:{color:'#ff6672',svg:"<circle cx=\"50\" cy=\"55\" r=\"22\" stroke-width=\"5\"/><path d=\"M50 16l7 18-4 46-3 16-3-16-4-46z\" fill=\"currentColor\"/><path d=\"M34 40h32\"/>"},
    대신:{color:'#ffcc63',svg:"<circle cx=\"50\" cy=\"56\" r=\"17\" fill=\"currentColor\"/><path d=\"M56 43a15 15 0 1 0 8 24 18 18 0 0 1-8-24z\" fill=\"#0b1018\"/><path d=\"M50 26V14M50 98V86M20 56H8M92 56H80M29 35l-8-8M79 85l-8-8M29 77l-8 8M79 27l-8 8\"/><path d=\"M36 24l6 7 8-13 8 13 6-7-2 13H38z\" fill=\"currentColor\"/>"}
   }
+ },
+ bagScene:{                            // 인벤토리를 누르면 잠깐 보이는 장면
+  art:'assets/scenes/bag-open.webp',
+  focus:'55% 62%',
+  text:'가방을 엽니다',
+  ms:1150
+ },
+ mapScene:{                            // 지도를 누르면 이어지는 장면
+  shots:[                              // 순서대로 보여 줄 그림. 빼거나 더해도 된다.
+   {art:'assets/scenes/bag-open.webp', text:'가방을 열고',  focus:'55% 62%'},
+   {art:'assets/scenes/map-read.webp', text:'길을 살핀다',  focus:'52% 30%'}
+  ],
+  shotMs:900,                          // 그림 한 장이 보이는 시간
+  replay:'session',                    // 'session' = 접속 후 처음 한 번, 'always' = 누를 때마다
+  map:'assets/scenes/map-goheung.webp', // 통계청 경계의 실제 해안선 위에 그린 지도
+  mapRatio:[768,1376],
+  hint:'가고 싶은 곳을 눌러 보세요',
+  brush:'#b02c1c',                     // 고른 곳에 치는 붓 동그라미 색
+  // 인물과 배경은 따로 된 그림을 겹쳐 보여 준다. 한쪽만 바꿔 끼울 수 있다.
+  figure:{                             // 앞에 서는 인물 (배경 없는 그림, 표정마다 한 장)
+   name:'아인',
+   ratio:[620,1111],
+   height:84,                          // 화면 높이에 대한 키(%)
+   faces:{base:'assets/scenes/ain-base.webp', happy:'assets/scenes/ain-happy.webp', worry:'assets/scenes/ain-worry.webp'}
+  },
+  words:{                              // 고르는 말
+   go:'같이 가자', other:'다른 곳 볼래', first:'알겠어, 여자만부터 가자', back:'지도로 돌아가기', bag:'가방부터 챙기자'
+  },
+  typeMs:38,                           // 글자 하나가 나오는 시간
+  // at 지도 위 실제 위치 [가로%, 세로%] · label 이름표를 비켜 놓는 거리 · bg 배경 그림 · focus 배경에서 보일 부분
+  // stand 인물이 서는 가로 위치(%) · light 배경 빛에 맞춘 인물 색 보정
+  // open 갈 수 있을 때 · locked 아직 못 갈 때 · done 기록을 다 모았을 때 · yes '같이 가자'에 대한 대답
+  places:{
+   yeojaman:{at:[81,30.5], label:[-3,0], bg:'assets/scenes/bg-yeojaman.webp', focus:'50% 50%', stand:50, light:'none',
+    open:['base','여자만이에요. 갯벌 바람에 누가 우는 소리가 섞였다는 곳.'],
+    done:['happy','여자만은 다 기록했어요. 그래도 한 번 더 걸어 볼까요?'], yes:'좋아요! 물 들어오기 전에 같이 도착해요.'},
+   goheung:{at:[43,50.7], label:[0,0], bg:'assets/scenes/bg-goheung.webp', focus:'42% 50%', stand:50, light:'brightness(1.03)',
+    open:['happy','고흥읍이에요. 유자 향이 여기까지 나네요. 떠나기 전에 가방을 볼까요?']},
+   nokdong:{at:[13.4,62.1], label:[7,-4.2], bg:'assets/scenes/bg-nokdong.webp', focus:'30% 50%', stand:56, light:'brightness(.86) saturate(.92)',
+    open:['base','녹동항이에요. 밤이면 물 위에 없던 등불이 하나 더 켜진대요.'],
+    locked:['worry','녹동항 밤바다는 아직 위험해요. 조금만 더 준비해요.'],
+    done:['happy','녹동항 기록은 다 모았어요. 등불을 다시 보러 갈까요?'], yes:'네! 배 불이 다 켜지기 전에 가요.'},
+   palyoung:{at:[72.6,50.2], label:[0,0], bg:'assets/scenes/bg-palyoung.webp', focus:'38% 50%', stand:56, light:'none',
+    open:['base','팔영산이에요. 봉우리는 여덟인데, 그림자는 아홉이라는 말이 있어요.'],
+    locked:['worry','팔영산은 아직 안 돼요. 안개 속에서 길을 잃으면 못 돌아와요.'],
+    done:['happy','팔영산 기록은 다 모았어요. 다시 올라가 볼까요?'], yes:'좋아요! 제 손 놓치면 안 돼요.'},
+   geogeum:{at:[19,72.6], label:[3,0], bg:'assets/scenes/bg-geogeum.webp', focus:'8% 50%', stand:64, light:'none',
+    open:['base','거금도예요. 다리를 건널 때마다 섬이 하나씩 늘어난대요.'],
+    locked:['worry','거금도요? 섬이 자꾸 늘어난대요… 지금은 못 가요.'],
+    done:['happy','거금도 기록은 다 모았어요. 섬이 몇 개인지 다시 세어 볼까요?'], yes:'네! 다리부터 같이 세면서 가요.'},
+   naro:{at:[86,72.6], label:[-1,0], bg:'assets/scenes/bg-naro.webp', focus:'50% 50%', stand:66, light:'brightness(.84) saturate(.86)',
+    open:['base','나로도예요. 안개 속에 움직이지 않는 불빛이 있대요.'],
+    locked:['worry','나로도 안개는 아직 감당하기 어려워요.'],
+    done:['happy','나로도 기록은 다 모았어요. 안개가 걷혔는지 보러 갈까요?'], yes:'좋아요! 안개가 옅을 때 서둘러요.'},
+   sorok:{at:[9,64.2], label:[2,3.4], bg:'assets/scenes/bg-sorok.webp', focus:'50% 50%', stand:60, light:'brightness(.97) saturate(.92)',
+    open:['base','소록도는 이야기를 캐러 가는 곳이 아니에요. 조용히 기억하고 돌아와요.']}
+  },
+  credit:'해안선: 통계청 통계지리정보서비스'
  }
 };
