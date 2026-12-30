@@ -1,0 +1,207 @@
+/* 흥양기 전투 규칙 — 화면이 없는 순수 계산. 게임(admin/dungeon-flow.html)·카드 설명(index.html)·균형 점검(tools/card-system)이 모두 이 파일 하나를 쓴다.
+ * 설명에 적힌 수치와 실제 전투가 어긋나지 않게, 문장도 여기서 만든다. */
+(function(root){
+'use strict';
+const T={ /* 전투 전체를 움직이는 값 */
+  KNOT:1.15, HIT:.5, SPLASH:.145, BLOCK:.06, STRONG:1.6, CALL_AP:20, FORCE:1.2, CRIT:5, CRIT_MULT:1.6, ADV:1.15, DIS:.88,
+  RAGE_FROM:6, RAGE:4, SEAL:30, RATE_MUL:2, RATE_ADD:14, WAKE:1.5, SLOW:1.5, UNIQ_CD:4, MAN:1.1, FOLLOW:.5, TOKEN:.45, TANK:.4 };
+const THICK=[1,1,1,2,2,3,3],HEAT_CAP=[0,2,3,4];
+const BEATS={당:'저승',저승:'물',물:'당'};
+const BOSS={yeoja:{fac:'물',power:6000},nokdong:{fac:'저승',power:11000},palyoung:{fac:'당',power:20000},geogeum:{fac:'당',power:36000},naro:{fac:'물',power:62000}};
+const REGION={yeoja:{heavy:2},nokdong:{tide:4},palyoung:{peakReset:1},geogeum:{coldLoss:2},naro:{fastStart:true}};
+const REF_SPD=[80,90,100,110,120,128];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const powerOf=s=>s[0]+s[1]*1.6+s[2]*.28;
+function variant(star){return star<3?0:star<6?1:2}
+function unit(p,i,sys){const x=sys[p.id],star=clamp(p.star||1,1,6),st=x.stat[star-1],m=p.manifested?T.MAN:1,F=new Set(p.manifested?p.final||[]:[]);
+  return{id:p.id,i,name:p.name,fac:p.faction||x.fac,role:p.role||x.role,star,kind:x.mv,ap:st[0]*m*(F.has('N01')?1.08:1),dp:st[1]*m*(F.has('N02')?1.1:1),max:st[2]*m*(F.has('N03')?1.1:1),hp:0,spd:st[3]*(F.has('N04')?1.06:1),
+    sk:{a:x.sk.a[variant(star)],r:x.sk.r[variant(star)]},tr:star>1?x.tr:null,uq:star>4?x.uq.e[star-5]:null,ld:x.ld,hid:p.manifested&&p.hidden?x.kind:null,F,man:!!p.manifested,
+    rest:0,up:true,b:[],shield:0,barrier:0,taunt:0,ref:0,refT:0,regen:[],stacks:[],cd:0,plays:0,hits:0,below:false,risen:0,strikes:0}}
+const tv=(u,k)=>u.tr&&u.tr.k===k?u.tr.v:0;
+const sum=(u,k)=>{let n=0;for(const b of u.b)if(b.s===k)n+=b.p;return n};
+function kin(S,u){return Math.min(4,S.A.filter(x=>x!==u&&x.up&&x.fac===u.fac).length)}
+function val(S,u,k){let p=sum(u,k);for(const s of u.stacks)if(s.s===k)p+=s.p*s.n;const low=u.hp<u.max*.5;
+  if(k==='ap'){p+=tv(u,'kin')*kin(S,u)+(low?tv(u,'lowA'):0)+(S.turn>=5?tv(u,'late'):0)+(S.turn<=3?tv(u,'early'):0)+(low&&u.F.has('R08')?20:0)}
+  if(k==='dp'){p+=tv(u,'kinD')*kin(S,u)+(low?tv(u,'lowD'):0)+(low&&u.F.has('R08')?40:0)}
+  return Math.max(1,u[k]*(1+p/100))}
+const alive=S=>S.A.filter(u=>u.up);
+const fac=(a,b)=>BEATS[a]===b?1:BEATS[b]===a?-1:0;
+const strong=S=>S.strong&&!S.B.seal;
+function rnd(S){return S.rng()}
+function say(S,t){S.ev.push(t)}
+/* 매듭에 피해를 준다. wide 면 다음 매듭에도 같이 들어간다. */
+function strike(S,u,coef,o={}){const B=S.B,f=fac(u.fac,B.fac);
+  let fm=f>0?T.ADV:f<0?T.DIS+(1-T.DIS)*tv(u,'disad')/100:1;if(u.F.has('R04'))fm=f>0?T.ADV*1.1:Math.max(1,fm);
+  const dp=Math.max(0,B.dp*(1+sumB(B,'dp')/100))*(1-Math.min(80,sum(u,'pierce')+(u.role==='암살자'?35:0))/100);
+  const cp=T.CRIT+sum(u,'crit')+tv(u,'crit')+(u.F.has('N05')?8:0),crit=!o.quiet&&rnd(S)*100<cp;
+  let v=val(S,u,'ap')*coef*fm*2/(1+dp/S.ref.dp)*(crit?T.CRIT_MULT:1)*(.95+rnd(S)*.1)*(1+(B.markT?B.mark:0)/100);
+  if(B.seal&&u.hid==='봉쇄')v*=1.35;
+  if(S.k>=4){v*=1+tv(u,'boss')/100;if(u.F.has('R07'))v*=1.3}
+  if(!o.quiet){if(!u.strikes&&u.F.has('R03'))v*=1.8;u.strikes++}
+  if(o.wide&&u.hid==='광역')v*=1+S.k*.1;
+  const k=S.knots[S.k];k.left-=v;let t=v;if(o.wide&&S.knots[S.k+1]&&S.k<5){S.knots[S.k+1].left=Math.max(S.knots[S.k+1].max*.15,S.knots[S.k+1].left-v);t+=v}
+  S.dealt+=t;if(crit)S.crit=true;
+  const l=sum(u,'leech')+(o.leech||0);if(l)heal(S,u,u,v*l/100*1.6);
+  return v}
+const sumB=(B,k)=>{let n=0;for(const b of B.b)if(b.s===k)n+=b.p;return n};
+function heal(S,src,t,n){if(!t.up)return;n*=1+(sum(src,'heal_up')+tv(src,'heal')+(src.F.has('N07')?12:0))/100;const g=Math.min(n,t.max-t.hp);t.hp+=g;S.healed+=g;if(n>g&&src.hid==='회복')t.shield=Math.min(t.max*.3,t.shield+(n-g))}
+function fall(S,u){if(u.hp>0||!u.up)return;u.hp=0;
+  const self=u.uq&&u.uq.find(e=>e.trigger==='on_death');
+  if(u.F.has('R02')&&!u.risen2){u.risen2=1;u.hp=u.max*.3;say(S,`${u.name} 되살아남`);return}
+  if(self&&!u.risen){u.risen=1;const r=self.actions.find(a=>a.op==='revive'&&a.target==='self');if(r){u.hp=u.max*r.hp_pct/100;say(S,`${u.name} 되살아남`);return}run(S,u,self.actions)}
+  if(S.reviveOnce&&S.reviveOnce===u.fac){S.reviveOnce=null;u.hp=u.max*.3;say(S,`${u.name} 되살아남`);return}
+  u.up=false;u.b=u.b.filter(b=>b.t>900);u.regen=[];u.shield=0;S.fell.push(u);say(S,`${u.name} 쓰러짐`);
+  const g=tv(u,'downG');for(const m of alive(S)){if(g)m.b.push({s:'ap',p:g,t:3});if(S.deathAp)m.b.push({s:'ap',p:S.deathAp,t:999});const e=m.uq&&m.uq.find(e=>e.trigger==='on_ally_death');if(e&&(m.mourn||0)<2){m.mourn=(m.mourn||0)+1;run(S,m,e.actions)}}}
+function hurt(S,u,n,main){if(!u.up)return 0;
+  if(main&&u.barrier){u.barrier--;say(S,`${u.name} 공격을 막아냄`);return 0}
+  if(main&&rnd(S)*100<sum(u,'eva')+(u.F.has('N06')?6:0)){say(S,`${u.name} 피함`);return 0}
+  let v=n*2/(1+val(S,u,'dp')/S.ref.dp);const f=fac(S.B.fac,u.fac);v*=f>0?T.ADV:f<0?T.DIS:1;
+  if(main&&!u.hits){v*=1-tv(u,'first')/100;u.hits=1}
+  if(main&&S.move[2]==='break')v*=1-tv(u,'dot')/100;
+  if(u.shield){const a=Math.min(u.shield,v);u.shield-=a;v-=a}
+  u.hp-=v;S.taken+=v;
+  if(main){const r=(u.refT?u.ref:0)+sum(u,'reflect')+tv(u,'thorn')+(u.F.has('N11')?8:0);if(r&&S.k<7){const back=v*r/100*T.FOLLOW;S.knots[S.k].left-=back;S.dealt+=back;S.reflected+=back;if(u.hid==='반격')heal(S,u,u,back)}
+    const e=u.uq&&u.uq.find(e=>e.trigger==='on_hit_taken');if(e&&u.hp>0)run(S,u,e.actions)}
+  if(u.hp>0&&u.hp<u.max*.5&&!u.below){u.below=true;const e=u.uq&&u.uq.find(e=>e.trigger==='hp_below');if(e)run(S,u,e.actions)}
+  fall(S,u);return v}
+function wake(S,u,pct){if(u.up&&u.rest>0&&rnd(S)*100<pct){u.rest=0;S.woke.push(u.name)}}
+function slow(S,pct){S.B.debt+=pct*T.SLOW}
+function run(S,u,acts){const B=S.B;for(const a of acts||[]){const wide=a.target==='enemy_all',M=a.target==='party'||a.target==='ally_all'?alive(S):a.target==='lowest_hp'||a.target==='ally_one'?(m=>m.length?[m.reduce((x,y)=>x.hp/x.max<=y.hp/y.max?x:y)]:[])(alive(S)):[u],keep=u.hid==='강화'?999:0;
+  switch(a.op){
+  case'dmg':strike(S,u,a.coef,{wide});break;
+  case'drain':strike(S,u,a.coef,{leech:a.leech_pct});break;
+  case'heal':for(const m of M)heal(S,u,m,val(S,u,'ap')*a.coef);break;
+  case'stat':if(/^enemy/.test(a.target)){const t=(a.turns||3)*(u.hid==='약화'?2:1);B.b.push({s:a.stat,p:a.pct,t})}else for(const m of M)m.b.push({s:a.stat,p:a.pct,t:keep||a.turns||3});break;
+  case'gauge':if(/^enemy/.test(a.target||''))slow(S,Math.abs(a.pct));else for(const m of M){if(m===u)S.skip+=a.pct*T.WAKE;else wake(S,m,a.pct*T.WAKE)}break;
+  case'dot':B.dots.push({v:val(S,u,'ap')*a.coef*T.FOLLOW,t:a.turns*(u.hid==='약화'?2:1),wide});break;
+  case'regen':for(const m of M)m.regen.push({v:val(S,u,'ap')*a.coef,t:a.turns,src:u});break;
+  case'cleanse':for(const m of M){let n=a.count;m.b=m.b.filter(b=>!(b.p<0&&n-->0))}break;
+  case'dispel':B.rage=Math.max(0,B.rage-a.count*8);if(S.strong&&a.count>1)S.strong=false;break;
+  case'shield':for(const m of M)m.shield=Math.max(m.shield,val(S,u,'ap')*a.coef*2);break;
+  case'barrier':u.barrier=Math.max(u.barrier,a.count);break;
+  case'taunt':u.taunt=Math.max(u.taunt,a.turns);break;
+  case'reflect':case'counter':u.ref=Math.max(u.ref,a.pct);u.refT=Math.max(u.refT,a.turns);break;
+  case'seal':if(rnd(S)*100<a.chance){B.seal=Math.max(B.seal,a.turns*(u.hid==='약화'?2:1));say(S,'보스 봉인')}break;
+  case'stun':if(!B.guard&&rnd(S)*100<a.chance){B.miss=true}break;
+  case'mark':B.mark=a.amp;B.markT=a.turns*(u.hid==='약화'?2:1);break;
+  case'stack':for(const m of M)if(!m.stacks.some(s=>s.src===u.id&&s.s===a.stat))m.stacks.push({src:u.id,s:a.stat,p:a.pct,m:a.max_stack,n:0});break;
+  case'sacrifice':u.hp=Math.max(1,u.hp-u.max*a.hp_pct/100);break;
+  case'execute':{const k=S.knots[S.k];if(S.k<6&&k.left>0&&k.left<k.max*a.hp_below*2/100&&rnd(S)*100<a.chance+sum(u,'exec_rate')){k.left=0;say(S,'매듭을 단번에 끊음')}break}
+  case'revive':{const d=S.A.filter(x=>!x.up);if(d.length&&(S.revives=(S.revives||0)+1)<=4){const x=d[Math.floor(rnd(S)*d.length)];x.up=true;x.hp=x.max*clamp(a.hp_pct+S.reviveHp,5,90)/100;x.rest=u.hid==='되살림'?0:1;x.b=x.b.filter(b=>b.t>900);if(u.hid==='되살림')x.b.push({s:'ap',p:30,t:4});say(S,`${x.name} 다시 일어섬`)}break}
+  case'summon':S.tokens.push({u,p:a.ap_pct/100*T.TOKEN,t:a.turns,name:a.token});break;
+  case'explore':case'convert':S.bonus[a.op==='convert'?'드롭':a.field]=(S.bonus[a.op==='convert'?'드롭':a.field]||0)+Math.abs(a.pct||a.chance);break;
+  }}}
+function setHeat(S,n){S.heat=clamp(n,0,HEAT_CAP[S.phase])}
+function nextMove(S){const o=S.opt,fav=o.favored;let pool=S.phase>=2?o.moves.concat(o.moves2||[]):o.moves,m=pool[0];const w=pool.flatMap(p=>p[2]===fav?[p,p,p,p]:[p,p,p]),l=S.trail;
+  for(let k=0;k<24;k++){m=w[Math.floor(rnd(S)*w.length)];if(!(l.length>1&&l.at(-1)===m[2]&&l.at(-2)===m[2])&&m[0]!==S.move?.[0])break}l.push(m[2]);return m}
+/* 전투를 연다. party: [{id,name,faction,role,star,manifested,final,hidden}], 첫 장이 리더 */
+function create(o){const sys=o.sys||root.HY_CARD_SYSTEM,bonds=o.bonds||root.HY_CARD_BONDS||[],A=o.party.map((p,i)=>unit(p,i,sys)),reg=o.regionRule||REGION[o.region]||{},boss=BOSS[o.region]||BOSS.yeoja;
+  const pp=A.reduce((n,u)=>n+powerOf([u.ap,u.dp,u.max]),0)*5/Math.max(1,A.length),E=(o.power||Math.sqrt(boss.power*pp))/5*(o.hard||1),ref={ap:.33*E,dp:.13*E,hp:1.65*E};
+  const S={opt:o,sys,A,ref,rng:o.rng||Math.random,reg,turn:1,phase:1,k:0,knots:THICK.map(t=>({max:t*T.KNOT*ref.ap,left:t*T.KNOT*ref.ap})),heat:0,strong:false,pushOpen:false,trail:[],streak:0,companion:null,B:{fac:boss.fac,dp:ref.dp,b:[],dots:[],mark:0,markT:0,seal:0,debt:0,rage:0,miss:false,guard:0},tokens:[],bonus:{},reviveHp:0,ev:[],fell:[],woke:[],over:null,dealt:0,healed:0,taken:0,reflected:0,skip:0,bondsOn:[]};
+  S.avg=o.moves.concat(o.moves2||[]).reduce((n,m)=>n+m[1],0)/(o.moves.length+(o.moves2||[]).length);
+  const perm=(L,s,p)=>{for(const u of L)if(s==='hp')u.max*=1+p/100;else if(s==='spd')u.spd*=1+p/100;else u.b.push({s,p,t:999})};
+  for(const b of bonds){const L=A.filter(u=>b.cards.includes(u.id));if(L.length>1){const v=b.v[Math.min(L.length,4)-2];perm(L,b.s,v);S.bondsOn.push({name:b.name,n:L.length,v,stat:b.stat})}}
+  for(const u of A)if(u.F.has('R06')){perm(A,'ap',6);perm(A,'dp',6)}
+  const L=A[0];if(L&&L.star>3)for(const x of L.ld.ops){const G=x.filter==='enemy'?null:A.filter(u=>!x.filter||x.filter==='all'||x.filter===u.fac||x.filter===u.role);
+    if(x.op==='stat'){if(!G){if(x.stat==='rate'||x.stat==='eva')S.B.b.push({s:'ap',p:x.stat==='rate'?x.pct*.7:x.pct*.7,t:999});else S.B.b.push({s:x.stat,p:x.pct,t:999})}else if(x.stat==='heal_up')perm(A,'heal_up',x.pct);else perm(G,x.stat,x.pct)}
+    if(x.op==='reflect')perm(G,'reflect',x.pct);if(x.op==='first_strike'&&rnd(S)*100<x.pct*3)S.B.miss=true;if(x.op==='seal_start')S.B.seal=2;if(x.op==='revive_hp')S.reviveHp+=x.pct;if(x.op==='on_ally_death_ap')S.deathAp=x.pct;if(x.op==='revive_once')S.reviveOnce=x.filter;if(x.op==='explore'||x.op==='convert')S.bonus[x.field||'드롭']=(S.bonus[x.field||'드롭']||0)+Math.abs(x.pct||x.chance)}
+  for(const u of A)u.hp=u.max;
+  for(const u of A){const e=u.uq&&u.uq.find(e=>e.trigger==='battle_start');if(e)run(S,u,e.actions)}
+  if(A.some(u=>u.hid==='지원'))S.B.miss=true;
+  S.heat=reg.fastStart?HEAT_CAP[1]:clamp(o.heat||0,0,HEAT_CAP[1]);S.move=nextMove(S);S.dealt=0;S.ev=[];return S}
+const canPlay=(S,u)=>!S.over&&u.up&&u.rest<=0;
+const kindOf=(S,u)=>S.companion===u.id?S.move[2]:u.kind;
+const beats=(S,u)=>S.B.miss||kindOf(S,u)===S.move[2];
+function push(S){if(!S.pushOpen||S.over)return false;S.pushOpen=false;S.strong=true;setHeat(S,S.heat+1);return true}
+/* 한 수를 치른다. id 가 없으면 버티기. */
+function play(S,id){const u=id&&S.A.find(x=>x.id===id);if(S.over||(id&&(!u||!canPlay(S,u))))return null;
+  Object.assign(S,{ev:[],fell:[],woke:[],dealt:0,healed:0,taken:0,reflected:0,crit:false,skip:0,pushOpen:false});
+  const B=S.B,move=S.move,missed=B.miss,wasStrong=strong(S),won=!!u&&beats(S,u),R={turn:S.turn,card:id||null,move,missed,strong:wasStrong,won,block:!u,used:null,name:null,untied:false,phase:0,finale:false};
+  if(missed){B.miss=false;B.guard=3}
+  if(won){u.plays++;/* 합을 이기면 공격만큼은 언제나 들어가고, 스킬 피해는 그 위에 더해진다 */strike(S,u,1);const at=u.uq&&u.uq.find(e=>e.trigger==='on_attack');if(at)run(S,u,at.actions);
+    const cast=u.uq&&u.uq.find(e=>e.trigger==='on_cast');
+    if(cast&&u.cd<=0){R.used='uniq';u.cd=u.F.has('R05')?T.UNIQ_CD-1:T.UNIQ_CD;run(S,u,cast.actions)}
+    else if(rnd(S)*100<u.sk.r+(sum(u,'rate')+tv(u,'rate')+(u.F.has('N08')?4:0))*T.RATE_MUL){R.used='skill';run(S,u,u.sk.a);if(u.F.has('R01')&&rnd(S)<.25){run(S,u,u.sk.a);say(S,'스킬이 한 번 더 나감')}}
+    
+    if(!R.used&&tv(u,'basic'))strike(S,u,tv(u,'basic')/100,{quiet:true});
+    if(wasStrong)strike(S,u,.6,{quiet:true});
+    if(S.crit){const e=u.uq&&u.uq.find(e=>e.trigger==='on_crit');if(e)run(S,u,e.actions)}
+    for(const t of S.tokens)if(t.u.up)strike(S,t.u,t.p,{quiet:true});
+    S.streak++;if(!S.reg.heavy||S.streak%S.reg.heavy===0)setHeat(S,S.heat+1);
+  }else if(!missed){const base=T.HIT*S.ref.hp*(move[1]/S.avg)*(1+(B.rage+sumB(B,'ap'))/100)*(wasStrong?T.STRONG:1)*(B.seal?1-T.SEAL/100:1)*(rnd(S)*100<Math.max(0,8+sumB(B,'crit'))?1.4:1);
+    if(!u){for(const m of alive(S))hurt(S,m,base*T.BLOCK/T.HIT,false)}
+    else{const force=move[2]==='strike'?T.FORCE:1;let t=alive(S).filter(x=>x.taunt>0)[0];if(!t){const tank=alive(S).filter(x=>x.role==='탱커'&&x!==u);t=tank.length&&rnd(S)<T.TANK?tank[0]:u}
+      R.target=t.id;const got=hurt(S,t,base*force,true);for(const m of alive(S))if(m!==t)hurt(S,m,base*T.SPLASH/T.HIT,false);
+      if(got&&t.up){const safe=rnd(S)*100<tv(t,'firm')+tv(t,'dot')+sum(t,'resist')*2+(t.F.has('N09')?15:0);if(!safe){if(move[2]==='guard'){t.b.push({s:'ap',p:-T.CALL_AP,t:3});say(S,`${t.name} 공격 −${T.CALL_AP}%`)}if(move[2]==='break'){t.rest=Math.max(t.rest,2);say(S,`${t.name} 한 수 더 쉼`)}}}
+      S.streak=0;setHeat(S,S.heat-(S.reg.coldLoss||1))}}
+  /* 지속 피해·회복, 효과 줄이기 */
+  for(const d of B.dots){S.knots[S.k].left-=d.v;S.dealt+=d.v;d.t--}B.dots=B.dots.filter(d=>d.t>0);
+  for(const m of alive(S)){for(const g of m.regen){heal(S,g.src,m,g.v);g.t--}m.regen=m.regen.filter(g=>g.t>0);const r=tv(m,'regen')+(m.F.has('N12')?2:0);if(r)heal(S,m,m,m.max*r/100*.6);
+    const e=S.turn%3===0&&m.uq&&m.uq.find(e=>e.trigger==='turn_end');if(e)run(S,m,e.actions);
+    if(m.cd>0)m.cd--;if(m.taunt>0)m.taunt--;if(m.refT>0)m.refT--;for(const s of m.stacks)s.n=Math.min(s.m,s.n+1);for(const b of m.b)if(b.t<900)b.t--;m.b=m.b.filter(b=>b.t>0)}
+  /* 매듭 */
+  const k=S.knots[S.k];
+  if(S.k<6&&k.left<=0){R.untied=true;S.k++;if(u&&won){if(rnd(S)*100<tv(u,'killG')*1.5)S.skip=100;const e=u.uq&&u.uq.find(e=>e.trigger==='on_kill');if(e)run(S,u,e.actions);if(R.used==='uniq'&&u.hid==='공격')S.skip=100}
+    const nx=S.knots[S.k];nx.left=Math.max(nx.max*.15,nx.left);
+    if(S.k===3){S.phase=2;R.phase=2}if(S.k===6){S.phase=3;R.phase=3}if(R.phase&&S.reg.peakReset)setHeat(S,S.reg.peakReset)}
+  else if(S.k===6&&won&&(S.heat>=HEAT_CAP[3]||k.left<=0)){R.finale=true;S.over='won'}
+  else if(k.left<=0)k.left=k.max*.05;
+  if(!alive(S).length)S.over='lost';
+  R.dealt=S.dealt;R.healed=S.healed;R.taken=S.taken;R.crit=S.crit;R.ev=S.ev;R.fell=S.fell.map(x=>x.name);
+  if(S.over)return R;
+  /* 쉼 */
+  for(const m of S.A)if(m.rest>0)m.rest--;
+  if(u&&u.up){const x=u.spd/REF_SPD[u.star-1];let r=1;if(rnd(S)<clamp((1-x)*1.6,0,.3))r=2;const free=clamp((x-1)*200,0,40)+tv(u,'gauge')+(u.F.has('N10')?15:0)+S.skip+(u.hid==='연속 행동'&&u.plays%3===0?100:0);if(rnd(S)*100<free){r=0;S.woke.push(u.name)}u.rest=Math.max(u.rest,r)}
+  R.woke=S.woke;
+  /* 보스 */
+  for(const b of B.b)if(b.t<900)b.t--;const sp=-sumB(B,'spd');if(sp>0)B.debt+=sp*T.SLOW;B.b=B.b.filter(b=>b.t>0);if(B.markT)B.markT--;if(B.seal)B.seal--;if(B.guard)B.guard--;for(const t of S.tokens)t.t--;S.tokens=S.tokens.filter(t=>t.t>0);
+  if(S.turn>=T.RAGE_FROM)B.rage+=T.RAGE*(1-Math.min(60,(S.bonus.부정||0)*2)/100);
+  if(B.debt>=100&&!B.guard){B.debt-=100;B.miss=true}
+  S.strong=false;S.turn++;
+  if(S.reg.tide&&(S.turn-1)%S.reg.tide===0){const h=S.heat;setHeat(S,h>2?h-1:h<2?h+1:2);R.tide=S.heat-h}
+  S.pushOpen=won&&S.heat<HEAT_CAP[S.phase];S.move=nextMove(S);return R}
+const hpPct=S=>{const m=S.A.reduce((n,u)=>n+u.max,0);return m?S.A.reduce((n,u)=>n+Math.max(0,u.hp),0)/m*100:0};
+
+/* ── 문장 ── */
+const SN={ap:'공격',dp:'방어',hp:'체력',spd:'속도',crit:'치명',eva:'회피',rate:'스킬 확률',resist:'약화 저항',heal_up:'회복량',leech:'흡혈',pierce:'방어 관통',exec_rate:'끊기 확률'};
+const W={party:'아군 전체',ally_all:'아군 전체',self:'자신',lowest_hp:'가장 다친 아군',ally_one:'가장 다친 아군'};
+const pc=c=>Math.round(c*100)+'%',sg=v=>(v>0?'+':'−')+Math.abs(Math.round(v*10)/10)+'%',R0=Math.round;
+const BONUS={드롭:'이기면 재료',엽전:'이기면 재료',상점:'이기면 재료',신표:'이기면 기록 조각'};
+function act(a){const w=W[a.target]||'보스',foe=/^enemy/.test(a.target||'');switch(a.op){
+  case'dmg':return a.target==='enemy_all'?`지금 매듭과 다음 매듭에 공격의 ${pc(a.coef)} 추가 피해`:`공격의 ${pc(a.coef)} 추가 피해`;
+  case'drain':return`공격의 ${pc(a.coef)} 추가 피해, 그 일부만큼 자신 회복`;
+  case'heal':return`${w} 체력을 공격의 ${pc(a.coef)}만큼 회복`;
+  case'stat':return foe?(a.stat==='spd'?`${a.turns}수 동안 수마다 보스의 수를 ${R0(-a.pct*T.SLOW)}% 늦춤`:`보스 ${SN[a.stat]} ${sg(a.pct)} (${a.turns}수)`):`${w} ${SN[a.stat]} ${sg(a.stat==='rate'?a.pct*T.RATE_MUL:a.stat==='resist'?a.pct*2:a.pct)} (${a.turns}수)`;
+  case'gauge':return foe?`보스의 수를 ${R0(Math.abs(a.pct)*T.SLOW)}% 늦춤`:a.target==='self'?`${Math.min(100,R0(a.pct*T.WAKE))}% 확률로 쉬지 않음`:`쉬는 아군이 저마다 ${Math.min(100,R0(a.pct*T.WAKE))}% 확률로 깨어남`;
+  case'dot':return`${a.turns}수 동안 수마다 매듭에 공격의 ${pc(a.coef*T.FOLLOW)} 피해`;
+  case'regen':return`${a.turns}수 동안 수마다 ${w} 체력을 공격의 ${pc(a.coef)}만큼 회복`;
+  case'cleanse':return`${w}의 약화 ${a.count}개 씻음`;
+  case'dispel':return`보스의 화를 ${a.count*8}% 가라앉힘`;
+  case'shield':return`${w}에게 공격의 ${pc(a.coef*2)}만큼 보호막`;
+  case'barrier':return`다음 공격 ${a.count}번 완전히 막음`;
+  case'taunt':return`${a.turns}수 동안 아군 대신 맞음`;
+  case'reflect':case'counter':return`${a.turns}수 동안 받은 피해의 ${R0(a.pct*T.FOLLOW)}% 되돌림`;
+  case'seal':return`${a.chance}% 확률로 보스 봉인 (${a.turns}수, 보스 피해 −${T.SEAL}%)`;
+  case'stun':return`${a.chance}% 확률로 보스가 다음 수를 놓침`;
+  case'mark':return`매듭이 받는 피해 +${a.amp}% (${a.turns}수)`;
+  case'stack':return`수마다 ${w} ${SN[a.stat]} +${a.pct}%씩 쌓임 (최대 ${a.max_stack}번)`;
+  case'sacrifice':return`자신의 체력 ${a.hp_pct}% 소모`;
+  case'execute':return`매듭이 ${a.hp_below*2}% 아래로 남으면 ${a.chance}% 확률로 바로 끊음`;
+  case'revive':return a.target==='self'?`체력 ${a.hp_pct}%로 한 번 되살아남`:`쓰러진 아군 하나를 체력 ${a.hp_pct}%로 일으킴`;
+  case'summon':return`${a.turns}수 동안 ${a.token}${(a.token.charCodeAt(a.token.length-1)-44032)%28?'이':'가'} 합을 이길 때마다 공격의 ${R0(a.ap_pct*T.TOKEN)}% 피해를 더함`;
+  case'explore':return a.field==='부정'?`보스의 화가 ${Math.min(60,Math.abs(a.pct)*2)}% 덜 쌓임`:`${BONUS[a.field]||'이기면 재료'} +${Math.abs(a.pct)}%`;
+  case'convert':return`이기면 재료 +${a.chance}%`}
+  throw Error('문장 없음 '+a.op)}
+const TRG={battle_start:'시작할 때',on_cast:'네 수에 한 번',on_hit_taken:'맞았을 때',on_ally_death:'아군이 쓰러지면',on_death:'쓰러질 때',on_kill:'매듭을 풀면',turn_end:'세 수마다',on_attack:'합을 이기면',hp_below:'체력이 절반 아래면',on_crit:'치명타가 나면'};
+const LW={all:'아군 전체',enemy:'보스',당:'당 속성 아군',물:'물 속성 아군',저승:'저승 속성 아군',탱커:'탱커 아군',암살자:'암살자 아군',밸런스:'밸런스 아군'};
+function lead(L){return L.ops.map(o=>{const w=LW[o.filter||'all']||'아군 전체';switch(o.op){
+  case'stat':return o.filter==='enemy'?(o.stat==='spd'?`수마다 보스의 수를 ${R0(-o.pct*T.SLOW)}% 늦춤`:o.stat==='rate'||o.stat==='eva'?`보스 공격 ${sg(o.pct*.7)}`:`보스 ${SN[o.stat]} ${sg(o.pct)}`):`${o.stat==='heal_up'?'아군 전체':w} ${SN[o.stat]} ${sg(o.stat==='rate'?o.pct*T.RATE_MUL:o.stat==='resist'?o.pct*2:o.pct)}`;
+  case'first_strike':return`${Math.min(100,o.pct*3)}% 확률로 보스가 첫 수를 놓침`;case'explore':case'convert':return act(o);case'revive_hp':return`되살아나는 아군 체력 +${o.pct}%`;
+  case'reflect':return`${w}${/전체$/.test(w)?'가':'이'} 받은 피해의 ${R0(o.pct*T.FOLLOW)}% 되돌림`;case'seal_start':return'시작할 때 보스를 2수 동안 봉인';case'on_ally_death_ap':return`아군이 쓰러질 때마다 남은 아군 공격 +${o.pct}%`;case'revive_once':return`${w} 하나가 한 번 되살아남`}throw Error(o.op)}).join(', ')}
+function trait(k,v){return{gauge:`낸 뒤 ${v}% 확률로 쉬지 않음`,crit:`치명 +${v}%`,rate:`스킬 확률 +${v*T.RATE_MUL}%`,basic:`스킬이 안 나갔을 때 피해 +${v}%`,dot:`환영의 수에 받는 피해 −${v}%, 약화를 ${v}% 확률로 막음`,disad:`불리한 속성을 만나도 피해가 거의 줄지 않음`,kin:`같은 속성 아군 한 명마다 공격 +${v}%`,kinD:`같은 속성 아군 한 명마다 방어 +${v}%`,lowA:`체력이 절반 아래면 공격 +${v}%`,lowD:`체력이 절반 아래면 방어 +${v}%`,downG:`쓰러질 때 남은 아군 공격 +${v}% (3수)`,regen:`수마다 체력 ${Math.round(v*6)/10}% 회복`,killG:`매듭을 풀면 ${Math.min(100,Math.round(v*1.5))}% 확률로 쉬지 않음`,thorn:`받은 피해의 ${R0(v*T.FOLLOW)}% 되돌림`,first:`처음 맞는 공격 피해 −${v}%`,firm:`약화를 ${v}% 확률로 막음`,heal:`주는 회복량 +${v}%`,boss:`마지막 세 매듭에 주는 피해 +${v}%`,late:`다섯 번째 수부터 공격 +${v}%`,early:`처음 세 수 동안 공격 +${v}%`}[k]}
+const HIDDEN={공격:'고유 스킬로 매듭을 풀면 쉬지 않고 다시 나섬',광역:'풀린 매듭 하나마다 광역 피해 +10%','연속 행동':'합을 세 번 이길 때마다 쉬지 않고 다시 나섬',강화:'아군에게 건 강화가 전투가 끝날 때까지 이어짐',약화:'보스에게 건 약화가 두 배로 오래감',회복:'넘친 회복이 보호막으로 바뀜',봉쇄:'봉인된 보스의 매듭에 주는 피해 +35%',반격:'되돌린 피해만큼 자신의 체력을 회복',지원:'보스가 첫 수를 놓침',되살림:'일으킨 아군이 쉬지 않고 바로 나서며 공격 +30%'};
+const MOVE={strike:'맞서기',guard:'지키기',break:'끊기'};
+function describe(x){const sk=i=>`[합을 이기면 ${x.sk.r[i]}% 확률] ${x.sk.a[i].map(act).join(', ')}`,uq=e=>e.map(t=>`[${TRG[t.trigger]}] ${t.actions.map(act).join(', ')}`);
+  return{skill:[x.sk.n,x.sk.d,sk(0),sk(1),sk(2)],trait:[x.tr.n,trait(x.tr.k,x.tr.v)],leader:[x.ld.n,lead(x.ld)],uniq:[x.uq.n,x.uq.d,uq(x.uq.e[0]),uq(x.uq.e[1])],hidden:[x.hid,HIDDEN[x.kind]],move:MOVE[x.mv]}}
+root.HYCombat={T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
+})(typeof window!=='undefined'?window:globalThis);
