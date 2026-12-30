@@ -56,7 +56,7 @@
       root.prepend(this.board);
       this.stage = document.createElement('div');
       this.stage.className = 'cb-stage';
-      this.stage.innerHTML = '<div class="cb-scene"></div><div class="cb-l far"><img alt=""></div><div class="cb-fog back"></div><div class="cb-l mid"><img alt=""></div><div class="cb-bossfig"><img alt=""><img class="atk" alt="" aria-hidden="true"></div><div class="cb-mist m1"></div><div class="cb-mist m2"></div><div class="cb-clash"></div><div class="cb-side" aria-hidden="true"><img alt=""><b></b></div><div class="cb-l near"><img alt=""></div><div class="cb-fog front"></div><div class="cb-ain"><img alt="아인"></div><div class="cb-companion"><img alt=""></div><div class="cb-fx"></div>';
+      this.stage.innerHTML = '<div class="cb-scene"></div><div class="cb-l far"><img alt=""></div><div class="cb-fog back"></div><div class="cb-l mid"><img alt=""></div><div class="cb-bossfig"><img alt=""><img class="atk" alt="" aria-hidden="true"></div><div class="cb-mist m1"></div><div class="cb-mist m2"></div><div class="cb-clash"></div><div class="cb-side" aria-hidden="true">' + RITE.map((r, i) => `<img alt="" class="${i ? '' : 'on'}" data-src="${N}${r.art}">`).join('') + '<b></b></div><div class="cb-l near"><img alt=""></div><div class="cb-fog front"></div><div class="cb-ain"><img alt="아인"></div><div class="cb-companion"><img alt=""></div><div class="cb-fx"></div>';
       this.board.prepend(this.stage);
       this.shadow = window.HYShadowStage ? new window.HYShadowStage(this.stage) : null;
       this.ro = new ResizeObserver(() => this.layout());
@@ -121,7 +121,8 @@
       /* 매듭이 풀린다: 아인의 손에서 나온 기운이 보스에게 닿고, 거기서 매듭이 풀려 오른다. 화면은 그대로 보스를 본다 */
       if (up && !this.reduced) { const m = RITE[Math.max(0, this.riteStep)], b = S.getBoundingClientRect(), o = this.board.getBoundingClientRect(); S.classList.remove('cast'); void S.offsetWidth; S.classList.add('cast'); this.fxc?.send(b.left - o.left + b.width * m.hand[0], b.top - o.top + b.height * m.hand[1], this.bossBox.x, H * .36, m.tint, m.id); window.HYSfx?.play(m.id === 'call' ? 'bell' : 'small', .6); setTimeout(() => this.running && (this.fxc?.loosen(this.bossBox.x, H * .36, m.tint), this.lens?.untie(this.bossBox.x, H * .36, m.tint)), 430); }
       if (k === this.riteStep) return; this.riteStep = k; clearTimeout(this.cutTimer);
-      const put = () => { const im = S.querySelector('img'), old = im.cloneNode(); old.className = 'old'; if (im.getAttribute('src')) { S.append(old); setTimeout(() => old.remove(), 620); } im.src = N + RITE[k].art; im.classList.toggle('flip', !!RITE[k].flip); S.dataset.id = RITE[k].id; S.querySelector('b').textContent = RITE[k].name; S.classList.remove('swap'); void S.offsetWidth; S.classList.add('swap'); };
+      /* 다섯 자세를 미리 겹쳐 두고 앞의 것이 채 사라지기 전에 다음이 나타난다 */
+      const put = () => { S.querySelectorAll('img').forEach((im, i) => im.classList.toggle('on', i === k)); S.dataset.id = RITE[k].id; S.querySelector('b').textContent = RITE[k].name; S.classList.remove('swap'); void S.offsetWidth; S.classList.add('swap'); };
       if (up && !this.reduced) this.cutTimer = setTimeout(put, 900); else put();
     }
     /* 카드 안쪽 표시: 수의 그림, 그림 양옆 흐린 여백 자르기 */
@@ -204,7 +205,7 @@
       // 세로 화면: 아인은 아래 가운데, 보스는 화면을 가득 채운다. 그림자극 무대는 가로 화면에서만 쓴다.
       const tall = innerHeight > innerWidth, useShadow = this.layered && !!this.shadow && !tall;
       this.game.classList.toggle('cb-shadow', useShadow);
-      this.game.classList.toggle('cb-tall', tall); this.tall = tall; this.fresh = true; this.riteStep = -1; if (tall) this.query('.cb-scene').style.backgroundImage = `url("${N}bg-${region}.webp")`; if (tall && !this.reduced) this.lens?.start(region);
+      this.game.classList.toggle('cb-tall', tall); this.tall = tall; if (tall) this.query('.cb-side').querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); im.decode?.().catch(() => {}); }); this.fresh = true; this.riteStep = -1; if (tall) this.query('.cb-scene').style.backgroundImage = `url("${N}bg-${region}.webp")`; if (tall && !this.reduced) this.lens?.start(region);
       if (useShadow) {
         await this.shadow.start({ region, bossName: document.querySelector('#battleBossName')?.textContent || '보스', companionId: companion?.id, reduced: this.reduced });
         this.failed.push(...this.shadow.failed);
