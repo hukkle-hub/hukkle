@@ -36,7 +36,7 @@ await page.locator('#battleResultSecondary').click();await settled();
 const repeat=await act(false);check(repeat.after.playerHp<100&&repeat.after.knotsRemaining===7,'repeat counterattack');
 for(let w=0;w<4;w++){const s=await page.evaluate(()=>hyPan.state());if(await page.locator('#skillGrid [data-skill="'+s.response+'"]:visible:not(:disabled)').count())break;await page.locator('#panBlock').click();await page.waitForFunction(t=>hyPan.state().turn>t,s.turn);await settled();}
 const hit=await act();check(hit.after.playerHp>=hit.before.playerHp-.01&&(hit.after.knotsRemaining===6||hit.after.knot.left<hit.before.knot.max),'correct clash must cancel counter and wear the knot down '+JSON.stringify(hit.after));
-for(let i=0;i<15&&!(await page.evaluate(()=>hyPan.state().lost));i++)await act(false);
+for(let i=0;i<60&&!(await page.evaluate(()=>hyPan.state().lost||hyPan.state().won));i++)await act(false);
 check(await page.evaluate(()=>hyPan.state().lost),'repeat defeat');
 check(victory.manifestCardId==='c075','manifested companion must be the equipped 7-star');
 const saved=await page.evaluate(region=>JSON.parse(localStorage.getItem('hy-dungeon-flow-v660'))[region].battle,region);

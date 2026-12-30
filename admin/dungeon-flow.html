@@ -782,7 +782,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
         log = `${who} 카드가 밀렸습니다. <b>${intent[0]}</b>${R.strong ? '(강수)' : ''}에 피해 <b>${num(R.taken)}</b>${hit ? `, ${jo(hit, '이')} 대신 맞았습니다` : ''}.`;
         if (R.reflected >= 1) log += ` 되돌린 피해 ${num(R.reflected)}.`;
       }
-      if (R.untied) log += ' <b>매듭 하나가 풀렸습니다.</b>';
+      if (R.untied) log += ' 이어지던 피해로 <b>매듭 하나가 풀렸습니다.</b>';
     }
     if (R.ev.length) log += ` <span class="pan-ev">${[...new Set(R.ev)].join(' · ')}</span>`;
     if (firstSight) log += ` <b>기록됨</b> — ${jo(intent[0], '은')} ${KIND_WORD[intent[2]]}의 수입니다.`;
