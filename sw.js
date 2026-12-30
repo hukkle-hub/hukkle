@@ -19,6 +19,7 @@ const CORE = [
   './admin/shadow-stage-v90.js',
   './admin/card-battle-v85.css',
   './portrait.css',
+  './card-system.js',
   './admin/portrait-journey.css',
   './assets/portrait/title.webp',
   './assets/portrait/logo.webp',
