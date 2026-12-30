@@ -31,7 +31,14 @@
    * 아인은 싸움터에 서지 않는다. 굿이 다음 동작으로 넘어갈 때 붓 자국 사이로 얼굴이 지나가고, 평소에는 왼쪽 아래 둥근 그림으로 있다.
    * RITE 의 art 에 동작 그림을 적으면 그 순간 아인 얼굴 대신 그 그림이 나온다. */
   const N = art + 'battle-v97/';
-  const RITE = [{ name: '부르기', art: '' }, { name: '넋 올리기', art: '' }, { name: '고풀이', art: '' }, { name: '씻기기', art: '' }, { name: '길 닦기', art: '' }];
+  const RITE = [
+    { name: '부르기', line: '방울 소리로 넋을 부른다', art: 'rite-call.webp', pan: [.18, .78] },
+    { name: '넋 올리기', line: '넋을 종이에 옮겨 들어 올린다', art: 'rite-raise.webp', pan: [.06, .74] },
+    { name: '고풀이', line: '맺힌 것을 하나씩 풀어 낸다', art: 'rite-knots.webp', pan: [.30, .62] },
+    { name: '씻기기', line: '쑥물과 맑은 물로 씻긴다', art: 'rite-wash.webp', pan: [.82, .22] },
+    { name: '길 닦기', line: '하얀 베를 펼쳐 갈 길을 연다', art: 'rite-road.webp', pan: [.08, .72] }
+  ];
+  const RITE_IMG = RITE.map(x => { const i = new Image(); i.src = N + x.art; return i; });
   const ICON = { strike: '<svg viewBox="0 0 24 24"><path d="M4 20 16 8m-9 9-3-3m6 0 9-10 1 1-10 9" /></svg>', guard: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>', break: '<svg viewBox="0 0 24 24"><path d="M13 3 6 13h5l-1 8 8-11h-5z"/></svg>' };
   class CardBattle {
     constructor(root) {
@@ -61,7 +68,8 @@
       this.controls.innerHTML = '<button type="button" class="cb-motion" aria-pressed="false">연출 간소화</button><button type="button" class="cb-exit" aria-label="메인으로">메인으로</button>';
       root.append(this.controls);
       const medal = document.createElement('div'); medal.className = 'cb-medal'; medal.setAttribute('aria-hidden', 'true'); medal.innerHTML = `<span><img src="${N}ain-focus.webp" alt=""></span><em></em><i>${'<u></u>'.repeat(5)}</i>`; root.append(medal);
-      this.riteCut = document.createElement('div'); this.riteCut.className = 'cb-ritecut'; this.riteCut.setAttribute('aria-hidden', 'true'); this.riteCut.innerHTML = '<i><img alt=""></i><b></b>'; root.append(this.riteCut);
+      this.fxc = window.HYBattleFx ? new window.HYBattleFx(this.query('.cb-fx')) : null;
+      this.riteCut = document.createElement('div'); this.riteCut.className = 'cb-ritecut'; this.riteCut.setAttribute('aria-hidden', 'true'); this.riteCut.innerHTML = '<div class="cb-cutart"></div><p><b></b><span></span></p>'; root.append(this.riteCut); this.cutfx = window.HYBattleFx ? new window.HYBattleFx(this.riteCut.querySelector('.cb-cutart')) : null; this.riteCut.onclick = () => { this.riteCut.classList.remove('go'); this.cutfx?.clear(); };
       this.controls.querySelector('.cb-motion').onclick = () => {
         this.reduced = !this.reduced;
         this.updateMotion();
@@ -105,9 +113,10 @@
     rite(released, quiet) {
       const k = [0, 1, 2, 2, 2, 3, 4, 4][Math.max(0, Math.min(7, released))], m = this.root.querySelector('.cb-medal'); if (!m) return;
       m.querySelector('em').textContent = RITE[k].name; m.querySelectorAll('u').forEach((u, i) => { u.className = i < k ? 'ok' : i === k ? 'on' : ''; });
+      if (!quiet && this.tall && !this.reduced && released > (this.released || 0)) this.fxc?.loosen(this.board.clientWidth * .5, this.board.clientHeight * .36); this.released = released;
       if (k === this.riteStep) return; this.riteStep = k; if (quiet || !this.tall || released >= 7) return;
-      const c = this.riteCut, a = RITE[k].art; c.classList.toggle('art', !!a); c.querySelector('img').src = a ? N + a : N + 'ain-focus.webp'; c.querySelector('b').textContent = RITE[k].name;
-      c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); window.HYSfx?.play(k === 0 ? 'bell' : 'small', .7);
+if (this.reduced) return; const c = this.riteCut; c.querySelector('b').textContent = RITE[k].name; c.querySelector('span').textContent = RITE[k].line;
+      clearTimeout(this.cutTimer); this.cutTimer = setTimeout(() => { if (!this.running) return; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); this.cutfx?.reveal(RITE_IMG[k], RITE[k].pan); this.cutTimer = setTimeout(() => c.classList.remove('go'), 2150); }, k === 0 ? 0 : 520); window.HYSfx?.play(k === 0 ? 'bell' : 'small', .7);
     }
     /* 카드 안쪽 표시: 수의 그림, 그림 양옆 흐린 여백 자르기 */
     dress() {
@@ -119,11 +128,7 @@
       });
       const hp = document.querySelector('#playerHpBar'), m = this.root.querySelector('.cb-medal'); if (hp && m) m.style.setProperty('--hp', hp.style.width || '100%');
     }
-    /* 붓 자국 하나로 벤다 */
-    slash(x, y, w, deg, cls, ms) { const e = document.createElement('i'); e.className = 'cb-slash ' + cls; Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px' }); e.style.setProperty('--a', deg + 'deg'); e.style.setProperty('--ms', ms + 'ms'); this.query('.cb-fx').append(e); setTimeout(() => e.remove(), ms + 60); }
-    embers(x, y, n, cls) { if (this.reduced) return; for (let i = 0; i < n; i++) { const e = document.createElement('i'), a = Math.random() * 6.28, d = 60 + Math.random() * 190; e.className = 'cb-ember ' + cls; e.style.cssText = `left:${x}px;top:${y}px;--s:${1.5 + Math.random() * 3}px`; this.query('.cb-fx').append(e); e.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d * .7 + 40}px)`, opacity: 0 }], { duration: 480 + Math.random() * 620, easing: 'cubic-bezier(.1,.7,.3,1)' }).finished.finally(() => e.remove()); } }
-    flash(cls) { const e = document.createElement('i'); e.className = 'cb-flash ' + cls; this.query('.cb-fx').append(e); setTimeout(() => e.remove(), 520); }
-    async playTall({ card, skill, won, critical, intent, challenge, strong, block, ms }) {
+    async playTall({ card, skill, won, critical, intent, challenge, strong, block, ms, kind }) {
       const dur = this.reduced ? 260 : Math.max(980, (ms || 1300) * .92), W = this.board.clientWidth, H = this.board.clientHeight, fx = this.query('.cb-clash'), boss = this.query('.cb-bossfig'), wait = t => new Promise(r => setTimeout(r, t));
       this.root.dataset.cardAction = won ? 'win' : 'lose'; this.challenge.querySelector('small').textContent = strong ? '보스가 낸 카드 · 강수' : '보스가 낸 카드'; this.challenge.querySelector('b').textContent = intent || ''; this.challenge.querySelector('p').textContent = challenge || '';
       const btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`), from = btn ? this.point(btn) : { x: W * .5, y: H * .86 }, cx = W * .5, cy = H * .43;
@@ -134,13 +139,13 @@
       await e.animate([{ transform: put(from.x, from.y, .5, 0), opacity: .4 }, { transform: put(cx, cy + 26, 1.04, -3), opacity: 1, offset: .7 }, { transform: put(cx, cy + 34, 1, -2), opacity: 1 }], { duration: dur * .36, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished.catch(() => {}); if (!this.running) return e.remove();
       boss.classList.remove('lunge'); if (!won) { void boss.offsetWidth; boss.classList.add('lunge'); }
       await e.animate([{ transform: put(cx, cy + 34, 1, -2) }, { transform: won ? put(cx, cy - 34, .9, 4) : put(cx, cy + 10, 1, -5) }], { duration: dur * .09, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' }).finished.catch(() => {});
-      const hit = this.reduced ? 160 : 460; window.HYSfx?.play(won ? 'hit' : 'miss');
-      if (won) { this.slash(cx, H * .30, W * 1.5, -28, 'gold', hit); setTimeout(() => this.slash(cx, H * .31, W * (critical ? 1.5 : 1.1), 31, 'gold', hit), 95); this.flash('gold'); this.embers(cx, H * .30, critical ? 46 : 28, ''); boss.classList.remove('struck'); void boss.offsetWidth; boss.classList.add('struck'); }
-      else { this.slash(cx, cy + 10, W * 1.2, 18, block ? 'pale' : 'red', hit); this.flash(block ? 'pale' : 'red'); if (!block) this.embers(cx, cy, 20, 'red'); }
+window.HYSfx?.play(won ? 'hit' : 'miss'); const chest = H * .33, tone = card?.faction && { 당: 1, 물: 1, 저승: 1 }[card.faction] ? card.faction : '당', x = this.fxc;
+      if (won) { boss.classList.remove('struck', 'pulse'); void boss.offsetWidth; if (x && !this.reduced) { if (kind === 'guard') { boss.classList.add('pulse'); x.papers(cx, chest, tone, critical); } else if (kind === 'break') x.unveil(boss, tone, critical); else { boss.classList.add('struck'); x.drum(cx, chest, tone, critical); setTimeout(() => window.HYSfx?.play('rim', .8), 170); } } else boss.classList.add('pulse'); }
+      else if (x && !this.reduced) { if (block) x.hold(cx, cy); else x.ink(strong); }
       this.board.classList.remove('cb-shake'); void this.board.offsetWidth; this.board.classList.add('cb-shake');
       const verdict = this.query('.cb-verdict'); verdict.textContent = block ? '버티기 · 피해 ⅓' : won ? (critical ? '강수 반격 · 매듭' : '받아치기 · 매듭') : '공격 관통 · 결계 피격'; verdict.classList.toggle('critical', won && !!critical); verdict.classList.add('show');
       await wait(this.reduced ? 40 : 120); /* 맞은 순간 잠깐 멈춘다 */
-      const out = won ? [{ transform: put(cx, cy - 34, .9, 4), opacity: 1, filter: 'brightness(1.6)' }, { transform: put(cx, cy - 78, 1.12, 5), opacity: 0, filter: 'brightness(2.4)' }] : [{ transform: put(cx, cy + 10, 1, -5), opacity: 1, filter: 'brightness(.8)' }, { transform: put(cx - 18, cy + 120, .86, -13), opacity: 0, filter: 'brightness(.25)' }];
+      const out = won ? [{ transform: put(cx, cy - 34, .9, 4), opacity: 1, filter: 'brightness(1.6)' }, { transform: put(cx, cy - 92, .72, 2), opacity: 0, filter: 'brightness(3) blur(5px)' }] : [{ transform: put(cx, cy + 10, 1, -5), opacity: 1, filter: 'brightness(.8)' }, { transform: put(cx - 18, cy + 120, .86, -13), opacity: 0, filter: 'brightness(.25)' }];
       await e.animate(out, { duration: dur * .30, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}); e.remove(); btn?.classList.remove('cb-gone');
       await wait(dur * .12); verdict.classList.remove('show', 'critical'); delete this.root.dataset.cardAction;
     }
@@ -359,7 +364,7 @@
       this.cancelAnimation();
       this.shadow?.stop();
       this.game.classList.remove('card-battle-v85', 'cb-finished', 'cb-first-encounter', 'cb-layered', 'cb-shadow', 'cb-tall');
-      this.riteCut.classList.remove('go'); this.query('.cb-clash').innerHTML = ''; this.query('.cb-fx').innerHTML = '';
+      this.riteCut.classList.remove('go'); this.cutfx?.clear(); this.fxc?.clear(); this.query('.cb-clash').innerHTML = ''; this.query('.cb-fx').querySelectorAll('.cb-atlas').forEach(e => e.remove());
     }
     diagnostics() {
       const sh = this.layered && this.shadow?.running ? this.shadow.diagnostics() : null;

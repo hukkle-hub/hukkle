@@ -13,8 +13,8 @@ html body #game#game#game.cb-tall :is(.cb-l,.cb-fog,.cb-ain,.cb-landscape){displ
 html body #game#game#game.cb-tall .cb-bossfig{z-index:1;left:50%;translate:-50% 0;filter:drop-shadow(0 0 44px #0a0f1ce0);transform-origin:50% 70%;animation:v97breath 5.2s ease-in-out infinite}
 @keyframes v97breath{50%{transform:scale(1.012,1.018)}}
 html body #game#game#game.cb-tall .cb-bossfig img{height:100%;width:auto;max-width:none;filter:none}
-html body #game#game#game.cb-tall .cb-bossfig.struck{animation:v97struck .5s ease-out}
-@keyframes v97struck{0%{transform:none;filter:brightness(4) saturate(.2)}14%{transform:translate(9px,-10px) scale(1.035) rotate(.8deg);filter:brightness(2.2) sepia(.6)}42%{transform:translate(-5px,3px) scale(.995);filter:brightness(1.15)}100%{transform:none;filter:none}}
+html body #game#game#game.cb-tall .cb-bossfig.struck{animation:v97struck .85s ease-out}
+@keyframes v97struck{0%{transform:none;filter:brightness(2.6) saturate(.4)}9%{transform:scale(1.045,.975) translateY(8px);filter:brightness(1.9)}20%{transform:scale(.99,1.008)}25%{transform:scale(1.022,.988) translateY(4px);filter:brightness(1.5)}46%{transform:scale(.996,1.004)}100%{transform:none;filter:none}}
 html body #game#game#game.cb-tall .cb-bossfig.lunge{animation:v97lunge .52s cubic-bezier(.3,0,.2,1)}
 @keyframes v97lunge{30%{transform:scale(1.13) translateY(20px);filter:brightness(1.25) drop-shadow(0 0 40px #c3402e90)}100%{transform:none}}
 html body #game#game#game.cb-tall .cb-mist{display:block;position:absolute;z-index:2;left:-60%;width:220%;height:200px;background:url(../assets/battle-v97/mist.webp) 0 0/50% 100% repeat-x;opacity:.55;pointer-events:none}
@@ -127,11 +127,11 @@ html body #game#game#game.cb-tall #resolveText{letter-spacing:.12em;color:#ffb87
 .cb-champ img{width:100%;height:100%;object-fit:cover;object-position:50% 16%}.cb-champ:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff2 0,transparent 24% 58%,#05070ee6 92%)}
 .cb-champ b{position:absolute;z-index:1;left:6px;right:6px;bottom:14px;text-align:center;font:900 21px/1.2 "Noto Serif KR",serif;color:#fff4d8;text-shadow:0 2px 8px #000}
 .cb-champ.block{border-color:#b9c6da;box-shadow:0 20px 50px #000d,0 0 30px #a9c4ff55}.cb-champ.block img{object-position:50% 0;filter:brightness(.75)}
-.cb-slash{position:absolute;aspect-ratio:4/1;translate:-50% -50%;background:var(--c,#ffe0a0);-webkit-mask:url(../assets/battle-v97/stroke.webp) center/100% 100% no-repeat;mask:url(../assets/battle-v97/stroke.webp) center/100% 100% no-repeat;transform:rotate(var(--a)) scaleY(.5);mix-blend-mode:screen;animation:v97slash var(--ms) cubic-bezier(.1,.8,.2,1) both}
-.cb-slash.gold{--c:linear-gradient(90deg,#fff,#ffe9b4 40%,#ffb347)}.cb-slash.red{--c:linear-gradient(90deg,#ffd2c2,#e2452c 50%,#7a140a)}.cb-slash.pale{--c:linear-gradient(90deg,#fff,#b9d2ff)}
-@keyframes v97slash{0%{clip-path:inset(0 100% 0 0);opacity:1}26%{clip-path:inset(0)}55%{opacity:1;transform:rotate(var(--a)) scaleY(.42)}100%{clip-path:inset(0);opacity:0;transform:rotate(var(--a)) scaleY(.06)}}
-.cb-flash{position:absolute;inset:0;animation:v97flash .46s ease-out both;pointer-events:none}.cb-flash.gold{background:radial-gradient(ellipse 90% 46% at 50% 32%,#fff6dcee,#ffc86a5c 34%,#ffb04a1c 60%,#ffb04a08 80%,#ffb04a00 100%)}.cb-flash.red{background:radial-gradient(circle at 50% 50%,transparent 34%,#a01a0ccc)}.cb-flash.pale{background:radial-gradient(circle at 50% 50%,transparent 40%,#8fb0e688)}
-@keyframes v97flash{from{opacity:1}to{opacity:0}}
+.cb-fxcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html body #game#game#game.cb-tall .cb-clash{z-index:7}
+html body #game#game#game.cb-tall .cb-bossfig.veil img{opacity:0}
+html body #game#game#game.cb-tall .cb-bossfig.pulse{animation:v97pulse 1.1s ease-in-out}
+@keyframes v97pulse{40%{transform:scale(1.02);filter:brightness(1.35)}72%{transform:scale(.985);filter:brightness(1.7) saturate(.7)}}
 html body #game#game#game.cb-tall .cb-verdict{top:21%;left:50%;translate:-50% 0;background:none;border:0;padding:0;font:800 15px/1.4 "Noto Serif KR",serif;color:#ffe9bf;text-shadow:0 1px 8px #000}
 html body #game#game#game.cb-tall .hy-hit{top:27%;font-size:52px;letter-spacing:-.02em;color:#fff6df;text-shadow:0 0 22px #ffb14a,0 3px 0 #59290a,0 0 5px #000}
 html body #game#game#game.cb-tall .hy-hit.crit{font-size:66px;color:#ffe08a;text-shadow:0 0 30px #ff6a2a,0 3px 0 #6a1d06,0 0 6px #000}
@@ -139,23 +139,19 @@ html body #game#game#game.cb-tall .hy-hit:is(.name,.uniq){top:36%;font-size:23px
 html body #game#game#game.cb-tall .hy-hit.mini{top:30px;font-size:17px}
 html body #game#game#game.cb-tall .cb-challenge{display:none!important}
 
-.cb-ember{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff2c8;box-shadow:0 0 6px 2px #ffae4acc;pointer-events:none}.cb-ember.red{background:#ffc9b5;box-shadow:0 0 6px 2px #d8361ecc}
 /* 부딪치는 동안 글씨는 물러난다 */
 html body #game#game#game.cb-tall :is(.battle-intent,.combat-log){transition:opacity .18s}
 html body #game#game#game.cb-tall [data-card-action] :is(.battle-intent,.combat-log){opacity:0!important}
 html body #game#game#game.cb-tall [data-card-action] #panChuimsae{visibility:hidden}
 
-/* ── 굿의 동작이 바뀔 때: 붓 자국 사이로 아인이 지나간다 ── */
-html body #game#game#game.cb-tall .cb-ritecut{display:block;position:absolute;z-index:40;left:0;right:0;top:37%;height:156px;overflow:hidden;pointer-events:none;visibility:hidden}
-html body #game#game#game.cb-tall .cb-ritecut.go{visibility:visible;animation:v97cut 1.5s both}
-@keyframes v97cut{0%,88%{visibility:visible}100%{visibility:hidden}}
-.cb-ritecut i{position:absolute;inset:0 -14%;background:linear-gradient(90deg,#090c16,#1c1a28 45%,#5a3a22);-webkit-mask:url(../assets/battle-v97/stroke.webp) center/100% 112% no-repeat;mask:url(../assets/battle-v97/stroke.webp) center/100% 112% no-repeat}
-.cb-ritecut.go i{animation:v97band 1.5s cubic-bezier(.2,.9,.2,1) both}@keyframes v97band{0%{clip-path:inset(0 100% 0 0)}20%,76%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
-.cb-ritecut img{position:absolute;right:-46px;top:-76px;height:500px;width:auto;filter:brightness(.86) contrast(1.08) saturate(.85)}
-.cb-ritecut.go img{animation:v97face 1.5s cubic-bezier(.15,.9,.2,1) both}@keyframes v97face{0%{transform:translateX(60px)}76%{transform:translateX(-8px)}100%{transform:translateX(-34px)}}
-html body #game .cb-ritecut b{position:absolute;left:8%;top:50%;translate:0 -50%;font:900 38px/1 "Noto Serif KR",serif!important;letter-spacing:.02em;color:#fff1cf;text-shadow:0 0 22px #ffb35a88,0 2px 10px #000}
-.cb-ritecut.go b{animation:v97name 1.5s cubic-bezier(.15,.9,.2,1) both}@keyframes v97name{0%,8%{transform:translateX(-46px);opacity:0}28%{opacity:1;transform:none}76%{transform:translateX(8px);opacity:1}100%{opacity:0}}
-.cb-ritecut.art{height:300px!important;top:29%!important}.cb-ritecut.art img{inset:0;width:100%;height:100%;object-fit:cover}
+/* ── 굿의 동작이 바뀔 때: 먹이 번지며 아인의 그림이 스며 나온다. 누르면 바로 닫힌다 ── */
+html body #game#game#game.cb-tall .cb-ritecut{display:block;position:absolute;z-index:140;inset:0;pointer-events:none;visibility:hidden}
+html body #game#game#game.cb-tall .cb-ritecut.go{visibility:visible;pointer-events:auto}
+.cb-cutart{position:absolute;inset:0}
+html body #game .cb-ritecut p{position:absolute;left:8%;right:8%;bottom:13%;margin:0;opacity:0}
+html body #game .cb-ritecut b{display:block;font:900 46px/1.15 "Noto Serif KR",serif!important;letter-spacing:.04em;color:#fff3d6;text-shadow:0 0 26px #ffb35a77,0 2px 12px #000}
+html body #game .cb-ritecut span{display:block;margin-top:8px;font:500 16px/1.4 "Noto Serif KR",serif!important;color:#dccfae;text-shadow:0 1px 8px #000}
+.cb-ritecut.go p{animation:v97name 2.1s cubic-bezier(.15,.9,.2,1) both}@keyframes v97name{0%,14%{transform:translateY(22px);opacity:0;filter:blur(6px)}32%,80%{opacity:1;transform:none;filter:none}100%{opacity:0}}
 
 html body #game#game#game.cb-tall.cb-finished :is(.cb-medal,.battle-intent,.combat-log,.hy-hit,.skill-grid,.player-hud,.pan-field-actions){display:none!important}
 html body #game#game#game.cb-tall.cb-first-encounter .cb-bossfig img{filter:brightness(.22) saturate(.4)!important}
@@ -163,7 +159,7 @@ html body #game#game#game.cb-tall.cb-first-encounter .cb-bossfig{filter:drop-sha
 html body #game#game#game.cb-tall.cb-first-encounter .battle-intent{bottom:308px!important}
 html body #game#game#game.cb-tall.cb-first-encounter .combat-log{bottom:376px!important}
 /* 넓은 세로 화면(태블릿) */
-@media (min-width:600px){html body #game#game#game.cb-tall .battle-skill{flex-basis:132px!important;width:132px!important;height:196px!important;margin:0 -2px!important}html body #game#game#game.cb-tall .skill-grid{height:226px!important}html body #game#game#game.cb-tall .battle-intent{bottom:352px!important}html body #game#game#game.cb-tall .combat-log{bottom:424px!important}.cb-champ{width:230px;height:330px}html body #game#game#game.cb-tall .cb-ritecut{height:230px}html body #game .cb-ritecut img{right:9%;top:-112px;height:740px}html body #game .cb-ritecut b{left:12%;font-size:58px}}
-html body #game#game#game.cb-reduced :is(.cb-scene,.cb-mist,.cb-bossfig,.cb-ritecut *){animation:none!important}html body #game#game#game.cb-reduced .cb-ritecut{display:none}
-@media (prefers-reduced-motion:reduce){html body #game#game#game.cb-tall :is(.cb-scene,.cb-mist,.cb-bossfig,.cb-slash,.cb-flash,#panChuimsae,.battle-intent b){animation:none!important}html body #game#game#game.cb-tall .cb-ritecut{display:none}.cb-slash,.cb-flash{opacity:.35}}
+@media (min-width:600px){html body #game#game#game.cb-tall .battle-skill{flex-basis:132px!important;width:132px!important;height:196px!important;margin:0 -2px!important}html body #game#game#game.cb-tall .skill-grid{height:226px!important}html body #game#game#game.cb-tall .battle-intent{bottom:352px!important}html body #game#game#game.cb-tall .combat-log{bottom:424px!important}.cb-champ{width:230px;height:330px}html body #game .cb-ritecut b{font-size:72px!important}html body #game .cb-ritecut span{font-size:22px!important}}
+html body #game#game#game.cb-reduced :is(.cb-scene,.cb-mist,.cb-bossfig){animation:none!important}html body #game#game#game.cb-reduced .cb-ritecut{display:none}
+@media (prefers-reduced-motion:reduce){html body #game#game#game.cb-tall :is(.cb-scene,.cb-mist,.cb-bossfig,#panChuimsae,.battle-intent b){animation:none!important}html body #game#game#game.cb-tall .cb-ritecut{display:none}}
 }
