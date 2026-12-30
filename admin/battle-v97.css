@@ -134,6 +134,8 @@ html body #game#game#game.cb-tall #resolveText{letter-spacing:.12em;color:#ffb87
 .cb-champ.block{border-color:#b9c6da;box-shadow:0 20px 50px #000d,0 0 30px #a9c4ff55}.cb-champ.block img{object-position:50% 0;filter:brightness(.75)}
 .cb-fxcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 html body #game#game#game.cb-tall .cb-clash{z-index:8}
+/* 카메라 앞: 아인보다 앞, 글씨와 손패보다 뒤 */
+#game .cb-lens,#enc .cb-lens{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#game .cb-lens{display:none}html body #game#game#game.cb-tall .cb-lens{display:block;z-index:9}
 html body #game#game#game.cb-tall .cb-bossfig.veil img{opacity:0}
 html body #game#game#game.cb-tall .cb-bossfig.pulse{animation:v97pulse 1.1s ease-in-out}
 @keyframes v97pulse{40%{transform:scale(1.02);filter:brightness(1.35)}72%{transform:scale(.985);filter:brightness(1.7) saturate(.7)}}
