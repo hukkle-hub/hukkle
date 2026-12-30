@@ -58,14 +58,14 @@ async function play(region, policy, shots, deck = 'mixed', preset = null) {
   const st0 = await page.evaluate(() => hyPan.state());
   check(st0.repeat && st0.phase === 1 && st0.knotsRemaining === 7, region + ' repeat start ' + JSON.stringify(st0));
   /* v91 세로 구도: 보스는 화면 절반보다 크게, 머리는 HUD에 가리지 않고, 아인은 아래 가운데 */
-  await page.waitForFunction(() => { const i = document.querySelector('.cb-bossfig img'), a = document.querySelector('.cb-medal img'); return i?.complete && i.naturalWidth && a?.complete && a.naturalWidth; }, null, { timeout: 15000 });
+  await page.waitForFunction(() => { const i = document.querySelector('.cb-bossfig img'), a = document.querySelector('.cb-side img'); return i?.complete && i.naturalWidth && a?.complete && a.naturalWidth; }, null, { timeout: 15000 });
   const stage = await page.evaluate(() => {
-    const d = hyBattleDirector.diagnostics(), box = s => document.querySelector(s).getBoundingClientRect(), boss = box('.cb-bossfig'), ain = box('.cb-medal'), hand = [...document.querySelectorAll('#skillGrid [data-card]')].map(e => e.getBoundingClientRect());
+    const d = hyBattleDirector.diagnostics(), box = s => document.querySelector(s).getBoundingClientRect(), boss = box('.cb-bossfig'), ain = box('.cb-side'), hand = [...document.querySelectorAll('#skillGrid [data-card]')].map(e => e.getBoundingClientRect());
     const hud = '.battle-intent,.combat-log,.player-hud,.skill-grid,.pan-field-actions,.knot-hud,.cb-controls,.battle-presence';
     const head = [[.5, .06], [.5, .14]].map(([a, b]) => document.elementFromPoint(boss.left + boss.width * a, boss.top + boss.height * b));
     return { presentation: d.presentation, failed: d.failed, covered: head.filter(e => e && e.closest(hud)).length, bossHeight: boss.height / innerHeight, ainOffset: Math.abs(ain.left + ain.width / 2 - innerWidth / 2) / innerWidth, ainMid: (ain.top + ain.height / 2) / innerHeight, handInside: hand.length === 5 && hand.every(r => r.left > -8 && r.right < innerWidth + 8) };
   });
-  check(stage.presentation === 'layered' && stage.failed.length === 0 && stage.covered === 0 && stage.bossHeight > .6 && stage.ainOffset > .3 && stage.ainMid > .85 && stage.handInside /* 아인은 왼쪽 아래, 손패 다섯 장은 화면 안에 */, region + ' portrait stage ' + JSON.stringify(stage));
+  check(stage.presentation === 'layered' && stage.failed.length === 0 && stage.covered === 0 && stage.bossHeight > .6 && stage.ainOffset < .1 && stage.ainMid > .55 && stage.handInside /* 아인은 가운데 앞에 등을 보이고, 손패 다섯 장은 화면 안에 */, region + ' portrait stage ' + JSON.stringify(stage));
   let maxHeatBeforeFinal = 0, leaks = [], restViolations = 0, sawStrong = false, firstNew = null, descentAtFinal = null, heatTrail = [];
   for (let n = 0; n < 80; n++) {
     const s = await page.evaluate(() => hyPan.state());

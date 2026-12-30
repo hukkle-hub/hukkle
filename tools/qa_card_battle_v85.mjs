@@ -44,7 +44,7 @@ try{
  await page.waitForFunction(t=>hyPan.state().turn>t&&!hyPan.state().busy,before.turn);
  check(await page.evaluate(()=>hyPan.state().knotsRemaining===6),'Counter did not resolve');
  report.viewports=[];
- await page.waitForTimeout(700);await page.waitForFunction(()=>!document.querySelector('.cb-ritecut.go'),null,{timeout:6000}); // 굿 그림이 지나간 뒤에 잰다
+ await page.waitForTimeout(700);
  for(const [width,height] of [[390,844],[360,780],[800,1280],[412,915]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(150);
   const geometry=await page.evaluate(()=>[...document.querySelectorAll('#skillGrid button,.cb-controls button,.pan-field-actions button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim(),inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};}));

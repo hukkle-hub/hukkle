@@ -1,28 +1,34 @@
 /* v97 세로 전투 화면. 배치와 빛만 여기 있다. 그림은 assets/battle-v97, 움직임의 순서는 card-battle-v85.js 의 playTall.
-   위: 이름과 매듭 한 줄 · 가운데: 보스 · 아래: 부채꼴 손패 다섯 장 · 맨 아래: 아인(버티기) · 체력 · 기세 */
+   멀리: 크게 선 보스 · 앞: 등을 보이고 선 아인 · 맨 아래: 손패 다섯 장. 체력과 기세는 손패 위 한 줄 */
 @media (orientation:portrait){
-html body #game#game#game.cb-tall{--gold:#e9c27a;--ink:#070a12;--fan:12px}
+/* --cards: 손패가 차지하는 높이. 아인은 무릎 아래가 여기에 가린다 */
+html body #game#game#game.cb-tall{--cards:calc(174px + env(safe-area-inset-bottom))}
 
 /* ── 무대 ── */
 #game .cb-scene,#game .cb-mist{display:none}
 html body #game#game#game.cb-tall .cb-scene{display:block;position:absolute;inset:0;background-size:cover;background-position:50% 0;transform-origin:50% 38%;animation:v97drift 26s ease-in-out infinite alternate}
 @keyframes v97drift{from{transform:scale(1.02)}to{transform:scale(1.07) translateY(-6px)}}
 html body #game#game#game.cb-tall .cb-stage{background:#05070d}
-html body #game#game#game.cb-tall .cb-stage:after{z-index:3;background:linear-gradient(180deg,#04060bd9 0,#04060b66 11%,transparent 20% 54%,#05070ddb 73%,#04060a 88%)}
+html body #game#game#game.cb-tall .cb-stage:after{z-index:3;background:linear-gradient(180deg,#04060bd9 0,#04060b66 11%,transparent 21% 79%,#04060ad9 84%,#04060a)}
 html body #game#game#game.cb-tall :is(.cb-l,.cb-fog,.cb-ain,.cb-landscape){display:none!important}
-html body #game#game#game.cb-tall .cb-bossfig{z-index:1;left:50%;translate:-50% 0;filter:drop-shadow(0 0 44px #0a0f1ce0);transform-origin:50% 70%;animation:v97breath 5.2s ease-in-out infinite}
+html body #game#game#game.cb-tall .cb-bossfig{z-index:1;left:56%;translate:-50% 0;transform-origin:50% 70%;animation:v97breath 5.2s ease-in-out infinite}
 @keyframes v97breath{50%{transform:scale(1.012,1.018)}}
-html body #game#game#game.cb-tall .cb-bossfig img{height:100%;width:auto;max-width:none;filter:none}
+html body #game#game#game.cb-tall .cb-bossfig img{height:100%;width:auto;max-width:none;filter:none;transition:opacity .16s;-webkit-mask:linear-gradient(#000 60%,#000a 70%,transparent 80%);mask:linear-gradient(#000 60%,#000a 70%,transparent 80%);}
+/* 덤벼드는 그림 */
+#game .cb-bossfig .atk{display:none}
+html body #game#game#game.cb-tall .cb-bossfig .atk:not([hidden]){display:block;position:absolute;left:50%;top:-3%;height:var(--atk,108%);opacity:0;transform:translateX(-50%) scale(.93);transform-origin:50% 35%;transition:opacity .14s,transform .34s cubic-bezier(.2,.9,.2,1)}
+html body #game#game#game.cb-tall .cb-bossfig.rush .atk{opacity:1;transform:translateX(-50%)}
+html body #game#game#game.cb-tall .cb-bossfig.rush img:not(.atk):not(:only-child){opacity:0}
 html body #game#game#game.cb-tall .cb-bossfig.struck{animation:v97struck .85s ease-out}
-@keyframes v97struck{0%{transform:none;filter:brightness(2.6) saturate(.4)}9%{transform:scale(1.045,.975) translateY(8px);filter:brightness(1.9)}20%{transform:scale(.99,1.008)}25%{transform:scale(1.022,.988) translateY(4px);filter:brightness(1.5)}46%{transform:scale(.996,1.004)}100%{transform:none;filter:none}}
+@keyframes v97struck{0%{transform:none;filter:brightness(1.65) saturate(.7)}9%{transform:scale(1.045,.975) translateY(8px);filter:brightness(1.4)}20%{transform:scale(.99,1.008)}25%{transform:scale(1.022,.988) translateY(4px);filter:brightness(1.5)}46%{transform:scale(.996,1.004)}100%{transform:none;filter:none}}
 html body #game#game#game.cb-tall .cb-bossfig.lunge{animation:v97lunge .52s cubic-bezier(.3,0,.2,1)}
 @keyframes v97lunge{30%{transform:scale(1.13) translateY(20px);filter:brightness(1.25) drop-shadow(0 0 40px #c3402e90)}100%{transform:none}}
 html body #game#game#game.cb-tall .cb-mist{display:block;position:absolute;z-index:2;left:-60%;width:220%;height:200px;background:url(../assets/battle-v97/mist.webp) 0 0/50% 100% repeat-x;opacity:.55;pointer-events:none}
-html body #game#game#game.cb-tall .cb-mist.m1{top:47%;animation:v97mist 38s linear infinite}
-html body #game#game#game.cb-tall .cb-mist.m2{top:53%;height:240px;opacity:.75;animation:v97mist 24s linear infinite reverse}
+html body #game#game#game.cb-tall .cb-mist.m1{top:46%;animation:v97mist 38s linear infinite}
+html body #game#game#game.cb-tall .cb-mist.m2{top:51%;height:230px;opacity:.95;animation:v97mist 24s linear infinite reverse}
 @keyframes v97mist{to{transform:translateX(-50%)}}
 html body #game#game#game.cb-tall .cb-clash,html body #game#game#game.cb-tall .cb-fx{z-index:6}
-html body #game#game#game.cb-tall .cb-companion.cb-spirit{z-index:1;right:-12%;bottom:34%;height:44%;opacity:.0}
+html body #game#game#game.cb-tall .cb-companion.cb-spirit{z-index:1;right:-10%;left:auto;bottom:24%;height:40%;opacity:.0}
 html body #game#game#game.cb-tall .cb-companion.cb-spirit.on{opacity:.92}
 
 /* ── 위 한 줄: 이름, 매듭 ── */
@@ -50,16 +56,16 @@ html body #game#game#game.cb-tall .cb-motion[aria-pressed=true]{opacity:.55}
 html body #game#game#game.cb-tall .cb-exit{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9h-5v-6H9v6H4z'/%3E%3C/svg%3E")}
 
 /* ── 보스가 낼 수: 상자 없이 글씨로 ── */
-html body #game#game#game.cb-tall .battle-intent{left:0!important;right:0!important;bottom:308px!important;width:auto!important;padding:0 20px!important;border:0!important;box-shadow:none!important;background:none!important;text-align:center!important;display:block!important;transform:none!important}
+html body #game#game#game.cb-tall .battle-intent{left:0!important;right:0!important;top:98px!important;bottom:auto!important;width:auto!important;padding:0 20px!important;border:0!important;box-shadow:none!important;background:none!important;text-align:center!important;display:block!important;transform:none!important}
 html body #game#game#game.cb-tall .battle-intent small{display:none!important}
 html body #game#game#game.cb-tall .battle-intent b{display:inline-block;padding:0 34px;font:900 25px/1.25 "Noto Serif KR",serif!important;color:#fff3da!important;text-shadow:0 0 18px #000,0 2px 8px #000;background:linear-gradient(90deg,transparent,#e9c27a 50%,transparent) 50% 100%/100% 1px no-repeat}
 html body #game#game#game.cb-tall .battle-intent span{display:block;margin-top:5px;font:500 14px/1.4 system-ui,sans-serif!important;color:#dcd3bf!important;text-shadow:0 1px 8px #000,0 0 3px #000}
 html body #game#game#game.cb-tall .battle-intent.pan-strong b{color:#ffb59a!important;background-image:linear-gradient(90deg,transparent,#ff6a4a 50%,transparent);animation:v97strong 1.1s ease-in-out infinite}
 @keyframes v97strong{50%{text-shadow:0 0 22px #ff5a38,0 2px 8px #000}}
-html body #game#game#game.cb-tall .combat-log{left:22px!important;right:22px!important;bottom:376px!important;max-height:42px!important;padding:0!important;border:0!important;background:none!important;font:500 13px/1.5 system-ui,sans-serif!important;color:#d8cfbb;text-align:center;text-shadow:0 1px 5px #000,0 0 2px #000;overflow:hidden;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+html body #game#game#game.cb-tall .combat-log{left:86px!important;right:86px!important;bottom:calc(var(--cards) + 26px)!important;max-height:42px!important;padding:0!important;border:0!important;background:none!important;font:500 13px/1.5 system-ui,sans-serif!important;color:#d8cfbb;text-align:center;text-shadow:0 1px 5px #000,0 0 2px #000;overflow:hidden;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
 
 /* ── 손패: 다섯 장이 부채처럼 ── */
-html body #game#game#game.cb-tall .skill-grid{left:0!important;right:0!important;bottom:96px!important;height:186px!important;display:flex!important;justify-content:center;align-items:flex-end;gap:0!important;padding:0!important;overflow:visible!important;grid-template:none!important}
+html body #game#game#game.cb-tall .skill-grid{left:0!important;right:0!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;height:160px!important;display:flex!important;justify-content:center;align-items:flex-end;gap:0!important;padding:0!important;overflow:visible!important;grid-template:none!important}
 html body #game#game#game.cb-tall .battle-skill{position:relative!important;flex:0 0 clamp(70px,19.8vw,132px)!important;width:clamp(70px,19.8vw,132px)!important;height:150px!important;min-height:0!important;margin:0 -4px!important;padding:0!important;overflow:hidden!important;border-radius:10px!important;border:1.5px solid #c9a767!important;background:#0c0f18!important;box-shadow:0 8px 18px #000b,inset 0 0 0 1px #0009!important;transform-origin:50% 100%;transition:transform .2s cubic-bezier(.2,.9,.3,1.2),filter .2s,opacity .2s!important}
 html body #game#game#game.cb-tall .battle-skill:nth-child(1){transform:rotate(-5deg) translateY(8px)!important;z-index:1}
 html body #game#game#game.cb-tall .battle-skill:nth-child(2){transform:rotate(-2.5deg)!important;z-index:2}
@@ -85,41 +91,40 @@ html body #game#game#game.cb-tall .battle-skill .card-aff{left:auto;right:5px;to
 html body #game#game#game.cb-tall .battle-skill .card-aff i{padding:2px 6px;border-radius:5px;font:800 11px/1.25 system-ui,sans-serif;background:#1f7a4cde}
 html body #game#game#game.cb-tall .battle-skill .card-aff .down{background:#a03524de}html body #game#game#game.cb-tall .battle-skill .card-aff .lead{background:#c08d32e6;color:#1d1202}
 html body #game#game#game.cb-tall .battle-skill[data-rest]:not([data-rest="0"]){filter:saturate(.25) brightness(.55)}
-html body #game#game#game.cb-tall .battle-skill[data-rest]:not([data-rest="0"]):nth-child(n){margin-bottom:-12px!important}
+html body #game#game#game.cb-tall .battle-skill[data-rest]:not([data-rest="0"]):nth-child(n){margin-bottom:-6px!important}
 html body #game#game#game.cb-tall .battle-skill[data-rest]:not([data-rest="0"])::after{content:"쉬는 중"!important;inset:38% 0 auto 0!important;display:block!important;background:none!important;text-align:center;font:800 13px/1.4 system-ui,sans-serif;color:#fff;text-shadow:0 1px 6px #000}
 html body #game#game#game.cb-tall .battle-skill.fallen{filter:grayscale(1) brightness(.4);opacity:1}
 html body #game#game#game.cb-tall .battle-skill.uniq-ready{border-color:#ffe09a!important;box-shadow:0 8px 18px #000b,0 0 16px #ffcf6b88!important}
 html body #game#game#game.cb-tall .battle-skill.pan-companion{border-color:#9fe0ff!important;box-shadow:0 0 18px #6fd0ff99!important}
 html body #game#game#game.cb-tall .skill-grid>#manifestSkill:disabled{display:none!important}
-html body #game#game#game.cb-tall .skill-grid>#manifestSkill:not(:disabled){position:absolute!important;right:10px;bottom:176px;width:104px!important;height:46px!important;flex:none!important;margin:0!important;transform:none!important;z-index:12;border-radius:23px!important;background:linear-gradient(#cfeeff,#69b4dd)!important}
+html body #game#game#game.cb-tall .skill-grid>#manifestSkill:not(:disabled){position:absolute!important;right:10px;bottom:252px;width:104px!important;height:46px!important;flex:none!important;margin:0!important;transform:none!important;z-index:12;border-radius:23px!important;background:linear-gradient(#cfeeff,#69b4dd)!important}
 html body #game#game#game.cb-tall #manifestSkill:before{display:none!important}html body #game#game#game.cb-tall #manifestSkill b{color:#06212f!important;font-size:14px!important}html body #game#game#game.cb-tall #manifestSkill span{display:none!important}
 
-/* ── 맨 아래: 아인(버티기) · 체력 · 기세 ── */
-#game .cb-medal,#game .cb-ritecut{display:none}
-html body #game#game#game.cb-tall .cb-medal{display:block;position:absolute;z-index:24;left:14px;bottom:14px;width:66px;height:66px;pointer-events:none}
-html body #game#game#game.cb-tall .cb-medal span{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 60% 30%,#5b4a3a,#14161f);box-shadow:0 0 0 2px #e9c27a,0 0 0 5px #0a0d15,0 0 18px #000}
-html body #game#game#game.cb-tall .cb-medal img{position:absolute;width:150%;left:-27%;top:3%}
-html body #game#game#game.cb-tall .cb-medal em{display:none}
-html body #game#game#game.cb-tall .cb-medal i{position:absolute;left:50%;bottom:-9px;translate:-50% 0;display:flex;gap:4px;padding:3px 6px;border-radius:8px;background:#0a0d15}
-html body #game#game#game.cb-tall .cb-medal u{width:6px;height:6px;border-radius:50%;background:#5a5342}html body #game#game#game.cb-tall .cb-medal u.ok{background:#e9c27a}html body #game#game#game.cb-tall .cb-medal u.on{background:#fff2cf;box-shadow:0 0 7px #ffd98a}
-html body #game#game#game.cb-tall .pan-field-actions{left:0!important;right:0!important;bottom:12px!important;height:70px;width:auto!important;display:block!important;pointer-events:none;z-index:23}
+/* ── 손패 위 한 줄: 체력과 기세. 왼쪽 둥근 단추는 버티기 ── */
+#game .cb-medal{display:none!important}
+html body #game#game#game.cb-tall .pan-field-actions{inset:0!important;width:auto!important;height:auto!important;display:block!important;pointer-events:none;z-index:23}
 html body #game#game#game.cb-tall .pan-field-actions button{pointer-events:auto;position:absolute;margin:0!important;min-height:0!important;border-radius:14px!important;transition:transform .12s,filter .12s}
-html body #game#game#game.cb-tall .pan-field-actions button:active{transform:scale(.94);filter:brightness(1.3)}
-html body #game#game#game.cb-tall #panBlock{left:10px;bottom:0;width:176px;height:70px;padding:0 0 0 80px!important;border:0!important;background:linear-gradient(90deg,#141a28e6 40%,transparent)!important;text-align:left;color:#f7ecd4!important;font:800 16px/1.25 "Noto Serif KR",serif!important}
-html body #game#game#game.cb-tall #panBlock small{margin-top:2px;font:500 11.5px/1.3 system-ui,sans-serif!important;color:#b9b09c;opacity:1}
-html body #game#game#game.cb-tall #panChuimsae{right:12px;bottom:412px;width:124px;height:50px;padding:0 10px!important;border-radius:25px!important;border:1px solid #ffc27a!important;background:linear-gradient(#a4481f,#5c1f0c)!important;color:#fff0d2!important;font:800 15px/1.2 "Noto Serif KR",serif!important;box-shadow:0 0 18px #ff8a4a77!important;animation:v97push 1.4s ease-in-out infinite}
+html body #game#game#game.cb-tall .pan-field-actions button:active{transform:scale(.92);filter:brightness(1.4)}
+html body #game#game#game.cb-tall #panBlock{left:12px;bottom:calc(var(--cards) + 24px);width:62px;height:62px;padding:34px 0 0!important;border:1.5px solid #a9c4e6!important;border-radius:50%!important;background:radial-gradient(circle at 50% 30%,#2b3f5cf0,#0c1420f0)!important;box-shadow:0 0 0 3px #0a0d1599,0 6px 16px #000a!important;color:#eaf2ff!important;font-size:0!important;text-align:center}
+html body #game#game#game.cb-tall #panBlock:before{content:"";position:absolute;left:19px;top:9px;width:24px;height:24px;background:#cfe2ff;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z'/%3E%3C/svg%3E")}
+html body #game#game#game.cb-tall #panBlock:after{content:"버티기";display:block;font:800 13px/1.2 "Noto Serif KR",serif}
+html body #game#game#game.cb-tall #panBlock small{position:absolute!important;width:1px;height:1px;overflow:hidden;opacity:0}
+html body #game#game#game.cb-tall #panChuimsae{right:10px;bottom:calc(var(--cards) + 26px);width:112px;height:52px;padding:0 10px!important;border-radius:25px!important;border:1px solid #ffc27a!important;background:linear-gradient(#a4481f,#5c1f0c)!important;color:#fff0d2!important;font:800 15px/1.2 "Noto Serif KR",serif!important;box-shadow:0 0 18px #ff8a4a77!important;animation:v97push 1.4s ease-in-out infinite}
 @keyframes v97push{50%{box-shadow:0 0 28px #ff8a4acc}}
 html body #game#game#game.cb-tall #panChuimsae small{font:500 10.5px/1.2 system-ui,sans-serif!important}
-html body #game#game#game.cb-tall .pan-field-actions button:not([id]){position:relative;height:46px;margin:12px 4px 0 0!important;padding:0 12px!important}
-html body #game#game#game.cb-tall .pan-field-actions:not(:has(#panBlock)){display:flex!important;justify-content:flex-end;padding:0 12px 0 92px}
-html body #game#game#game.cb-tall .player-hud{left:auto!important;right:16px!important;bottom:14px!important;width:calc(100% - 214px)!important;height:62px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:flex!important;align-items:center}
+html body #game#game#game.cb-tall .pan-field-actions button:not([id]){position:relative;height:44px;margin:0 3px!important;padding:0 12px!important}
+html body #game#game#game.cb-tall .pan-field-actions:not(:has(#panBlock)){display:flex!important;inset:auto 0 calc(var(--cards) + 92px)!important;height:44px!important;justify-content:center}
+html body #game#game#game.cb-tall .player-hud{left:14px!important;right:14px!important;bottom:calc(var(--cards) + 2px)!important;width:auto!important;height:16px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:flex!important;align-items:center;overflow:visible!important}
 html body #game#game#game.cb-tall:has(.pan-field-actions):not(:has(#panBlock)) .player-hud{display:none!important}
-html body #game#game#game.cb-tall .player-meters{grid-template-columns:1fr!important;gap:9px!important}
-html body #game#game#game.cb-tall .player-hud .meter-head{font:600 12px/1.2 system-ui,sans-serif!important;color:#c9c0ab}
+html body #game#game#game.cb-tall .player-meters{display:flex!important;width:100%;gap:12px!important;align-items:center}
+html body #game#game#game.cb-tall .player-hud .meter{display:flex;align-items:center;gap:8px;margin:0!important}
+html body #game#game#game.cb-tall .player-hud .meter.player{flex:1 1 auto;flex-direction:row-reverse}
+html body #game#game#game.cb-tall .player-hud .meter-head{display:flex;gap:7px;margin:0!important;font:600 12px/1.2 system-ui,sans-serif!important;color:#cfc6b1;white-space:nowrap;text-shadow:0 1px 4px #000}
+html body #game#game#game.cb-tall .player-hud .meter.player .meter-head span{display:none}
 html body #game#game#game.cb-tall .player-hud .meter-head b{font:700 12px/1.2 system-ui,sans-serif!important;color:#f3ead5}
-html body #game#game#game.cb-tall .player-hud .meter-track{height:7px!important;margin-top:4px;border:0!important;border-radius:4px;background:#ffffff1c!important}
+html body #game#game#game.cb-tall .player-hud .meter-track{flex:1 1 auto;height:7px!important;margin:0!important;border:0!important;border-radius:4px;background:#0009!important;box-shadow:inset 0 0 0 1px #ffffff22}
 html body #game#game#game.cb-tall .player-hud .meter-track i{border-radius:4px;background:linear-gradient(90deg,#3f8f66,#9fe0b4)!important}
-html body #game#game#game.cb-tall .player-hud .meter.resolve .meter-track{display:none}
+html body #game#game#game.cb-tall .player-hud .meter.resolve{flex:0 0 auto}html body #game#game#game.cb-tall .player-hud .meter.resolve .meter-track{display:none}
 html body #game#game#game.cb-tall #resolveText{letter-spacing:.12em;color:#ffb877!important}
 
 /* ── 부딪침 ── */
@@ -128,38 +133,47 @@ html body #game#game#game.cb-tall #resolveText{letter-spacing:.12em;color:#ffb87
 .cb-champ b{position:absolute;z-index:1;left:6px;right:6px;bottom:14px;text-align:center;font:900 21px/1.2 "Noto Serif KR",serif;color:#fff4d8;text-shadow:0 2px 8px #000}
 .cb-champ.block{border-color:#b9c6da;box-shadow:0 20px 50px #000d,0 0 30px #a9c4ff55}.cb-champ.block img{object-position:50% 0;filter:brightness(.75)}
 .cb-fxcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-html body #game#game#game.cb-tall .cb-clash{z-index:7}
+html body #game#game#game.cb-tall .cb-clash{z-index:8}
 html body #game#game#game.cb-tall .cb-bossfig.veil img{opacity:0}
 html body #game#game#game.cb-tall .cb-bossfig.pulse{animation:v97pulse 1.1s ease-in-out}
 @keyframes v97pulse{40%{transform:scale(1.02);filter:brightness(1.35)}72%{transform:scale(.985);filter:brightness(1.7) saturate(.7)}}
-html body #game#game#game.cb-tall .cb-verdict{top:21%;left:50%;translate:-50% 0;background:none;border:0;padding:0;font:800 15px/1.4 "Noto Serif KR",serif;color:#ffe9bf;text-shadow:0 1px 8px #000}
+html body #game#game#game.cb-tall .cb-verdict{top:12.5%;left:50%;translate:-50% 0;background:none;border:0;padding:0;font:800 15px/1.4 "Noto Serif KR",serif;color:#ffe9bf;text-shadow:0 1px 8px #000}
 html body #game#game#game.cb-tall .hy-hit{top:27%;font-size:52px;letter-spacing:-.02em;color:#fff6df;text-shadow:0 0 22px #ffb14a,0 3px 0 #59290a,0 0 5px #000}
 html body #game#game#game.cb-tall .hy-hit.crit{font-size:66px;color:#ffe08a;text-shadow:0 0 30px #ff6a2a,0 3px 0 #6a1d06,0 0 6px #000}
 html body #game#game#game.cb-tall .hy-hit:is(.name,.uniq){top:36%;font-size:23px}
 html body #game#game#game.cb-tall .hy-hit.mini{top:30px;font-size:17px}
 html body #game#game#game.cb-tall .cb-challenge{display:none!important}
 
+/* 결과 글은 읽을 만큼 보이고 스러진다. 첫 대면의 안내만 남아 있다 */
+html body #game#game#game.cb-tall:not(.cb-first-encounter) .combat-log.said{animation:v97said 5.2s ease both}
+@keyframes v97said{0%{opacity:0}5%,82%{opacity:1}100%{opacity:0}}
+html body #game#game#game.cb-tall:has(#panChuimsae:not([hidden])) .combat-log{right:128px!important}
 /* 부딪치는 동안 글씨는 물러난다 */
 html body #game#game#game.cb-tall :is(.battle-intent,.combat-log){transition:opacity .18s}
-html body #game#game#game.cb-tall [data-card-action] :is(.battle-intent,.combat-log){opacity:0!important}
+html body #game#game#game.cb-tall [data-card-action] :is(.battle-intent,.combat-log){opacity:0!important;animation:none!important}
 html body #game#game#game.cb-tall [data-card-action] #panChuimsae{visibility:hidden}
 
-/* ── 굿의 동작이 바뀔 때: 먹이 번지며 아인의 그림이 스며 나온다. 누르면 바로 닫힌다 ── */
-html body #game#game#game.cb-tall .cb-ritecut{display:block;position:absolute;z-index:140;inset:0;pointer-events:none;visibility:hidden}
-html body #game#game#game.cb-tall .cb-ritecut.go{visibility:visible;pointer-events:auto}
-.cb-cutart{position:absolute;inset:0}
-html body #game .cb-ritecut p{position:absolute;left:8%;right:8%;bottom:13%;margin:0;opacity:0}
-html body #game .cb-ritecut b{display:block;font:900 46px/1.15 "Noto Serif KR",serif!important;letter-spacing:.04em;color:#fff3d6;text-shadow:0 0 26px #ffb35a77,0 2px 12px #000}
-html body #game .cb-ritecut span{display:block;margin-top:8px;font:500 16px/1.4 "Noto Serif KR",serif!important;color:#dccfae;text-shadow:0 1px 8px #000}
-.cb-ritecut.go p{animation:v97name 2.1s cubic-bezier(.15,.9,.2,1) both}@keyframes v97name{0%,14%{transform:translateY(22px);opacity:0;filter:blur(6px)}32%,80%{opacity:1;transform:none;filter:none}100%{opacity:0}}
+/* ── 아인: 등을 보이고 앞에 서서 멀리 있는 보스와 마주한다. 무릎 아래는 손패에 가린다 ── */
+#game .cb-side{display:none}
+html body #game#game#game.cb-tall .cb-side{display:block;position:absolute;z-index:7;left:46%;translate:-50% 0;height:58%;bottom:calc(var(--cards) - 11%);aspect-ratio:900/1500;pointer-events:none;filter:drop-shadow(0 14px 16px #02040ac0);transition:filter .4s}
+.cb-side img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:v97sway 5.4s ease-in-out infinite}.cb-side img.flip{scale:-1 1}
+@keyframes v97sway{50%{transform:rotate(.7deg) translateY(-3px)}}
+.cb-side.swap img:not(.old){animation:v97in .6s ease-out,v97sway 5.4s ease-in-out .6s infinite}.cb-side img.old{animation:v97out .6s ease-in forwards}
+@keyframes v97in{from{opacity:0;transform:translateX(-14px)}}@keyframes v97out{to{opacity:0;transform:translateX(10px)}}
+html body #game#game#game.cb-tall .cb-side.cast{animation:v97cast 1s ease-out}
+@keyframes v97cast{14%{filter:brightness(1.35) drop-shadow(0 0 24px #ffd790);transform:scale(1.02) translateY(-5px)}100%{filter:drop-shadow(0 14px 16px #02040ac0);transform:none}}
+html body #game .cb-side b{position:absolute;left:2%;top:58%;opacity:0;white-space:nowrap;font:900 20px/1 "Noto Serif KR",serif!important;color:#ffeecb;text-shadow:0 0 14px #000,0 2px 8px #000}
+.cb-side.swap b{animation:v97tag 1.9s ease-out}@keyframes v97tag{0%{opacity:0;transform:translateY(8px)}18%,68%{opacity:1;transform:none}100%{opacity:0}}
+/* 밀리면 아인도 움츠린다 */
+html body #game#game#game.cb-tall [data-card-action=lose] .cb-side{filter:brightness(.5) saturate(.6)}
 
 html body #game#game#game.cb-tall.cb-finished :is(.cb-medal,.battle-intent,.combat-log,.hy-hit,.skill-grid,.player-hud,.pan-field-actions){display:none!important}
 html body #game#game#game.cb-tall.cb-first-encounter .cb-bossfig img{filter:brightness(.22) saturate(.4)!important}
 html body #game#game#game.cb-tall.cb-first-encounter .cb-bossfig{filter:drop-shadow(0 0 24px #9fc4e055)}
-html body #game#game#game.cb-tall.cb-first-encounter .battle-intent{bottom:308px!important}
-html body #game#game#game.cb-tall.cb-first-encounter .combat-log{bottom:376px!important}
+html body #game#game#game.cb-tall.cb-first-encounter .battle-intent{top:98px!important;bottom:auto!important}
+html body #game#game#game.cb-tall.cb-first-encounter .combat-log{left:22px!important;right:22px!important;max-height:62px!important;bottom:calc(var(--cards) + 24px)!important}
 /* 넓은 세로 화면(태블릿) */
-@media (min-width:600px){html body #game#game#game.cb-tall .battle-skill{flex-basis:132px!important;width:132px!important;height:196px!important;margin:0 -2px!important}html body #game#game#game.cb-tall .skill-grid{height:226px!important}html body #game#game#game.cb-tall .battle-intent{bottom:352px!important}html body #game#game#game.cb-tall .combat-log{bottom:424px!important}.cb-champ{width:230px;height:330px}html body #game .cb-ritecut b{font-size:72px!important}html body #game .cb-ritecut span{font-size:22px!important}}
-html body #game#game#game.cb-reduced :is(.cb-scene,.cb-mist,.cb-bossfig){animation:none!important}html body #game#game#game.cb-reduced .cb-ritecut{display:none}
-@media (prefers-reduced-motion:reduce){html body #game#game#game.cb-tall :is(.cb-scene,.cb-mist,.cb-bossfig,#panChuimsae,.battle-intent b){animation:none!important}html body #game#game#game.cb-tall .cb-ritecut{display:none}}
+@media (min-width:600px){html body #game#game#game.cb-tall{--cards:calc(228px + env(safe-area-inset-bottom))}html body #game#game#game.cb-tall .battle-skill{flex-basis:140px!important;width:140px!important;height:198px!important;margin:0 -1px!important}html body #game#game#game.cb-tall .skill-grid{height:208px!important;bottom:calc(20px + env(safe-area-inset-bottom))!important}html body #game#game#game.cb-tall .cb-side{bottom:calc(var(--cards) - 10.5%)}.cb-champ{width:230px;height:330px}html body #game#game#game.cb-tall .battle-intent b{font-size:34px!important}html body #game#game#game.cb-tall .battle-intent span{font-size:18px!important}html body #game#game#game.cb-tall .combat-log{font-size:16px!important;max-height:50px!important}}
+html body #game#game#game.cb-reduced :is(.cb-scene,.cb-mist,.cb-bossfig,.cb-side,.cb-side img){animation:none!important}html body #game#game#game.cb-reduced .cb-ritecut{display:none}
+@media (prefers-reduced-motion:reduce){html body #game#game#game.cb-tall :is(.cb-scene,.cb-mist,.cb-bossfig,#panChuimsae,.battle-intent b){animation:none!important}}
 }
