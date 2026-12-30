@@ -1,0 +1,10 @@
+/* 어떤 카드를 좋아하든 쓸 만한 덱이 나오는지 잰다. node variety.mjs [지역 건너뛰기 없음]
+   카드마다 '이 카드를 꼭 넣은 최선의 덱' 승률을 전체 최선과 견준다. */
+import {base,REG} from './sim.mjs';import {sysOf,tuned,bonds,C} from './sys.mjs';
+const t=tuned(),sys=Object.fromEntries(base.map(b=>[b.id.toLowerCase(),sysOf(b,t[b.id])])),N=Object.fromEntries(base.map(b=>[b.id.toLowerCase(),b])),H={yeoja:3,nokdong:2.2,palyoung:1.55,geogeum:1.25,naro:1};
+const own=base.map(b=>({id:b.id.toLowerCase(),name:b.name,star:4})),W=(P,r,n=400)=>{let w=0;for(let i=0;i<n;i++)w+=C.auto(P,r,{seed:i*97+13,skill:.85,sys,bonds,hard:H[r]}).won;return w/n*100},/* 자동 편성을 여러 번 눌러 가장 나은 것을 고른다 */
+S=(r,o={})=>{let b=null;for(let k=0;k<5;k++){const P=C.suggest(own,r,{sys,bonds,hard:H[r],seed:k,...o});let w=0;for(let i=0;i<150;i++)w+=C.auto(P,r,{seed:i*53+90001,skill:.85,sys,bonds,hard:H[r]}).won;if(!b||w>b[0])b=[w,P]}return b[1]};
+const only=process.argv[2]?.split(',')||REG,use={},gaps={};
+for(const r of only){const best=S(r),bw=W(best,r),forms=Object.keys(C.FORM).map(f=>{const P=S(r,{form:f});return C.FORM[f].name+' '+W(P,r).toFixed(0)});let top=bw;const row=own.map(c=>{const P=S(r,{keep:[c.id]}),w=W(P,r,500);for(const p of P)if(p.id!==c.id)use[p.id]=(use[p.id]||0)+1;return[c.id,w]});top=Math.max(bw,row.map(x=>x[1]).sort((a,b)=>b-a)[6]);for(const[id,w]of row)(gaps[id]||=[]).push(Math.max(0,top-w));const g=row.map(x=>Math.max(0,top-x[1])).sort((a,b)=>a-b);console.log(r,'최선',bw.toFixed(0)+'→'+top.toFixed(0),best.map(p=>p.name).join(','),'|',forms.join(' / '),'| 카드별 뒤처짐 중앙',g[62].toFixed(0),'90%',g[112].toFixed(0),'최대',g[124].toFixed(0))}
+const m=Object.entries(gaps).map(([id,g])=>[N[id].name,N[id].grade,N[id].faction,Math.min(...g)]).sort((a,b)=>b[3]-a[3]);console.log('어느 지역에서도 뒤처지는 카드(가장 잘 맞는 곳 기준)',m.slice(0,12).map(x=>x[0]+' '+x[3].toFixed(0)).join(', '));
+const u=Object.entries(use).sort((a,b)=>b[1]-a[1]),tot=125*only.length;console.log('짝으로 뽑힌 카드 수',u.length,'가장 자주',u.slice(0,14).map(([id,n])=>N[id].name+' '+Math.round(n/tot*100)+'%').join(', '));

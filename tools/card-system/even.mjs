@@ -1,0 +1,4 @@
+/* worth.mjs 로 잰 기여도가 튀는 카드의 스탯을 조금씩(±10% 안) 되돌린다. node even.mjs 별 → /tmp/e별.json, node even.mjs apply */
+import fs from 'node:fs';import {base,tuned} from './sys.mjs';import {worth} from './worth.mjs';
+const G={잡귀:-.6,하위신:-.3,신령:0,상위신:.4,대신:1};if(process.argv[2]==='apply'){const a=JSON.parse(fs.readFileSync('/tmp/e4.json')),b=JSON.parse(fs.readFileSync('/tmp/e6.json')),t=JSON.parse(fs.readFileSync('tuned.json'));let m=0;for(const c of base){const id=c.id.toLowerCase(),d=(a[id]+b[id])/2-G[c.grade],q=t[c.id];m+=Math.abs(d);q.m=+Math.min(1.12,Math.max(.88,(q.m||1)*(1-d*.03))).toFixed(3)}fs.writeFileSync('tuned.json',JSON.stringify(t).replace(/},/g,'},\n'));console.log('평균 벗어남',(m/125).toFixed(2))}
+else{const s=+process.argv[2];fs.writeFileSync(`/tmp/e${s}.json`,JSON.stringify(worth(s,+process.argv[3]||90).v))}

@@ -10,6 +10,8 @@
     "qa:manifest": "node tools/qa_manifest_v76.mjs",
     "qa:buttons": "node tools/qa_buttons.mjs",
     "qa:repeat": "node tools/qa_pan_repeat_v86.mjs",
+    "qa:walk": "node tools/qa_walk_v96.mjs",
+    "qa:party": "node tools/qa_party_v96.mjs",
     "qa:dossier": "node tools/qa_dossier_v903.mjs",
     "qa:state": "node tools/qa_state_v902.mjs",
     "qa:truth": "node tools/qa_truth_m0.mjs"
