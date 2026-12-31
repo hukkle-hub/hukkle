@@ -75,7 +75,7 @@ window.HY_SCENES={
     open:['base','팔영산이에요. 봉우리는 여덟인데, 그림자는 아홉이라는 말이 있어요.'],
     locked:['worry','팔영산은 아직 안 돼요. 안개 속에서 길을 잃으면 못 돌아와요.'],
     done:['happy','팔영산 기록은 다 모았어요. 다시 올라가 볼까요?'], yes:'좋아요! 제 손 놓치면 안 돼요.'},
-   geogeum:{at:[19,72.6], label:[3,0], bg:'assets/scenes/bg-geogeum.webp', focus:'8% 50%', stand:64, light:'none',
+   geogeum:{at:[19,72.6], label:[3,0], bg:'assets/scenes/bg-geogeum.webp', focus:'18% 50%', stand:64, light:'none',
     open:['base','거금도예요. 다리를 건널 때마다 섬이 하나씩 늘어난대요.'],
     locked:['worry','거금도요? 섬이 자꾸 늘어난대요… 지금은 못 가요.'],
     done:['happy','거금도 기록은 다 모았어요. 섬이 몇 개인지 다시 세어 볼까요?'], yes:'네! 다리부터 같이 세면서 가요.'},

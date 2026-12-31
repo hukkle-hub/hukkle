@@ -128,7 +128,7 @@ window.HY_BOSS_RIG = {
       this.pace(now); this.paint();
     }
     /* 느린 기기: 먼저 그림을 거칠게, 그래도 느리면 멈춘 그림으로 돌아간다 */
-    pace(now) { this.n = (this.n || 0) + 1; this.p0 ??= now; if (this.n < 50) return; const ms = (now - this.p0) / this.n; this.n = 0; this.p0 = now; if (ms > 90 && this.low) { this.slow = true; return this.stop(); } if (ms > 45 && !this.low) { this.low = .6; this.box = null; } }
+    pace(now) { this.n = (this.n || 0) + 1; this.p0 ??= now; if (this.n < 50) return; const ms = (now - this.p0) / this.n; this.n = 0; this.p0 = now; if (ms > 90 && this.low) { this.slow = true; return this.stop(); } if (ms > 45 && !this.low) { this.low = .6; this.fit(); }  /* 바로 맞춰야 빈 장면이 끼지 않는다 */ }
     paint() {
       const gl = this.gl, k = this.mix; gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (!this.box || this.ash >= 1) return;
       if (k < .985) this.draw(this.idle, false, ss(.35, 1, k), 1); if (k > .015 && this.atk) this.draw(this.atk, true, 1 - ss(0, .65, k), 1);

@@ -301,7 +301,7 @@
 (()=>{
 'use strict';
 const STORE='hy-dungeon-flow-v660';
-const ART={yeoja:{travel:'../assets/travel-v78/yeojaman-golden-road.webp',explore:'../assets/dungeon_flow_v66/yeoja_explore.png',dungeon:'../assets/dungeon_flow_v66/yeoja_dungeon.png',boss:'../assets/dungeon_flow_v66/yeoja_boss.png'},nokdong:{travel:'../assets/travel-v78/nokdong-night-harbor.webp',explore:'../assets/dungeon_flow/nokdong_explore.jpg',dungeon:'../assets/dungeon_flow/nokdong_dungeon.jpg',boss:'../assets/battle-v71/nokdong-boss-battle.png'},palyoung:{travel:'../assets/travel-v78/palyoung-eight-peaks.webp',explore:'../assets/dungeon_flow/palyoung_explore.jpg',dungeon:'../assets/dungeon_flow/palyoung_dungeon.jpg'},geogeum:{travel:'../assets/travel-v78/geogeum-bridge-coast.webp',explore:'../assets/dungeon_flow/geogeum_explore.jpg',dungeon:'../assets/dungeon_flow/geogeum_dungeon.jpg'},naro:{travel:'../assets/travel-v78/naro-space-harbor.webp',explore:'../assets/dungeon_flow/naro_explore.jpg',dungeon:'../assets/dungeon_flow/naro_dungeon.jpg'}};
+const ART={yeoja:{travel:'../assets/scenes/bg-yeojaman.webp',explore:'../assets/dungeon_flow_v66/yeoja_explore.png',dungeon:'../assets/dungeon_flow_v66/yeoja_dungeon.png',boss:'../assets/dungeon_flow_v66/yeoja_boss.png'},nokdong:{travel:'../assets/scenes/bg-nokdong.webp',explore:'../assets/dungeon_flow/nokdong_explore.jpg',dungeon:'../assets/dungeon_flow/nokdong_dungeon.jpg',boss:'../assets/battle-v71/nokdong-boss-battle.png'},palyoung:{travel:'../assets/scenes/bg-palyoung.webp',explore:'../assets/dungeon_flow/palyoung_explore.jpg',dungeon:'../assets/dungeon_flow/palyoung_dungeon.jpg'},geogeum:{travel:'../assets/scenes/bg-geogeum.webp',explore:'../assets/dungeon_flow/geogeum_explore.jpg',dungeon:'../assets/dungeon_flow/geogeum_dungeon.jpg'},naro:{travel:'../assets/scenes/bg-naro.webp',explore:'../assets/dungeon_flow/naro_explore.jpg',dungeon:'../assets/dungeon_flow/naro_dungeon.jpg'}};
 const TRAVEL_STILLS={
  yeoja:Array(4).fill(ART.yeoja.travel),
  nokdong:Array(4).fill(ART.nokdong.travel),
@@ -448,7 +448,7 @@ function complete(){const s=rstate();if(!s.zones.includes(6))return;startBossRev
 function startBossReveal(){
  const r=refs[current],s=rstate(),battleDone=!!s.battle?.completed;
  try{video.pause()}catch{}
- const unseen={yeoja:'../assets/travel-v78/yeojaman-golden-road.webp',nokdong:'../assets/travel-v78/nokdong-night-harbor.webp',palyoung:'../assets/travel-v78/palyoung-eight-peaks.webp',geogeum:'../assets/travel-v78/geogeum-bridge-coast.webp',naro:'../assets/travel-v78/naro-space-harbor.webp'};
+ const unseen={yeoja:'../assets/scenes/bg-yeojaman.webp',nokdong:'../assets/scenes/bg-nokdong.webp',palyoung:'../assets/scenes/bg-palyoung.webp',geogeum:'../assets/scenes/bg-geogeum.webp',naro:'../assets/scenes/bg-naro.webp'};
  safeImg(battleDone?(innerHeight>innerWidth?`../assets/battle-v97/reveal-${current}.webp`:ART[current].boss||ART[current].dungeon):unseen[current]);img.style.objectPosition='center';
  setPhase('boss');$('#bossIntro').classList.remove('hidden');$('#battleShell').classList.remove('active');
  $('#bossName').textContent=battleDone?r.boss.name:'얼굴 없는 기척';

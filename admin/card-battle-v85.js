@@ -39,7 +39,8 @@
     { id: 'road', name: '길 닦기', art: 'back-road.webp', hand: [.50, .14], tint: '흰' }
   ];
   /* 보스를 세우는 자리: 키(화면 높이 대비), 가로 중심, 머리 위치. atk 는 덤벼드는 그림의 키 */
-  const FIT = { yeoja: { h: .74, x: .54, y: .125, atk: .84 }, nokdong: { h: .74, x: .55, y: .120, atk: .84 }, palyoung: { h: .72, x: .55, y: .105, atk: .82 }, geogeum: { h: .74, x: .57, y: .105, atk: .84 }, naro: { h: .66, x: .53, y: .135, atk: .84 } };
+  /* h 보스 키, x 가운데, y 머리 위 여백 (화면 비율). 화면을 채우도록 어깨가 양옆에 닿을 만큼 세운다 */
+  const FIT = { yeoja: { h: .93, x: .53, y: .100, atk: 1.05 }, nokdong: { h: .93, x: .54, y: .100, atk: 1.05 }, palyoung: { h: .90, x: .54, y: .085, atk: 1.02 }, geogeum: { h: .93, x: .52, y: .085, atk: 1.05 }, naro: { h: .84, x: .53, y: .110, atk: 1.05 } };
   const RITE_IMG = RITE.map(x => { const i = new Image(); i.src = N + x.art; return i; });
   const ICON = { strike: '<svg viewBox="0 0 24 24"><path d="M4 20 16 8m-9 9-3-3m6 0 9-10 1 1-10 9" /></svg>', guard: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>', break: '<svg viewBox="0 0 24 24"><path d="M13 3 6 13h5l-1 8 8-11h-5z"/></svg>' };
   class CardBattle {

@@ -229,3 +229,7 @@ html body #game#game#game.cb-tall.cb-together :is(.battle-intent,.combat-log,.pa
 html body #game#game#game.cb-tall.cb-jangdan .jd-gauge{right:4px;top:21%}html body #game#game#game.cb-tall.cb-jangdan .cb-champ{z-index:2}
 html body #game#game#game.cb-tall .jd-gauge b,html body #game#game#game.cb-tall .jd-gauge:disabled b{opacity:1!important;filter:none!important;visibility:visible!important;-webkit-text-fill-color:currentColor}html body #game#game#game.cb-tall .jd-gauge:disabled{filter:none!important}#game .jd-gauge{z-index:16;isolation:isolate}
 html body #game#game#game.cb-tall .jd-gauge{z-index:26;pointer-events:auto!important}
+
+/* ── v101 구도: 아인은 작게, 보스는 화면 가득 ── */
+html body #game#game#game.cb-tall .cb-side{height:46%;bottom:calc(var(--cards) - 8.5%);left:43%}
+html body #game#game#game.cb-tall .cb-side img{-webkit-mask:linear-gradient(#000 80%,#0000 88%);mask:linear-gradient(#000 80%,#0000 88%)} /* 손패 뒤로 내려간 발은 가린다 */
