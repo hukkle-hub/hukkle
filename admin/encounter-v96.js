@@ -1,6 +1,7 @@
 /* 조우 → 겨루기 → 귀신의 말을 듣고 한 가지 해 주기(assets/ui/wishes.js) → 호리병 → 동행. practice() 는 소록도의 연습. 화면만 맡고, 보상과 저장은 부르는 쪽(dungeon-flow.html)이 한다.
    HYEncounter.open(o) → Promise<{won,joined,skipped,jeong,rate,bold}>
-   o: card{id,name,grade,faction,img}, region, bg, intro{way,lines,motion}, party(HYCombat 형식+img), owned, guarantee, bold, food, memo{known,tries,lost}, eat() */
+   o: quiet 면 끝 장면을 띄우지 않고 바로 돌아간다(귀신 찾기가 제 결과 화면을 쓴다)
+   card{id,name,grade,faction,img}, region, bg, intro{way,lines,motion}, party(HYCombat 형식+img), owned, guarantee, bold, food, memo{known,tries,lost}, eat() */
 (() => {
   'use strict';
   const HERE = document.currentScript?.src || location.href, path = u => u ? new URL(u, HERE).href : '';
@@ -282,7 +283,7 @@
     });
   }
   const DO = { call, raise, knots, wash, road };
-  const ending = (o, cls, title, text, btn = '계속') => new Promise(r => { view.step = 'end'; base({ bg: o.bg }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `<div class="end ${cls}">${o.card.scroll ? scroll(o.card.scroll, '', 1100) : art(o.card, '', o.card.name)}<h2>${title}</h2><p>${text}</p><button class="wide" data-pick="end">${btn}</button></div>`); $('.end .wide').onclick = r; });
+  const ending = (o, cls, title, text, btn = '계속') => o.quiet ? Promise.resolve() : new Promise(r => { view.step = 'end'; base({ bg: o.bg }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `<div class="end ${cls}">${o.card.scroll ? scroll(o.card.scroll, '', 1100) : art(o.card, '', o.card.name)}<h2>${title}</h2><p>${text}</p><button class="wide" data-pick="end">${btn}</button></div>`); $('.end .wide').onclick = r; });
 
   async function open(o) {
     if (o.region) for (const f of [`road-${o.region}`, 'back-call', 'back-raise', 'mist']) new Image().src = path(`../assets/battle-v97/${f}.webp`); /* 겨루기 화면이 검게 뜨지 않게 미리 받는다 */

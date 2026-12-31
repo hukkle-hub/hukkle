@@ -241,8 +241,8 @@
 #summonStage .nm .n{font:900 4.6vh 'Nanum Myeongjo',serif;margin-top:.7vh;text-shadow:0 2px 22px #000}
 @media(prefers-reduced-motion:reduce){#summonStage *{animation-duration:.3s!important}}
 </style>
-<link rel="stylesheet" href="./portrait-journey.css?v=102.0.0">
-<link rel="stylesheet" href="./battle-v97.css?v=102.0.0">
+<link rel="stylesheet" href="./portrait-journey.css?v=103.0.0">
+<link rel="stylesheet" href="./battle-v97.css?v=103.0.0">
 </head>
 <body>
 <div id="game" data-phase="travel">
@@ -287,16 +287,18 @@
   <div class="manifest-cine" id="manifestCine" aria-hidden="true"><div class="cine-sigil" id="manifestCineSigil">기록</div><img id="manifestFigure" alt="7성 현현"><div class="manifest-copy"><small>SEVENTH MANIFESTATION · 일곱 별</small><h2 id="manifestTitle">7성 현현</h2><p id="manifestSubtitle"></p></div><i class="manifest-slash"></i></div>
 <div class="source" id="sourceNote"></div><div class="toast" id="toast"></div>
 </div>
-<script src="../card-system.js?v=102.0.0"></script>
-<script src="../card-combat.js?v=102.0.0"></script>
-<script src="../assets/ui/encounters.js?v=102.0.0"></script>
-<script src="../assets/ui/wishes.js?v=102.0.0"></script>
-<script src="./encounter-v96.js?v=102.0.0"></script>
+<script src="../card-system.js?v=103.0.0"></script>
+<script src="../card-combat.js?v=103.0.0"></script>
+<script src="../assets/ui/encounters.js?v=103.0.0"></script>
+<script src="../assets/ui/wishes.js?v=103.0.0"></script>
+<script src="../assets/ui/hunts.js?v=103.0.0"></script>
+<script src="./hunt.js?v=103.0.0"></script>
+<script src="./encounter-v96.js?v=103.0.0"></script>
 <script src="./shadow-stage-v90.js"></script>
-<script src="./battle-fx-v97.js?v=102.0.0"></script>
-<script src="./ghost-rig.js?v=102.0.0"></script>
-<script src="./boss-rig.js?v=102.0.0"></script>
-<script src="./jangdan.js?v=102.0.0"></script>
+<script src="./battle-fx-v97.js?v=103.0.0"></script>
+<script src="./ghost-rig.js?v=103.0.0"></script>
+<script src="./boss-rig.js?v=103.0.0"></script>
+<script src="./jangdan.js?v=103.0.0"></script>
 <script src="./card-battle-v85.js"></script>
 <script>
 (()=>{
@@ -380,7 +382,7 @@ const DUNGEON_STAGE_COPY=[
  ['지역의 심층 개체가 6성 카드의 진명을 지킵니다.','금기 준수','안전하게 첫 6성 카드를 확보','위험 감수','추가 재료와 함께 돌파'],
  ['장 보스의 수하가 마지막 경계를 붙듭니다.','규칙 해독','금기를 읽고 관문을 봉합','강행 돌파','강한 공격으로 보스전 개방']
 ];
-const params=new URLSearchParams(location.search),embedded=params.get('embedded')==='1',requested=params.get('region')||'yeoja';
+const params=new URLSearchParams(location.search),embedded=params.get('embedded')==='1',hunting=params.get('hunt')||'',requested=params.get('region')||'yeoja';
 const $=s=>document.querySelector(s),game=$('#game'),img=$('#sceneImg'),video=$('#sceneVideo'),travel=$('#travelPanel'),explore=$('#explorePanel'),dungeon=$('#dungeonPanel'),bossPanel=$('#bossPanel'),sheet=$('#investSheet'),hotspots=$('#hotspots');
 let state=load(),current=refs[requested]?requested:'yeoja',phase='travel',routeIndex=0,routeTimer=null,routeStart=0,routeDuration=0,activeClue=-1,activeZone=-1,parentCtx={itemQty:{camera:1,water:5,mirror:1},encounters:[],party:[],companionCard:'c075',companionName:'해신 당골',companionRole:'의례·지원',companionStage:6,companionManifested:true,companionImg:'../assets/cards-v99/C075.webp',companionFinalImg:'../assets/cards-v99/C075.webp',companionSkill:'물길 진혼',companionManifest:'해신 당골·칠성굿'},pendingItems=new Map(),battle=null;
 function load(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch{return {}}}
@@ -392,7 +394,7 @@ function safeImg(src){img.src=src;img.onerror=()=>{img.removeAttribute('src');im
 function safeVideo(src,onEnd){try{video.pause()}catch{}video.src=src;video.currentTime=0;video.muted=true;video.playsInline=true;video.onended=onEnd||null;video.onerror=()=>{if(onEnd)onEnd()};const p=video.play();if(p&&p.catch)p.catch(()=>{if(onEnd)onEnd()})}
 function setPhase(p){phase=p;game.dataset.phase=p;travel.style.display=p==='travel'?'block':'none';explore.style.display=p==='explore'?'block':'none';dungeon.style.display=p==='dungeon'?'grid':'none';bossPanel.style.display=p==='boss'?'grid':'none';$('#creativeBadge').style.display=(p==='dungeon'||p==='boss')?'inline-flex':'none';$('#phaseTitle').textContent=p==='travel'?'현실 이동':p==='explore'?'탐험 · 조사':p==='dungeon'?'자유 경로 던전':'금기 · 보스 전투';renderTop()}
 function renderTop(){const r=refs[current],s=rstate();$('#regionKicker').textContent=r.tag;$('#regionTitle').textContent=r.name;$('#sourceNote').textContent=r.source;$('#routeMemory').textContent=`루트 기억 ${s.routeDone?1:0}`;$('#clueCount').textContent=`기록 ${s.clueStates.filter(x=>x.recorded).length} / 3`}
-function start(){const r=refs[current],s=rstate();img.style.objectPosition=r.position;if(s.complete||s.bossSeen)startBossReveal();else if(s.investigationComplete)startDungeon();else if(s.routeDone)startExplore();else startTravel();if(embedded)emit('hy-journey-ready',{version:'90.3.0'})}
+function start(){if(hunting&&window.HYHunt){window.HYHunt.start({game,ctx:()=>parentCtx,meta,save,emit,toast,exit:(to,region)=>to==='party'&&embedded?emit('hy-journey-exit',{target:'party',hunt:region}):exit(to),party:fightParty},hunting);if(embedded)emit('hy-journey-ready',{version:'90.3.0'});return}const r=refs[current],s=rstate();img.style.objectPosition=r.position;if(s.complete||s.bossSeen)startBossReveal();else if(s.investigationComplete)startDungeon();else if(s.routeDone)startExplore();else startTravel();if(embedded)emit('hy-journey-ready',{version:'90.3.0'})}
 function startTravel(){const r=refs[current],s=rstate();try{video.pause()}catch{}video.muted=true;setPhase('travel');routeIndex=Math.max(0,Math.min(Number(s.routeIndex||0),r.route.length-1));renderTourism();renderRoute()}
 function changeTravelScene(index){const frames=TRAVEL_STILLS[current]||[ART[current].travel];warm(frames[index+1]);if(index>=frames.length-2)EXPLORE_STILLS[current]?.forEach(warm);const src=frames[Math.min(index,frames.length-1)]||ART[current].travel;if(img.dataset.travelSrc===src)return;img.dataset.travelSrc=src;img.classList.remove('travel-cut');img.style.objectPosition=refs[current].position;safeImg(src);void img.offsetWidth;img.classList.add('travel-cut');setTimeout(()=>img.classList.remove('travel-cut'),1100)}
 /* 지금 보이는 그림의 단서만 그 자리에 띄운다. 나머지 단서는 아래 목록에서 고른다. */
@@ -622,7 +624,7 @@ function showRewardGrid(rw){const g=$('#rewardGrid');if(!g)return;g.classList.to
 function finishBattle(won,log){const r=refs[current],s=rstate(),first=!s.battle?.completed;battle.busy=false;battle.won=won;battle.lost=!won;renderBattle(log);showRewardGrid(null);document.querySelectorAll('#skillGrid button').forEach(b=>b.disabled=true);$('#skillGrid').style.display='none';$('#raidRail').style.display='none';$('.knot-hud').style.display='none';$('#battleResult').classList.add('show');$('#battleResult').classList.toggle('victory',won);$('#battleResultTitle').textContent=won?`${r.boss.name} · 금기 봉합`:'결계가 무너졌습니다';$('#battleResultCopy').textContent=won?'지역보스 인장과 진화 재료를 회수했습니다. 보스 카드는 낮은 확률로 직접 드롭됩니다.':'행동 예고와 대응 문구를 읽으면 피해를 크게 줄일 수 있습니다. 전투는 즉시 다시 시작할 수 있습니다.';$('#battleResultPrimary').textContent=won?'기록 완료 · 지도':'다시 도전';$('#battleResultPrimary').onclick=won?exit:startBossBattle;$('#battleResultSecondary').textContent=won?'보스 반복 도전':'기척으로 돌아가기';$('#battleResultSecondary').onclick=won?startBossBattle:startBossReveal;if(won){s.bossSeen=true;s.complete=true;s.battle={completed:true,clears:Number(s.battle?.clears||0)+1,turns:battle.turn,companion:parentCtx.companionCard,manifested:battle.lastSkill==='manifest'||battle.resolve===0,rewards:['지역보스 인장','고급 지전','정화수','보스 카드 추첨']};save();if(first)emit('hy-journey-boss-seen',{boss:r.boss.name,taboo:r.boss.taboo});const daily=bossDailyTick(s),k=daily.full?1:.5;const bossReward={source:'region-boss',materials:{paper:Math.max(1,Math.floor(5*k)),water:Math.max(1,Math.floor(2*k))},fragmentCardId:stageEncounter(6)?.id,fragmentCardName:stageEncounter(6)?.name,fragments:Math.max(1,Math.floor(5*k)),bossCardDrop:Math.random()<.08*k,dailyWins:daily.wins,dailyFull:daily.full};const bonus=battle.sim?.bonus||{},up=(n,p)=>{const x=n*(1+Math.min(100,p)/100),f=Math.floor(x);return f+(Math.random()<x-f?1:0)},mat=(bonus.드롭||0)+(bonus.엽전||0)+(bonus.상점||0);for(const k2 in bossReward.materials)bossReward.materials[k2]=up(bossReward.materials[k2],mat);bossReward.fragments=up(bossReward.fragments,bonus.신표||0);emit('hy-journey-reward',bossReward);showRewardGrid(bossReward);emit('hy-journey-battle-complete',{boss:r.boss.name,turns:battle.turn,companion:parentCtx.companionCard,rewards:4,repeat:!first});if(first)emit('hy-journey-complete',{zones:s.zones.length,records:s.clueStates.filter(x=>x.recorded).length,boss:r.boss.name,battle:true});toast(`${r.name} 지역보스 보상을 회수했습니다. 반복 도전할 수 있습니다.`)}}
 function replayBoss(){img.animate([{transform:'scale(1.015)'},{transform:'scale(1.06)'},{transform:'scale(1.015)'}],{duration:1200,easing:'ease-in-out'});toast('이면의 기척을 다시 확인했습니다.')}
 function exit(target='map'){target=target==='home'?'home':'map';if(embedded)emit('hy-journey-exit',{target});else if(target==='home')location.replace('../index.html');else history.back()}
-window.addEventListener('message',e=>{const d=e.data||{};if(d.type==='hy-journey-context'){parentCtx={...parentCtx,...d,itemQty:{...parentCtx.itemQty,...(d.itemQty||{})}};document.documentElement.dataset.partyCount=String(parentCtx.party?.length||0);document.documentElement.dataset.companionManifested=parentCtx.companionManifested?'true':'false';if(window.HYSfx)window.HYSfx.on=parentCtx.sound!==false;if(phase==='explore')renderExplore();if(phase==='dungeon')renderZones();if(sheet.classList.contains('open'))renderInvest();/* 다녀온 지역도 갈 때마다 다른 귀신을 만난다. 지역마다 하루 한 번 */if(!parentCtx.roadChecked){parentCtx.roadChecked=true;if(rstate().routeDone&&meta().day[current]!==new Date().toLocaleDateString('sv-SE'))setTimeout(()=>roadEncounter(false),300)}}if(d.type==='hy-journey-item-result'){const fn=pendingItems.get(d.requestId);if(!fn)return;pendingItems.delete(d.requestId);if(d.ok&&d.item)parentCtx.itemQty[d.item]=Number(d.remaining||0);fn(!!d.ok);if(phase==='explore')renderExplore()}});
+window.addEventListener('message',e=>{const d=e.data||{};if(d.type==='hy-journey-context'){parentCtx={...parentCtx,...d,itemQty:{...parentCtx.itemQty,...(d.itemQty||{})}};document.documentElement.dataset.partyCount=String(parentCtx.party?.length||0);document.documentElement.dataset.companionManifested=parentCtx.companionManifested?'true':'false';if(window.HYSfx)window.HYSfx.on=parentCtx.sound!==false;if(hunting){window.HYHunt.ready();return}if(phase==='explore')renderExplore();if(phase==='dungeon')renderZones();if(sheet.classList.contains('open'))renderInvest();/* 다녀온 지역도 갈 때마다 다른 귀신을 만난다. 지역마다 하루 한 번 */if(!parentCtx.roadChecked){parentCtx.roadChecked=true;if(rstate().routeDone&&meta().day[current]!==new Date().toLocaleDateString('sv-SE'))setTimeout(()=>roadEncounter(false),300)}}if(d.type==='hy-journey-item-result'){const fn=pendingItems.get(d.requestId);if(!fn)return;pendingItems.delete(d.requestId);if(d.ok&&d.item)parentCtx.itemQty[d.item]=Number(d.remaining||0);fn(!!d.ok);if(phase==='explore')renderExplore()}});
 $('#nextTravel').onclick=advanceRoute;$('#skipTravel').onclick=skipRoute;$('#exit1').onclick=exit;$('#exit2').onclick=exit;$('#exit3').onclick=exit;['#home1','#home2','#home3','#home4','#home5'].forEach(id=>$(id).onclick=()=>exit('home'));$('#closeInvest').onclick=()=>{sheet.classList.remove('open');activeClue=-1;renderGuide();renderExplore()};$('#closeStage').onclick=closeStage;$('#stageBackdrop').onclick=closeStage;$('#nextClue').onclick=()=>{const i=rstate().clueStates.findIndex(x=>!x.recorded);if(i>=0)openClue(i)};$('#advanceInvest').onclick=advanceInvest;$('#recordClue').onclick=recordClue;$('#enterDungeon').onclick=startDungeon;$('#backExplore').onclick=startExplore;$('#completeRegion').onclick=complete;$('#confirmBoss').onclick=confirmBoss;$('#replayBoss').onclick=replayBoss;
 document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>useBattleSkill(b.dataset.skill));
 /* 흥양기 v81 — 판(板) 보스전 프로토타입
@@ -632,7 +634,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
 (() => {
   'use strict';
 
-  const PAN_VERSION = '102.0.0';
+  const PAN_VERSION = '103.0.0';
   const KNOTS = 7;
   const HEAT_MAX = 4;
   const TEMPO = [1, .93, .85, .77, .68];
