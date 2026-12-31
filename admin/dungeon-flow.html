@@ -293,6 +293,7 @@
 <script src="./encounter-v96.js?v=100.0.0"></script>
 <script src="./shadow-stage-v90.js"></script>
 <script src="./battle-fx-v97.js?v=100.0.0"></script>
+<script src="./ghost-rig.js?v=100.0.0"></script>
 <script src="./boss-rig.js?v=100.0.0"></script>
 <script src="./card-battle-v85.js"></script>
 <script>
@@ -389,7 +390,7 @@ function runSegment(i){}
 /* ── 귀신 만나기: 겨루기 → 봉인 → 씻김 → 동행. 화면은 encounter-v96.js, 여기서는 누구를 만나고 무엇을 받는지만 정한다 ── */
 const meta=()=>{const m=state._meta&&typeof state._meta==='object'?state._meta:(state._meta={});for(const k of['known','tries','lost','day'])if(!m[k]||typeof m[k]!=='object')m[k]={};return m};
 const ownsCard=id=>(parentCtx.obtainedCards||[]).includes(id);
-function fightParty(){const sys=window.HY_CARD_SYSTEM||{};return battleParty().map((c,i)=>{const id=String(c.id).toLowerCase(),k=sys[id]?id:['c075','c121','c044','c046','c005'][i];return{id:k,name:c.name,img:c.img,star:Number(c.stage||1),up:c.up,manifested:!!c.manifested,final:c.final,hidden:c.hidden}}).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i)}
+function fightParty(){const sys=window.HY_CARD_SYSTEM||{};return battleParty().map((c,i)=>{const id=String(c.id).toLowerCase(),k=sys[id]?id:['c075','c121','c044','c046','c005'][i];return{id:k,name:c.name,img:c.img,star:Number(c.stage||1),up:c.up,manifested:!!c.manifested,scroll:c.scroll||null,final:c.final,hidden:c.hidden}}).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i)}
 const canMeet=card=>!!(window.HYEncounter&&card?.id&&window.HY_CARD_SYSTEM?.[card.id]);
 let meeting=false;
 async function meetGhost(card,o={}){if(meeting||!canMeet(card))return null;meeting=true;try{const m=meta(),E=window.HY_ENCOUNTERS[current],r=await window.HYEncounter.open({card:{...card},region:current,bg:o.bg||E.bg,party:fightParty(),owned:ownsCard(card.id),craft:!o.guarantee&&isCraft(card.id)&&!ownsCard(card.id),memo:m,food:qty('food'),eat:()=>consume('food',1),...o});if(r.joined)m.first=true;save();return r}finally{meeting=false}}

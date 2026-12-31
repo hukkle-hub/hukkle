@@ -41,3 +41,5 @@ window.HY_GUIDES={
  palyoung:{to:'naro', need:'다음에 갈 나로도 뱃길은 안개가 길을 바꾼대요. 길 잃은 이를 데려다줄 이가 필요해요.', gives:'나로도의 안개 속에서 길을 짚어 줍니다.', open:'산신동자가 안개 속에서 길을 짚었다.'},
  naro:{to:null, need:'깨진 항아리 조각이 고흥 곳곳으로 흩어졌어요. 뱃길마다 소문을 아는 이가 필요해요.', gives:'이제 흩어진 넋이 어디 있는지 소문을 들려줍니다.', open:''}
 };
+/* 봉인: 아인이 넋을 호리병에 모시는 공용 장면. video 를 비우면 그림 두 장이 이어진다. stopper: 마개를 닫는 때(영상 길이의 비율) */
+window.HY_SEAL={ video:'', from:'../assets/scenes/seal-1.webp', to:'../assets/scenes/seal-2.webp', stopper:.62 };

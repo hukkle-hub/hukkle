@@ -34,7 +34,7 @@ window.HY_BOSS_RIG = {
     vec3 q=vec3(p.x,p.y-asp.y*.45,z);float cy=cos(yaw),sy=sin(yaw);q.xz=vec2(q.x*cy+q.z*sy,-q.x*sy+q.z*cy);float cp=cos(pitch),sp=sin(pitch);q.yz=vec2(q.y*cp-q.z*sp,q.y*sp+q.z*cp);
     float k=1.9/max(.35,1.9-q.z-cam.z);q.xy=(q.xy-cam.xy)*k*zoom+cam.xy;vz=z;
     vec2 s=vec2(q.x,q.y+asp.y*.45);gl_Position=vec4(view.x+s.x*view.z,view.y-s.y*view.w,0.,1.);}`;
-  const FS = `precision highp float;varying vec2 v;varying float vz;uniform sampler2D A,M;uniform vec2 px;uniform float t,fade,cut,glow,dark,flash,heat,ash;uniform vec3 key,tint;
+  const FS = `precision highp float;varying vec2 v;varying float vz;uniform sampler2D A,M;uniform vec2 px;uniform float t,fade,cut,glow,dark,flash,heat,ash;uniform vec2 low;uniform vec4 amb;uniform vec3 key,tint;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+3.)*.28+n(p*4.3+9.)*.17;}
   void main(){vec4 c=texture2D(A,v);if(c.a<.004)discard;c.rgb/=max(c.a,.004);vec4 m=texture2D(M,v);
     /* 깊이에서 굴곡을 얻어 빛을 다시 비춘다. key: 빛이 오는 곳과 세기 */
@@ -42,7 +42,10 @@ window.HY_BOSS_RIG = {
     vec3 L=normalize(vec3(key.xy-v,.35));float d=max(0.,dot(N,L)),fall=1./(1.+dot(key.xy-v,key.xy-v)*5.);float lum=dot(c.rgb,vec3(.3,.59,.11));
     vec3 o=c.rgb*(1.-dark*.86);o+=c.rgb*tint*d*fall*key.z*1.5+tint*pow(d,6.)*fall*key.z*.16*(.3+lum);
     vec3 own=c.rgb/max(.2,max(c.r,max(c.g,c.b)));o+=c.rgb*m.b*glow*.9+own*m.b*m.b*max(0.,glow)*.30;o=mix(o,o*vec3(1.16,.86,.78),heat*.8);o+=c.rgb*flash;
-    float a=c.a*fade*(1.-smoothstep(.60,.80,v.y));
+    /* 서 있는 곳의 빛에 물든다: 제 배경의 노을이나 촛불 빛을 누르고, 그 장소의 색과 달빛 테두리를 입힌다 */
+    if(amb.a>0.){float y=dot(o,vec3(.3,.59,.11));vec3 k=amb.rgb/max(.05,dot(amb.rgb,vec3(.3,.59,.11)));vec3 q=mix(vec3(y),o,.62)*mix(vec3(1.),k,.72)*.90;o=mix(o,q,amb.a*(1.-.75*m.b*clamp(glow+.5,0.,1.)));o*=1.-.34*amb.a*smoothstep(.35,.95,v.y);
+      float r=c.a*(1.-texture2D(A,v+vec2(.016,-.008)).a);o+=k*r*.42*amb.a;}
+    float a=c.a*fade*(1.-smoothstep(low.x,low.y,v.y));
     /* cut: 연기처럼 이어지며 다른 자세로 바뀐다. ash: 아래에서부터 빛이 되어 풀려 오른다 */
     float z=fb(v*vec2(5.,7.)+vec2(0.,t*.12));if(cut>0.){float k=smoothstep(cut*1.25-.25,cut*1.25,z);a*=k;o+=tint*(1.-k)*k*1.1;}
     if(ash>0.){float q=z*.55+(1.-v.y)*.62;float k=smoothstep(ash*1.35-.16,ash*1.35-.02,q);float r=smoothstep(.0,.12,k)*(1.-smoothstep(.12,1.,k));o+=vec3(1.,.86,.55)*r*1.3;a*=k;}
@@ -60,7 +63,7 @@ window.HY_BOSS_RIG = {
     }
     /* 그물 한 벌: 점마다 깊이·흔들림·고개·팔·매달림의 몫을 미리 재어 둔다 */
     async mesh(url, cfg, atk) {
-      const [im, mp] = await Promise.all([load(url), load(url.replace('.webp', '_map.webp'))]), gl = this.gl, c = document.createElement('canvas'); c.width = GX + 1; c.height = GY + 1; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(mp, 0, 0, GX + 1, GY + 1); const d = x.getImageData(0, 0, GX + 1, GY + 1).data, A = im.height / im.width, V = [];
+      const g = cfg.cut; let [im, mp, mk] = await Promise.all([load(url), load(g ? g + '.webp' : url.replace('.webp', '_map.webp')), g ? load(g + '-m.webp') : null]); if (mk) { const k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const q = k.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'destination-in'; q.drawImage(mk, 0, 0, k.width, k.height); im = k; } const gl = this.gl, c = document.createElement('canvas'); c.width = GX + 1; c.height = GY + 1; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(mp, 0, 0, GX + 1, GY + 1); const d = x.getImageData(0, 0, GX + 1, GY + 1).data, A = im.height / im.width, V = [];
       const seg = (px, py, q) => { const ax = q[0], ay = q[1] * A, bx = q[2], by = q[3] * A, dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, k = ((px - ax) * dx + (py * A - ay) * dy) / l, m = clamp(k, 0, 1.6), D = Math.hypot(px - ax - dx * m, py * A - ay - dy * m); return ss(0, .55, k) * (1 - ss(q[4] * .55, q[4] * 1.25, D)); };
       const hd = cfg.head, ar = atk ? [] : cfg.arms, hg = atk ? [] : cfg.hang;
       for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) { const u = i / GX, v = j / GY, o = (j * (GX + 1) + i) * 4, r = Math.hypot((u - hd[0]) / hd[2], (v * A - hd[1] * A) / (hd[2] * 1.25)), up = v < hd[1] ? 1 : 1 - ss(0, hd[2] * 1.3 / A, v - hd[1]); V.push(u, v, d[o] / 255, d[o + 1] / 255, (1 - ss(.75, 1.6, r)) * up, 0, ar[0] ? seg(u, v, ar[0]) : 0, ar[1] ? seg(u, v, ar[1]) : 0, hg[0] ? seg(u, v, hg[0]) : 0, hg[1] ? seg(u, v, hg[1]) : 0); }
@@ -68,9 +71,9 @@ window.HY_BOSS_RIG = {
       const tex = (i, mul) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, mul); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
       return { vb, img: tex(im, true), map: tex(mp, false), A };
     }
-    async start(region, url) { if (this.slow) return false;
-      const cfg = C[region]; this.stop(); if (!cfg) return false; const key = this.key = Symbol();
-      try { if (!this.gl2()) return false; const m = await Promise.all([this.mesh(url + '.webp', cfg), this.mesh(url + '_atk.webp', cfg, 1)]); if (this.key !== key) return false; this.free(); this.idle = m[0]; this.atk = m[1]; } catch (e) { this.error = String(e); return false; }
+    async start(region, url, own) { if (this.slow) return false;
+      const cfg = own || C[region]; this.stop(); if (!cfg) return false; const key = this.key = Symbol();
+      try { if (!this.gl2()) return false; const m = cfg.cut ? [await this.mesh(url, cfg), null] : await Promise.all([this.mesh(url + '.webp', cfg), this.mesh(url + '_atk.webp', cfg, 1)]); if (this.key !== key) return false; this.free(); this.idle = m[0]; this.atk = m[1]; } catch (e) { this.error = String(e); return false; }
       this.cfg = cfg; this.region = region; const s = (v, k, d) => new Spring(v, k, d);
       this.s = { lean: s(0, 90, 11), sag: s(0, 22, 9), yaw: s(0, 60, 11), pitch: s(0, 60, 11), hx: s(0, 70, 9), hy: s(0, 70, 11), hz: s(0, 60, 11), arm: s(0, 60, 10), gust: s(0, 30, 5), glow: s(0, 40, 9), key: s(0, 40, 9), heat: s(0, 26, 9), dark: s(0, 14, 7), cx: s(0, 26, 10.4), cy: s(0, 26, 10.4), cz: s(0, 60, 12), zoom: s(1, 18, 8.4), fz: s(0, 120, 12) };
       this.mix = 0; this.mixTo = 0; this.ash = 0; this.ashTo = 0; this.flash = 0; this.anger = 0; this.look = 0; this.t = Math.random() * 40; this.tint = [1, .82, .55]; this.kp = [.2, .2]; this.on = true; this.last = 0; this.n = 0; this.p0 = undefined; this.eased = 0; this.focus = 0; this.fz = 0; this.fig.append(this.cv); this.fig.classList.add('rigged'); this.fit(); this.raf = requestAnimationFrame(n => this.tick(n));
@@ -86,7 +89,7 @@ window.HY_BOSS_RIG = {
     /* 전투 코드는 예전처럼 이름표만 붙였다 뗀다. 그것을 몸짓으로 옮긴다 */
     read() {
       const now = new Set(this.fig.classList), add = k => now.has(k) && !this.was.has(k), del = k => !now.has(k) && this.was.has(k), s = this.s;
-      if (add('rush')) { this.mixTo = 1; s.lean.v += 1.6; s.gust.v += 5; s.glow.to = 1.3; } if (del('rush')) { this.mixTo = 0; s.lean.to = 0; s.glow.to = 0; s.gust.v -= 3; }
+      if (add('rush')) { this.mixTo = this.atk ? 1 : 0; s.lean.v += 1.6; s.gust.v += 5; s.glow.to = 1.3; } if (del('rush')) { this.mixTo = 0; s.lean.to = 0; s.glow.to = 0; s.gust.v -= 3; }
       if (add('lunge')) { s.lean.v += 4.4; s.cz.v += 2.5; s.pitch.v += .8; s.yaw.v += (Math.random() < .5 ? -1 : 1) * .9; s.gust.v += 7; this.flash = .25; }
       this.was = now;
     }
@@ -109,9 +112,9 @@ window.HY_BOSS_RIG = {
       gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); const P = this.P; for (const [n, k, o] of [['uv', 2, 0], ['w', 4, 8], ['b', 4, 24]]) { const l = gl.getAttribLocation(P, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 40, o); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.img); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m.map);
       /* 그림의 가로를 1로 본다 */
-      S('asp', 1, m.A); /* 가까이 볼 때는 얼굴을 화면 가운데로 데려온다 */
+      S('asp', 1, m.A); S('low', ...(c.low || [.60, .80])); S('amb', ...(this.amb || [1, 1, 1, 0])); /* 가까이 볼 때는 얼굴을 화면 가운데로 데려온다 */
       const F = this.fz || 0, dx = F * (B.W / 2 - (B.left + (s.cx.x - .5) * wf)), dy = F * (B.H * .43 - (top - B.H * .03 + s.cy.x * hf)); S('view', dx / this.vw * 2, 1 - (top + dy) / this.vh * 2, wf / this.vw * 2, wf / this.vh * 2); S('R', c.head[0], c.head[1], 0, 0); S('foot', c.foot);
-      const g = s.gust.x, sl = 1 / (1 + (this.eased || 0) * .05); S('t', t); S('D', C.depth); S('cloth', c.cloth); S('wind', c.wind); S('gust', clamp(g, -2.2, 2.2)); S('breath', (Math.sin(t * 1.05 * sl) * .5 + .5) * (1 + .35 * this.anger)); S('lean', s.lean.x); S('sag', s.sag.x); S('yaw', clamp(s.yaw.x + Math.sin(t * .31) * .07 + Math.sin(t * .17 + 1) * .04 + (this.cam || 0), -.34, .34)); S('pitch', clamp(s.pitch.x + Math.sin(t * .23) * .02, -.2, .2));
+      const g = s.gust.x, sl = 1 / (1 + (this.eased || 0) * .05); S('t', t); S('D', c.depth || C.depth); S('cloth', c.cloth); S('wind', c.wind); S('gust', clamp(g, -2.2, 2.2)); S('breath', (Math.sin(t * 1.05 * sl) * .5 + .5) * (1 + .35 * this.anger)); S('lean', s.lean.x); S('sag', s.sag.x); S('yaw', clamp(s.yaw.x + Math.sin(t * .31) * .07 + Math.sin(t * .17 + 1) * .04 + (this.cam || 0), -.34, .34)); S('pitch', clamp(s.pitch.x + Math.sin(t * .23) * .02, -.2, .2));
       S('head', s.hx.x * c.head[3] * 2 + Math.sin(t * .52) * c.head[3] * .55 + Math.sin(t * .29 + 2) * c.head[3] * .4, s.hy.x * .05 + this.lookx * .022, clamp(s.hz.x, -.06, .08) + Math.sin(t * .37) * .004);
       const arm = i => { const a = c.arms[i]; return !atk && a ? [a[0], a[1], (Math.sin(t * .62 + i * 1.7) * .35 + clamp(s.arm.x, -1.5, 1.8) * .75) * a[5], .10 * clamp(s.arm.x, 0, 1.5) + .02 * Math.sin(t * .8 + i)] : [0, 0, 0, 0]; }, hang = i => { const a = c.hang[i]; return !atk && a ? [a[0], a[1], Math.sin(t * 1.35 + i) * .055 + clamp(g, -2, 2) * .10, 0] : [0, 0, 0, 0]; };
       S('arm0', ...arm(0)); S('arm1', ...arm(1)); S('hang0', ...hang(0)); S('hang1', ...hang(1));
@@ -128,8 +131,18 @@ window.HY_BOSS_RIG = {
     pace(now) { this.n = (this.n || 0) + 1; this.p0 ??= now; if (this.n < 50) return; const ms = (now - this.p0) / this.n; this.n = 0; this.p0 = now; if (ms > 90 && this.low) { this.slow = true; return this.stop(); } if (ms > 45 && !this.low) { this.low = .6; this.box = null; } }
     paint() {
       const gl = this.gl, k = this.mix; gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (!this.box || this.ash >= 1) return;
-      if (k < .985) this.draw(this.idle, false, ss(.35, 1, k), 1); if (k > .015) this.draw(this.atk, true, 1 - ss(0, .65, k), 1);
+      if (k < .985) this.draw(this.idle, false, ss(.35, 1, k), 1); if (k > .015 && this.atk) this.draw(this.atk, true, 1 - ss(0, .65, k), 1);
     }
   }
+  /* 길에서 만난 귀신: 발을 땅(ground)에 두고 키(tall)를 맞춰 세운다. 값은 화면 높이의 비율 */
+  const G = window.HY_GHOST_RIG, HERE = document.currentScript?.src || location.href, A0 = 1504 / 704;
+  /* 배경 그림의 가운데 띠에서 그곳의 색을 얻는다 */
+  const seen = {};
+  BossRig.ghost = {
+    async light(u) { return seen[u] ||= await load(u).then(i => { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, i.height * .2, i.width, i.height * .55, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data, s = [0, 0, 0]; for (let j = 0; j < d.length; j += 4) for (let q = 0; q < 3; q++) s[q] += d[j + q] / 255 / 144; return [...s, 1]; }).catch(() => [.5, .56, .72, 1]); },
+    has: id => !!G?.at[id], cut: id => new URL(`../assets/cards-v99/g/${id.toUpperCase()}`, HERE).href, img: id => new URL(`../assets/cards-v99/${id.toUpperCase()}.webp`, HERE).href,
+    place(id, W, H, ground = .70, tall = .58, x = .5) { const [, , l, r, t, b] = G.at[id], z = G.size[id] || 1; let h = H * tall * z / (b - t); h = Math.min(h, W * 1.12 * z / (r - l) * A0); const w = h / A0; return { height: h, width: w, top: H * ground - b * h + (b > .93 ? h * .06 : 0), left: W * x - (l + r) / 2 * w }; },
+    cfg(id) { const [hx, hy, , , t, b] = G.at[id]; return { cut: this.cut(id), depth: G.depth, head: [hx, hy, .20, .05], arms: [], hang: [], cloth: G.cloth, wind: G.wind, glow: G.glow, foot: b, close: [hx, hy, 1.7], low: b > .90 ? [b - .16, b - .02] : [b, b + .06] }; }
+  };
   window.HYBossRig = BossRig;
 })();

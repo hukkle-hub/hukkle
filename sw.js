@@ -27,6 +27,7 @@ const CORE = [
   './admin/battle-v97.css',
   './admin/battle-fx-v97.js',
   './admin/boss-rig.js',
+  './admin/ghost-rig.js',
   './assets/portrait/title.webp',
   './assets/portrait/logo.webp',
   './assets/companion-3d/C075.webp',
