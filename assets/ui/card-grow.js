@@ -1,5 +1,5 @@
 /* 카드 키우기: 강화(정성) · 진화(별) · 현현(7성). 수치 계산은 card-combat.js(HYCombat.grow), 저장과 조건은 index.html 이 맡고 여기서는 화면과 연출만 한다.
-   바꿔 끼울 것은 모두 아래 HY_GROW 에 있다. fx: ember 불티 · ring 줄이 감김 · steam 김 */
+   바꿔 끼울 것은 모두 아래 HY_GROW 에 있다. fx: ember 불티 · thread 금실이 감김 · steam 김 */
 window.HY_GROW = {
   perStar: 3,        // 별 하나에 올릴 수 있는 정성
   each: 10,          // 한 능력에 올릴 수 있는 정성
@@ -9,7 +9,7 @@ window.HY_GROW = {
   undoGold: 2000,
   offerings: [
     { id: 'paper', stat: 0, name: '지전', label: '공격', act: '지전을 태운다', img: 'assets/items/paper.webp', from: '던전 어디서나 얻고, 상점에서도 삽니다', fx: 'ember' },
-    { id: 'rope', stat: 1, name: '금줄', label: '방어', act: '금줄을 두른다', img: 'assets/items/rope.webp', from: '녹동항 던전에서 얻고, 상점에서도 삽니다', fx: 'ring' },
+    { id: 'rope', stat: 1, name: '금줄', label: '방어', act: '금줄을 두른다', img: 'assets/items/rope.webp', from: '녹동항 던전에서 얻고, 상점에서도 삽니다', fx: 'thread' },
     { id: 'food', stat: 2, name: '주먹밥', label: '체력', act: '밥을 올린다', img: 'assets/items/food.webp', from: '거금도 던전에서 얻고, 상점에서도 삽니다', fx: 'steam' }
   ],
   tint: { 물: '#7cc4ff', 당: '#ffc766', 저승: '#ff7d8c' }
@@ -38,19 +38,20 @@ window.HY_GROW = {
         const a = Math.sin(Math.PI * Math.min(1, k * 1.15 + .04)) * (q.a || 1), r = q.r * (q.grow ? 1 + k * q.grow : 1), s = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3);
         s.addColorStop(0, `rgba(${q.soft ? q.col : '255,250,235'},${Math.max(0, a)})`); s.addColorStop(.28, `rgba(${q.col},${Math.max(0, a * .75)})`); s.addColorStop(1, `rgba(${q.col},0)`); c.fillStyle = s; c.fillRect(q.x - r * 3, q.y - r * 3, r * 6, r * 6);
       }
-      c.globalCompositeOperation = 'source-over'; this.rings = this.rings.filter(r => (r.t += dt) < r.life);
-      for (const r of this.rings) { /* 왼새끼로 꼬인 줄: 어두운 결 위에 밝은 결을 비스듬히 겹친다 */
-        const k = Math.max(0, r.t / r.life), draw = Math.min(1, k * 2.4), cx = this.w / 2, cy = this.h * r.y, rx = this.w * r.rx * (1.25 - .25 * Math.min(1, k * 2)), ry = rx * .26, N = Math.round(rx * .62), a = k > .7 ? (1 - k) / .3 : Math.min(1, k * 6);
-        for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N * draw; i++) {
-          const u = r.o + i / N * 6.283 + k * .9, z = Math.sin(u), x = cx + Math.cos(u) * rx, y = cy + z * ry, front = .45 + .55 * (z + 1) / 2, tilt = Math.atan2(Math.cos(u) * ry, -Math.sin(u) * rx) + .85, w = 9 * (.7 + .3 * front);
-          c.globalAlpha = a * front; if (!pass) { c.fillStyle = '#4a2f10'; c.beginPath(); c.ellipse(x, y, w * 1.06, w * .62, tilt, 0, 7); c.fill(); }
-          else { c.fillStyle = i % 2 ? '#e9c069' : '#c9953c'; c.beginPath(); c.ellipse(x, y, w * .86, w * .36, tilt, 0, 7); c.fill(); if (i % 26 === 13 && z > -.3) { c.fillStyle = '#fbf6ea'; c.fillRect(x - 5, y + 3, 10, 30); c.fillStyle = '#0002'; c.fillRect(x + 1, y + 3, 4, 30); } }
+      this.rings = this.rings.filter(r => (r.t += dt) < r.life); c.lineCap = 'round';
+      for (const r of this.rings) { /* 금실 한 가닥이 아래에서 위로 그림을 감아 오르고, 끝에서 조여들며 가루가 된다 */
+        const k = Math.max(0, r.t / r.life), e = 1 - (1 - Math.min(1, k * 1.25)) ** 2.4, head = e * 1.04, tail = Math.max(0, (k - .34) / .66) ** 1.5 * 1.04, fade = k > .82 ? (1 - k) / .18 : 1, pull = 1 - .2 * Math.max(0, k - .45), N = 260;
+        const at = (q, off) => { const u = r.o + q * r.turn * 6.283, wid = this.w * (.3 + .15 * Math.sin(q * 3.1)) * pull, z = Math.sin(u), tw = Math.sin(q * 210 + off * 3.1416) * 2.7; return [this.w / 2 + Math.cos(u) * wid, this.h * (.505 - q * .42) + z * wid * .2 + tw, z]; };
+        for (const [w, col, al, two] of [[13, '255,170,66', .085, 0], [5, '255,190,96', .2, 0], [1.9, '246,190,96', .95, 1], [.8, '255,251,236', 1, 1]]) for (let off = 0; off <= two; off++) {
+          let P = at(tail, off); for (let i = 1; i <= N; i++) { const q = tail + (head - tail) * i / N, Q = at(q, off); if (q > 1) break; const z = (Q[2] + 1) / 2, t = Math.sin(Math.PI * Math.min(1, i / N * .97 + .03)) ** .55; c.strokeStyle = `rgba(${col},${al * fade * t * (.16 + .84 * z)})`; c.lineWidth = w * (.45 + .55 * z); c.beginPath(); c.moveTo(P[0], P[1]); c.lineTo(Q[0], Q[1]); c.stroke(); P = Q; }
         }
+        if (head < 1) { const H = at(Math.min(1, head), 0), g = c.createRadialGradient(H[0], H[1], 0, H[0], H[1], 26); g.addColorStop(0, 'rgba(255,250,230,.95)'); g.addColorStop(.18, 'rgba(255,214,130,.5)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(H[0] - 26, H[1] - 26, 52, 52); this.add({ x: H[0], y: H[1], vx: (Math.random() - .5) * 30, vy: 14 + Math.random() * 30, r: .7 + Math.random() * 1.3, life: .8 + Math.random() * .7, col: '255,206,122' }); }
+        if (tail > 0 && k < .9) { const T = at(tail, 0); for (let i = 0; i < 2; i++) this.add({ x: T[0] + (Math.random() - .5) * 8, y: T[1], vx: (Math.random() - .5) * 26, vy: -10 - Math.random() * 34, r: .6 + Math.random() * 1.4, life: .7 + Math.random() * .8, col: '255,214,140' }); }
       }
       c.globalAlpha = 1;
     }
     ember(n = 46) { for (let i = 0; i < n; i++) this.add({ x: this.w * (.12 + Math.random() * .76), y: this.h * (.62 + Math.random() * .1), vy: -70 - Math.random() * 190, vx: (Math.random() - .5) * 40, sway: Math.random() * 6, r: 1.2 + Math.random() * 2.6, t: -Math.random() * .5, life: 1 + Math.random() * .9, col: Math.random() < .5 ? '255,140,60' : '255,196,110' }); this.go(); }
-    ring() { [[.47, .45, 1], [.39, .42, 3], [.31, .36, 5]].forEach(([y, rx, o], i) => this.rings.push({ t: -i * .13, life: 1.35, y, rx, o })); this.go(); }
+    thread() { this.rings.push({ t: 0, life: 2.3, o: 2.2, turn: 2.8 }); this.go(); }
     steam(n = 34) { for (let i = 0; i < n; i++) this.add({ x: this.w * (.06 + Math.random() * .88), y: this.h * (.56 + Math.random() * .08), vy: -60 - Math.random() * 150, sway: Math.random() * 6, r: 16 + Math.random() * 20, grow: 1.6, a: .045, soft: 1, t: -Math.random() * .8, life: 1.5 + Math.random() * .8, col: '255,240,214' }); for (let i = 0; i < 26; i++) this.add({ x: this.w * (.08 + Math.random() * .84), y: this.h * .62, vy: -90 - Math.random() * 130, sway: Math.random() * 6, r: 1.6, t: -Math.random() * .6, life: 1.4, col: '255,226,160' }); this.go(); }
     gather(col, n = 90) { const to = [this.w / 2, this.h * .4]; for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, d = this.h * (.34 + Math.random() * .3); this.add({ x0: to[0] + Math.cos(a) * d * .72, y0: to[1] + Math.sin(a) * d, x: -99, y: -99, to, sway: Math.random() * 6, r: 1.3 + Math.random() * 2.2, t: -Math.random() * .7, life: .9 + Math.random() * .4, col }); } this.go(); }
     burst(col, n = 110, y = .4) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * 420; this.add({ x: this.w / 2, y: this.h * y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 90, sway: Math.random() * 6, r: 1.2 + Math.random() * 3, life: .8 + Math.random() * 1.1, col }); } this.go(); }
@@ -64,12 +65,18 @@ window.HY_GROW = {
   function frame(c) {
     el.style.setProperty('--t', G.tint[c.faction] || '#ffd58a'); el.className = 'open ' + at.tab;
     el.innerHTML = `<div class="gw-art"><img src="${c.img}" alt="${c.name}"></div><div class="gw-veil"></div><canvas class="gw-fx"></canvas>
-    <header><button data-g="back" aria-label="카드로 돌아가기">${I.back}</button><nav><button data-tab="enhance">강화</button><button data-tab="evolve">진화</button></nav><button data-g="home" aria-label="메인으로">${I.home}</button></header>
-    <div class="gw-name"><b>${c.name.replace(/\(.*?\)/g, '')}</b><div class="gw-starbox"></div></div><section class="gw-panel"></section>`;
+    <header><button data-g="back" aria-label="카드로 돌아가기">${I.back}</button><button data-g="home" aria-label="메인으로">${I.home}</button></header>
+    <div class="gw-name"><b>${c.name.replace(/\(.*?\)/g, '')}</b><div class="gw-starbox"></div></div><div class="gw-sheet"><div class="gw-grab" aria-hidden="true"></div><nav><button data-tab="enhance">강화</button><button data-tab="evolve">진화</button></nav><section class="gw-panel"></section></div>`; grab(el.querySelector('.gw-sheet'));
     fx = new Fx(el.querySelector('.gw-fx')); fx.size();
     el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (at.busy) return; at.tab = b.dataset.tab; paint(); });
     el.querySelector('[data-g="back"]').onclick = () => { if (!at.busy) close(); };
     el.querySelector('[data-g="home"]').onclick = () => { if (at.busy) return; shut(); K.route('home'); };
+  }
+  /* 판의 위쪽을 잡고 아래로 끌면 닫힌다 */
+  function grab(sheet) {
+    let y0 = null, dy = 0; const end = () => { if (y0 === null) return; y0 = null; sheet.style.transition = ''; if (dy > 80) return close(); sheet.style.transform = ''; };
+    sheet.addEventListener('pointerdown', e => { if (at.busy || e.clientY - sheet.getBoundingClientRect().top > 64 || e.target.closest('nav button')) return; y0 = e.clientY; dy = 0; sheet.setPointerCapture(e.pointerId); sheet.style.transition = 'none'; });
+    sheet.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; }); sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
   }
   function paint() {
     const c = K.cards.find(x => x.id === at.id); if (!c) return;
@@ -151,7 +158,7 @@ window.HY_GROW = {
   }
 
   const shut = () => { el?.classList.remove('open'); at.busy = false; };
-  function close() { shut(); const b = at.back; at.back = null; b ? b() : K.route('cards'); }
-  function open(id, tab = 'enhance', back) { K = window.hyGrowKit; const c = K.cards.find(x => x.id === id); if (!c || !K.owned(c)) return; if (!el) { el = document.createElement('div'); el.id = 'cardGrowLayer'; document.getElementById('game').append(el); } const u = upOf(c); at = { id, tab, pick: G.offerings.reduce((n, o, i) => have(o.id) > 0 && u[o.stat] < G.each && n < 0 ? i : n, -1), back, busy: false }; if (at.pick < 0) at.pick = 0; frame(c); paint(); }
+  async function close() { if (at.busy) return; at.busy = true; const s = el.querySelector('.gw-sheet'); s.style.transform = ''; el.classList.add('drop'); await wait(260); el.classList.remove('drop'); shut(); const b = at.back; at.back = null; b ? b() : K.route('cards'); }
+  function open(id, tab = 'enhance', back) { K = window.hyGrowKit; const c = K.cards.find(x => x.id === id); if (!c || !K.owned(c)) return; if (!el) { el = document.createElement('div'); el.id = 'cardGrowLayer'; document.getElementById('game').append(el); } const u = upOf(c); at = { id, tab, pick: G.offerings.reduce((n, o, i) => have(o.id) > 0 && u[o.stat] < G.each && n < 0 ? i : n, -1), back, busy: false }; if (at.pick < 0) at.pick = 0; frame(c); paint(); el.classList.add('lift'); }
   window.hyGrow = { open, close: shut, refresh() { if (el?.classList.contains('open') && !at.busy) { el.querySelector('.gw-fig')?.remove(); paint(); } }, state: () => ({ ...at }) };
 })();
