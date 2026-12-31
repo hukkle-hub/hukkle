@@ -86,7 +86,6 @@ window.HY_SCENES={
    sorok:{at:[9,64.2], label:[2,3.4], bg:'assets/scenes/bg-sorok.webp', focus:'50% 50%', stand:60, light:'brightness(.97) saturate(.92)',
     open:['base','소록도는 이야기를 캐러 가는 곳이 아니에요. 조용히 기억하고 돌아와요.'],
     done:['base','소록도에서 본 것들, 잊지 않고 적어 뒀어요. 다시 걸어도 좋아요.'],
-    practice:{go:'솔숲에서 손을 익히자', bg:'assets/scenes/bg-sorok.webp', ask:['base','할머니도 여기 솔숲에서 연습하셨대요. 소리 내지 말고, 손만 익혀요.'], done:['base','손끝이 조금 익은 것 같아요. 고맙습니다.']},
     walk:{go:'조용히 걷자', ask:['base','천천히 걸어요. 어디로 갈까요?'],
      finish:['base','여기서는 아무것도 가져가지 않을래요. 대신 오래 기억할게요.'],
      spots:[

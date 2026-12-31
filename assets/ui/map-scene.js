@@ -103,13 +103,6 @@
       gaze(s.name, () => { fig.classList.remove('away'); fig.classList.add('aside'); line(0); });
     };
 
-    /* 연습: 귀신도 보상도 없이 다섯 가지 손짓을 익힌다. 화면은 admin/encounter-v96.js 의 practice */
-    const practice = id => { const P = S.places[id].practice, st = window.hyState; tell(P.ask, async () => {
-      const token = run; if (!window.HYEncounter?.practice) return choose([[S.words.back, board]]);
-      if (window.HYSfx) window.HYSfx.on = st.sound !== false;
-      const r = await window.HYEncounter.practice({ bg: new URL(P.bg, location.href).href, best: st.ritePractice || 0 }); if (token !== run) return;
-      st.ritePractice = Math.max(Number(st.ritePractice || 0), r.best || 0); window.hySave(); tell(P.done, () => choose([[S.words.more, () => visit(id)], [S.words.back, board]])); }); };
-
     /* 귀신 찾기: 이야기 없이 바로 겨루러 간다. 첫 이야기를 마치면 열린다 */
     const hunt = id => window.hyState.tutorialComplete && window.hyStartHunt ? [[S.words.hunt, () => { closeMapScene(); window.hyStartHunt(id); }]] : [];
     const visit = id => {
@@ -130,7 +123,7 @@
       later(() => say(line, () => choose(
         locked ? [[W.first, () => pick('yeojaman')], [W.back, board]]
           : P.yes ? [[W.go, go], ...hunt(id), [W.party, () => { closeMapScene(); window.hyRoute('party'); }], [W.other, board]]
-          : P.walk ? [[P.walk.go, () => walk(id)], ...(id === 'goheung' ? hunt(id) : []), ...(P.practice ? [[P.practice.go, () => practice(id)]] : []), ...(id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }]] : []), [W.other, board]]
+          : P.walk ? [[P.walk.go, () => walk(id)], ...(id === 'goheung' ? hunt(id) : []), ...(id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }]] : []), [W.other, board]]
           : [[W.back, board]])), still() ? 0 : 450);
     };
 

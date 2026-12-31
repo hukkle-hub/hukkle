@@ -140,12 +140,6 @@
       const log = document.querySelector('#combatLog'); if (log && log.textContent !== this.said) { this.said = log.textContent; log.classList.remove('said'); void log.offsetWidth; log.classList.add('said'); }
       const hp = document.querySelector('#playerHpBar'), m = this.root.querySelector('.cb-medal'); if (hp && m) m.style.setProperty('--hp', hp.style.width || '100%'); if (hp && this.lens) this.lens.hurt = Math.max(0, Math.min(1, (45 - (parseFloat(hp.style.width) || 100)) / 40));
     }
-    /* 카드가 아인 곁에 펼쳐지는 동안 장단을 받는다. playTall 이 그 카드를 이어서 쓴다 */
-    async cue({ card, block, strong, skill }) {
-      if (!this.jang?.on) return null; const e = this.champ(card, block, skill, 340), W = this.board.clientWidth, H = this.board.clientHeight, btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`), from = btn ? this.point(btn) : { x: W * .5, y: H * .86 }, put = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
-      btn?.classList.add('cb-gone'); e.animate([{ transform: put(from.x, from.y, .52, 0), opacity: .5 }, { transform: put(W * .77, H * .57, .80, 5), opacity: 1, offset: .7 }, { transform: put(W * .77, H * .57 + 8, .78, 4), opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-      if (this.rig?.on) { this.rig.s.lean.to = .20; this.rig.s.glow.to = 1; } this.cued = e; const r = await this.jang.listen(strong); if (!this.running) { e.remove(); this.cued = null; } return r;
-    }
     champ(card, block, skill, ms) {
       const e = document.createElement('div'), roll = !block && card?.scroll; e.className = 'cb-champ' + (block ? ' block' : roll ? ' scr' : '');
       e.innerHTML = block ? `<img src="${N}ain-focus.webp" alt=""><b>버티기</b>` : roll ? `<div class="scr-open" style="--ms:${ms}ms"><img class="p" src="${roll.pic}" alt=""><img class="m" src="${roll.mount}" alt=""></div><i style="--ms:${ms}ms;background-image:url('${roll.half}')"></i>` : `<img src="${card?.img || ''}" alt=""><b>${skill || ''}</b>`; this.query('.cb-clash').append(e); return e;
@@ -154,11 +148,11 @@
       const dur = this.reduced ? 260 : Math.max(980, (ms || 1300) * .92), W = this.board.clientWidth, H = this.board.clientHeight, fx = this.query('.cb-clash'), boss = this.query('.cb-bossfig'), wait = t => new Promise(r => setTimeout(r, t));
       this.root.dataset.cardAction = won ? 'win' : 'lose'; this.challenge.querySelector('small').textContent = strong ? '보스가 낸 카드 · 강수' : '보스가 낸 카드'; this.challenge.querySelector('b').textContent = intent || ''; this.challenge.querySelector('p').textContent = challenge || '';
       const btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`), from = btn ? this.point(btn) : { x: W * .5, y: H * .86 }, cx = W * .5, cy = H * .43;
-      const cued = this.cued; this.cued = null; const roll = !block && card?.scroll, e = cued || this.champ(card, block, skill, Math.round(dur * .30)); if (btn) btn.classList.add('cb-gone');
+      const roll = !block && card?.scroll, e = this.champ(card, block, skill, Math.round(dur * .30)); if (btn) btn.classList.add('cb-gone');
       const put = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
       /* 손패에서 나와 아인 곁에 섰다가, 멀리 있는 보스에게 날아가며 작아진다. 밀리면 가다가 이쪽으로 튕겨 나온다 */
       const bx = this.bossBox.x, by = H * .33, sx = W * .77, sy = H * .57;
-      if (!cued) await e.animate([{ transform: put(from.x, from.y, .52, 0), opacity: .5 }, { transform: put(sx, sy, .80, 5), opacity: 1, offset: .62 }, { transform: put(sx, sy + 8, .78, 4), opacity: 1 }], { duration: dur * .34, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished.catch(() => {}); if (!this.running) return e.remove();
+      await e.animate([{ transform: put(from.x, from.y, .52, 0), opacity: .5 }, { transform: put(sx, sy, .80, 5), opacity: 1, offset: .62 }, { transform: put(sx, sy + 8, .78, 4), opacity: 1 }], { duration: dur * .34, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished.catch(() => {}); if (!this.running) return e.remove();
       boss.classList.remove('lunge'); boss.classList.add('rush'); if (!this.reduced) this.lens?.push(won ? .5 : 1.2); if (!won) { void boss.offsetWidth; boss.classList.add('lunge'); }
       /* 두루마리는 아인 곁에 펼쳐진 채 남고, 그림의 색만 보스에게 날아간다 */
       if (roll) { if (won) { const g = document.createElement('div'); g.className = 'cb-champ scr-soul'; g.innerHTML = `<img src="${roll.pic}" alt="">`; fx.append(g); e.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: .3 }, { filter: 'brightness(.8) saturate(.35)' }], { duration: dur * .3, fill: 'forwards' }); await g.animate([{ transform: put(sx, sy + 8, .78, 4), opacity: .9, filter: 'blur(0) brightness(1.3)' }, { transform: put(bx + W * .1, H * .42, .74, -5), opacity: .75, filter: 'blur(3px) brightness(1.7)', offset: .65 }, { transform: put(bx, by, .5, -14), opacity: 0, filter: 'blur(9px) brightness(2.6)' }], { duration: dur * .22, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished.catch(() => {}); g.remove(); } else await e.animate([{ transform: put(sx, sy + 8, .78, 4) }, { transform: put(sx + 10, sy + 26, .72, 9) }], { duration: dur * .12, fill: 'forwards' }).finished.catch(() => {}); }
@@ -396,7 +390,7 @@
       }
     }
     stop() {
-      this.jang?.free(); this.cued = null;
+      this.jang?.free();
       this.running = false;
       this.cancelAnimation();
       this.shadow?.stop();
@@ -405,7 +399,7 @@
     }
     diagnostics() {
       const sh = this.layered && this.shadow?.running ? this.shadow.diagnostics() : null;
-      return { version: '103.0.0', running: this.running, region: this.region, failed: [...this.failed],
+      return { version: '104.0.0', running: this.running, region: this.region, failed: [...this.failed],
         manifested: this.manifested, routes: [...this.routes], reduced: this.reduced, presentation: sh ? 'shadow' : this.layered ? 'layered' : 'cards',
         companionOnField: sh ? this.shadow.rv('comp') > .5 : !!this.query('.cb-companion.on'), shadow: sh ? { ...sh, companionShadow: this.shadow.companionShadow } : null };
     }

@@ -1,4 +1,3 @@
-import { autoSkipRite } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
@@ -22,7 +21,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(4174, '127.0.0.1', resolve));
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); await autoSkipRite(page);
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 page.setDefaultTimeout(6000);
 const errors = [];
 page.on('pageerror', error => errors.push(String(error)));
@@ -126,7 +125,7 @@ const completed = await page.evaluate(() => {
   const s=JSON.parse(localStorage.getItem('hy-dungeon-flow-v660') || '{}')?.yeoja;
   return s?.complete === true && s?.battle?.completed === true;
 });
-const promoPage=await browser.newPage({viewport:{width: 390, height: 844}}); await autoSkipRite(promoPage);
+const promoPage=await browser.newPage({viewport:{width: 390, height: 844}});
 promoPage.on('pageerror',error=>errors.push(String(error)));
 await promoPage.goto('http://127.0.0.1:4174/admin/dungeon-flow.html?region=nokdong&v=80.0.0',{waitUntil:'networkidle',timeout:15000});
 await promoPage.locator('#nextTravel').click();
@@ -137,7 +136,7 @@ await promoPage.close();
 const regionalTravelAssets=[];
 const regionalExploreAssets=[];
 for(const region of ['yeoja','nokdong','palyoung','geogeum','naro']){
-  const regionPage=await browser.newPage({viewport:{width: 390, height: 844}}); await autoSkipRite(regionPage);
+  const regionPage=await browser.newPage({viewport:{width: 390, height: 844}});
   regionPage.on('pageerror',error=>errors.push(String(error)));
   await regionPage.goto(`http://127.0.0.1:4174/admin/dungeon-flow.html?region=${region}&v=80.0.0`,{waitUntil:'networkidle',timeout:15000});
   await regionPage.waitForFunction(()=>document.querySelector('#sceneImg')?.complete&&document.querySelector('#sceneImg')?.naturalWidth>0);

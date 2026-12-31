@@ -139,7 +139,7 @@ window.HY_GROW = {
     <div class="gw-comp">${['공격', '방어', '체력', '속도'].map((t, i) => `<div><span>${t}</span><em>${num(a[i])}</em>${I.arrow}<b>${num(b[i])}</b></div>`).join('')}</div>
     <div class="gw-open"><small>${k}</small><b>${name}</b><p>${[].concat(text).join('<br>')}</p></div>
     <div class="gw-frag"><span>기록 조각</span><i><u style="width:${Math.min(100, f / cost * 100)}%"></u></i><b>${f} / ${cost}</b></div>
-    <button class="gw-go ${ok ? '' : 'want'}" data-g="evo">${ok ? `<b>${nx}성으로 진화${chance(rt, failOf(c)[1])}</b>${rt < 1 ? `<span><i>실패하면 조각 ${Math.ceil(cost * G.rate.lose)}개만 사라지고 별은 그대로입니다</i></span>` : ''}` : `<b>조각 모으러 가기</b><span><i>${K.where(c)} 던전에서 만나 씻기면 남깁니다</i></span>`}</button>`;
+    <button class="gw-go ${ok ? '' : 'want'}" data-g="evo">${ok ? `<b>${nx}성으로 진화${chance(rt, failOf(c)[1])}</b>${rt < 1 ? `<span><i>실패하면 조각 ${Math.ceil(cost * G.rate.lose)}개만 사라지고 별은 그대로입니다</i></span>` : ''}` : `<b>조각 모으러 가기</b><span><i>${K.where(c)} 던전에서 만나 공수를 들어 주면 많이 남깁니다</i></span>`}</button>`;
     box.querySelector('.gw-go').onclick = () => ok ? doEvolve(c, nx, cost) : (shut(), K.route('map'));
   }
   async function doEvolve(c, nx, cost) {
@@ -159,12 +159,12 @@ window.HY_GROW = {
 
   /* ── 현현 ── */
   function manifest(c, box) {
-    const m = K.manifestCost(c), pend = K.state.finalPending?.[c.id], S = K.seal, now = K.final(c) ? K.finalSkills(c) : [], pct = Math.round((K.C.T.MAN - 1) * 100);
+    const m = K.manifestCost(c), pend = K.state.finalPending?.[c.id], S = m.need, now = K.final(c) ? K.finalSkills(c) : [], pct = Math.round((K.C.T.MAN - 1) * 100);
     const slot = i => { const t = now[i]; return t ? `<div class="${t.hidden ? 'hid' : t.rare ? 'rare' : ''}"><small>${t.grade}</small><b>${t.name}</b><p>${t.desc}</p></div>` : `<div class="shut"><small>${i < 2 ? `특성 ${i + 1}` : '완전 히든'}</small><b>${i < 2 ? '?' : '???'}</b><p>${i < 2 ? `${K.rare * 100}%로 레어` : `${K.hid * 100}%로 열림`}</p></div>`; };
     box.innerHTML = `<div class="gw-head"><h3><b>${m.again ? '다시 ' : ''}현현</b></h3><span>${m.again ? '새 특성을 받아 온 뒤 고릅니다' : `모든 능력 +${pct}% · ${Sc().has(c) ? '두루마리에서 걸어 나옵니다' : '카드를 깨고 나옵니다'}`}</span></div>
     <div class="gw-slots">${[0, 1, 2].map(slot).join('')}</div>
-    <div class="gw-seal"><span>${K.region(m.region)} 보스 인장</span><i>${Array.from({ length: S }, (_, i) => `<u class="${i < m.seals ? 'on' : ''}">印</u>`).join('')}</i><b>${m.seals} / ${S}</b></div>${m.again ? `<div class="gw-frag"><span>기록 조각</span><i><u style="width:${Math.min(100, m.frag / K.refrag * 100)}%"></u></i><b>${m.frag} / ${K.refrag}</b></div>` : ''}
-    <button class="gw-go ${pend || m.ok ? '' : 'want'}" data-g="man">${pend ? '<b>새 특성 고르기</b>' : m.ok ? `<b>${m.again ? '다시 현현' : '현현'}</b>` : `<b>${m.seals < S ? '인장 모으러 가기' : '조각 모으러 가기'}</b><span><i>${K.region(m.region)} ${m.seals < S ? '보스를 이기면 하나씩 받습니다' : '던전에서 모읍니다'}</i></span>`}</button>`;
+    <div class="gw-seal"><span>현현 인장</span><i>${Array.from({ length: S }, (_, i) => `<u class="${i < m.seals ? 'on' : ''}">印</u>`).join('')}</i><b>${m.seals} / ${S}</b></div>${m.again ? `<div class="gw-frag"><span>기록 조각</span><i><u style="width:${Math.min(100, m.frag / K.refrag * 100)}%"></u></i><b>${m.frag} / ${K.refrag}</b></div>` : ''}
+    <button class="gw-go ${pend || m.ok ? '' : 'want'}" data-g="man">${pend ? '<b>새 특성 고르기</b>' : m.ok ? `<b>${m.again ? '다시 현현' : '현현'}</b>` : `<b>${m.seals < S ? '인장 모으러 가기' : '조각 모으러 가기'}</b><span><i>${m.seals < S ? '보스를 이기면 한 주에 하나 받습니다' : `${K.region(m.region)} 던전에서 모읍니다`}</i></span>`}</button>`;
     box.querySelector('.gw-go').onclick = () => pend ? K.showResult(c, { roll: pend, again: true }) : m.ok ? doManifest(c) : (shut(), K.route('map'));
   }
   /* 카드 테두리 안에 갇혔던 그림에 금이 가고, 조각이 흩어지면 카드 밖의 모습이 드러난다 */

@@ -1,5 +1,5 @@
 /* 흥양기 서비스워커 — 배포 시 __DEPLOY_SHA__가 실제 커밋 SHA로 치환됩니다. */
-const APP_VERSION = '103.0.0';
+const APP_VERSION = '104.0.0';
 const BUILD_ID = '__DEPLOY_SHA__';
 const CACHE_PREFIX = 'hy-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${APP_VERSION}-${BUILD_ID}`;
@@ -43,7 +43,7 @@ const CORE = [
   './assets/dungeon-v75/stage-06-sea-cave.webp',
   './assets/dungeon-v75/stage-07-taboo-gate.webp',
   './assets/battle-v77/ain-recorder-combat.png',
-  './assets/scenes/clue/geogeum-2.webp','./assets/scenes/clue/geogeum-3.webp','./assets/scenes/clue/naro-2.webp','./assets/scenes/clue/naro-3.webp','./assets/scenes/clue/nokdong-2.webp','./assets/scenes/clue/nokdong-3.webp','./assets/scenes/clue/palyoung-2.webp','./assets/scenes/clue/palyoung-3.webp','./assets/scenes/clue/yeoja-2.webp','./assets/scenes/clue/yeoja-3.webp','./assets/scenes/travel/geogeum-1.webp','./assets/scenes/travel/geogeum-3.webp','./assets/scenes/travel/geogeum-4.webp','./assets/scenes/travel/naro-1.webp','./assets/scenes/travel/naro-2.webp','./assets/scenes/travel/naro-3.webp','./assets/scenes/travel/naro-4.webp','./assets/scenes/travel/nokdong-1.webp','./assets/scenes/travel/nokdong-2.webp','./assets/scenes/travel/nokdong-4.webp','./assets/scenes/travel/palyoung-2.webp','./assets/scenes/travel/palyoung-3.webp','./assets/scenes/travel/palyoung-4.webp','./assets/scenes/travel/yeoja-1.webp','./assets/scenes/travel/yeoja-2.webp','./assets/scenes/travel/yeoja-3.webp',
+  './assets/scenes/clue/geogeum-2.webp','./assets/scenes/clue/geogeum-3.webp','./assets/scenes/clue/naro-2.webp','./assets/scenes/clue/naro-3.webp','./assets/scenes/clue/nokdong-2.webp','./assets/scenes/clue/nokdong-3.webp','./assets/scenes/clue/palyoung-2.webp','./assets/scenes/clue/palyoung-3.webp','./assets/scenes/clue/yeoja-2.webp','./assets/scenes/clue/yeoja-3.webp','./assets/scenes/travel/geogeum-1.webp','./assets/scenes/travel/geogeum-3.webp','./assets/scenes/travel/geogeum-4.webp','./assets/scenes/travel/naro-1.webp','./assets/scenes/travel/naro-2.webp','./assets/scenes/travel/naro-3.webp','./assets/scenes/travel/naro-4.webp','./assets/scenes/travel/nokdong-1.webp','./assets/scenes/travel/nokdong-2.webp','./assets/scenes/travel/nokdong-4.webp','./assets/scenes/travel/palyoung-2.webp','./assets/scenes/travel/palyoung-3.webp','./assets/scenes/travel/palyoung-4.webp','./assets/scenes/travel/palyoung-saja.webp','./assets/scenes/travel/palyoung-oro.webp','./assets/scenes/travel/palyoung-duryu.webp','./assets/scenes/travel/palyoung-jeokchwi.webp','./assets/scenes/travel/yeoja-1.webp','./assets/scenes/travel/yeoja-2.webp','./assets/scenes/travel/yeoja-3.webp',
   './assets/travel-v78/yeojaman-golden-road.webp',
   './assets/travel-v78/nokdong-night-harbor.webp',
   './assets/travel-v78/palyoung-eight-peaks.webp',
