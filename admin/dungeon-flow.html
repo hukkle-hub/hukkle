@@ -241,8 +241,8 @@
 #summonStage .nm .n{font:900 4.6vh 'Nanum Myeongjo',serif;margin-top:.7vh;text-shadow:0 2px 22px #000}
 @media(prefers-reduced-motion:reduce){#summonStage *{animation-duration:.3s!important}}
 </style>
-<link rel="stylesheet" href="./portrait-journey.css?v=103.0.0">
-<link rel="stylesheet" href="./battle-v97.css?v=103.0.0">
+<link rel="stylesheet" href="./portrait-journey.css?v=104.0.0">
+<link rel="stylesheet" href="./battle-v97.css?v=104.0.0">
 </head>
 <body>
 <div id="game" data-phase="travel">
@@ -287,18 +287,18 @@
   <div class="manifest-cine" id="manifestCine" aria-hidden="true"><div class="cine-sigil" id="manifestCineSigil">기록</div><img id="manifestFigure" alt="7성 현현"><div class="manifest-copy"><small>SEVENTH MANIFESTATION · 일곱 별</small><h2 id="manifestTitle">7성 현현</h2><p id="manifestSubtitle"></p></div><i class="manifest-slash"></i></div>
 <div class="source" id="sourceNote"></div><div class="toast" id="toast"></div>
 </div>
-<script src="../card-system.js?v=103.0.0"></script>
-<script src="../card-combat.js?v=103.0.0"></script>
-<script src="../assets/ui/encounters.js?v=103.0.0"></script>
-<script src="../assets/ui/wishes.js?v=103.0.0"></script>
-<script src="../assets/ui/hunts.js?v=103.0.0"></script>
-<script src="./hunt.js?v=103.0.0"></script>
-<script src="./encounter-v96.js?v=103.0.0"></script>
+<script src="../card-system.js?v=104.0.0"></script>
+<script src="../card-combat.js?v=104.0.0"></script>
+<script src="../assets/ui/encounters.js?v=104.0.0"></script>
+<script src="../assets/ui/wishes.js?v=104.0.0"></script>
+<script src="../assets/ui/hunts.js?v=104.0.0"></script>
+<script src="./hunt.js?v=104.0.0"></script>
+<script src="./encounter-v96.js?v=104.0.0"></script>
 <script src="./shadow-stage-v90.js"></script>
-<script src="./battle-fx-v97.js?v=103.0.0"></script>
-<script src="./ghost-rig.js?v=103.0.0"></script>
-<script src="./boss-rig.js?v=103.0.0"></script>
-<script src="./jangdan.js?v=103.0.0"></script>
+<script src="./battle-fx-v97.js?v=104.0.0"></script>
+<script src="./ghost-rig.js?v=104.0.0"></script>
+<script src="./boss-rig.js?v=104.0.0"></script>
+<script src="./jangdan.js?v=104.0.0"></script>
 <script src="./card-battle-v85.js"></script>
 <script>
 (()=>{
@@ -413,7 +413,7 @@ const ownsCard=id=>(parentCtx.obtainedCards||[]).includes(id);
 function fightParty(){const sys=window.HY_CARD_SYSTEM||{};return battleParty().map((c,i)=>{const id=String(c.id).toLowerCase(),k=sys[id]?id:['c075','c121','c044','c046','c005'][i];return{id:k,name:c.name,img:c.img,star:Number(c.stage||1),up:c.up,manifested:!!c.manifested,scroll:c.scroll||null,final:c.final,hidden:c.hidden}}).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i)}
 const canMeet=card=>!!(window.HYEncounter&&card?.id&&window.HY_CARD_SYSTEM?.[card.id]);
 let meeting=false;
-async function meetGhost(card,o={}){if(meeting||!canMeet(card))return null;meeting=true;try{const m=meta(),E=window.HY_ENCOUNTERS[current],r=await window.HYEncounter.open({card:{...card},region:current,bg:o.bg||E.bg,party:fightParty(),owned:ownsCard(card.id),craft:!o.guarantee&&isCraft(card.id)&&!ownsCard(card.id),memo:m,food:qty('food'),eat:()=>consume('food',1),...o});if(r.joined)m.first=true;save();return r}finally{meeting=false}}
+async function meetGhost(card,o={}){if(meeting||!canMeet(card))return null;meeting=true;try{const m=meta(),E=window.HY_ENCOUNTERS[current],r=await window.HYEncounter.open({card:{...card},region:current,bg:o.bg||E.bg,party:fightParty(),owned:ownsCard(card.id),craft:!o.guarantee&&isCraft(card.id)&&!ownsCard(card.id),memo:m,...o});if(r.joined)m.first=true;save();return r}finally{meeting=false}}
 /* 이야기를 다 마쳤는가: 다섯 지역의 첫 대면을 모두 끝내면 그 뒤의 조우는 바로 전투가 된다 */
 const storyDone=()=>Object.keys(refs).every(k=>state[k]?.battle?.completed);
 const isCraft=id=>(parentCtx.craftIds||[]).includes(id);
@@ -425,7 +425,7 @@ async function roadEncounter(first){const E=window.HY_ENCOUNTERS?.[current],book
  /* story 이야기에 필요한 만남(지나갈 수 없다) · forced 길을 막아선 만남 · side 고를 수 있는 만남 · hunt 이야기를 마친 뒤 */
  const G=window.HY_GUIDES?.[current],mode=story?'story':storyDone()?'hunt':Math.random()<.35?'forced':'side';
  if(!story)meta().day[current]=new Date().toLocaleDateString('sv-SE');save();const r=await meetGhost(card,{mode,need:story?G?.need:'',gives:story?G?.gives:'',intro:{bg:E.bg,way:E.way,motion:E.motion,lines:story?E.lines:E.again},guarantee:story});if(!r?.won)return !story;
- meta().day[current]=new Date().toLocaleDateString('sv-SE');save();emit('hy-journey-reward',{source:'road-encounter',materials:{paper:r.joined?1:2},card:r.joined?{...card,stage:1}:null,fragmentCardId:card.id,fragments:2+(r.extra||0)});return true}
+ meta().day[current]=new Date().toLocaleDateString('sv-SE');save();emit('hy-journey-reward',{source:'road-encounter',materials:{paper:(r.joined?1:2)+(r.more||0)*2},card:r.joined?{...card,stage:1}:null,fragmentCardId:card.id,fragments:2+(r.extra||0)});return true}
 /* 이야기에 필요한 귀신을 아직 못 만났으면 어느 길로 가도 먼저 만난다. 지면 길은 그대로 막혀 있다. */
 async function storyGate(){const s=rstate();if(s.metRoad)return true;if(await roadEncounter(true)){s.metRoad=true;save();return true}toast('길이 막혀 있습니다. 숨을 고르고 다시 맞서 보세요.');return false}
 async function advanceRoute(){if(meeting)return;const r=refs[current],s=rstate();if(routeIndex===1&&!await storyGate())return;routeIndex+=1;s.routeIndex=routeIndex;save();if(routeIndex>=r.route.length)return finishTravel();renderRoute()}
@@ -457,7 +457,7 @@ function visitZone(i){const r=refs[current],s=rstate();if(!nodeUnlocked(i,s))ret
 function stageReward(i,run,choice,s,met){const materialByRegion={yeoja:'water',nokdong:'rope',palyoung:'paper',geogeum:'food',naro:'bottle'},material=materialByRegion[current]||'paper',more=choice==='bold'&&met?1:0,materials={[material]:(i>=3?2:1)+more,paper:(i===4||i===5?2:1)+more},enc=stageEncounter(i);let card=null,fragments=(i>=5?4:i>=3?3:2)+(met?.extra||0);
  /* 귀신을 만났으면 씻김의 결과로 정해진다. 이미 동행하는 넋은 네 번에 한 번 카드의 별을 그 지점만큼 올려 준다. */
  const star=i===5&&!s.rewardClaims.deepSix?6:i===2&&run===1?(choice==='bold'?3:2):Math.min(6,Math.max(1,i)),old=(i===2&&run===1)||(i===5&&!s.rewardClaims.deepSix)||(i>=2&&(run+i)%4===0);
- if(met?met.joined||(met.owned&&old):old){card={...enc,stage:star};if(i===5)s.rewardClaims.deepSix=true}if(i===6)materials.paper=3+more;/* 제작 카드는 던전에서 카드로 나오지 않는다. 조각만 모인다 */if(card&&isCraft(card.id)&&!ownsCard(card.id))card=null;return{source:`dungeon-${i}`,materials,card:card?.id?card:null,fragmentCardId:enc?.id||null,fragments}}
+ if(met?met.joined||(met.owned&&old):old){card={...enc,stage:star};if(i===5)s.rewardClaims.deepSix=true}if(i===6)materials.paper=3+more;if(met?.more){materials[material]+=met.more;materials.paper+=met.more}/* 제작 카드는 던전에서 카드로 나오지 않는다. 조각만 모인다 */if(card&&isCraft(card.id)&&!ownsCard(card.id))card=null;return{source:`dungeon-${i}`,materials,card:card?.id?card:null,fragmentCardId:enc?.id||null,fragments}}
 async function resolveStage(choice){if(activeZone<0||meeting)return;const s=rstate(),i=activeZone,enc=stageEncounter(i);let met=null;
  if(i!==4&&canMeet(enc)){closeStage();met=await meetGhost(enc,{mode:storyDone()?'hunt':'stage',bold:choice==='bold',raid:i===7,guarantee:i===5&&!s.rewardClaims.deepSix&&!isCraft(enc.id)});if(!met?.won)return renderZones()}
  if(i===7){const reward={source:'daily-daesin',region:current,materials:{paper:8,water:3},card:{...parentCtx.dailyRaid.card,stage:6},fragments:5};emit('hy-journey-reward',reward);closeStage();toast(`${enc.name} 대신 현현 기록을 전송했습니다.`);return}
@@ -620,8 +620,8 @@ const BOSS_DAILY_FULL=3;
 function bossDay(){return new Date().toLocaleDateString('sv-SE')}
 function bossDailyTick(s){const day=bossDay();if(!s.bossDaily||s.bossDaily.day!==day)s.bossDaily={day,wins:0};s.bossDaily.wins+=1;save();return{wins:s.bossDaily.wins,full:s.bossDaily.wins<=BOSS_DAILY_FULL}}
 /* 결과 칸은 실제로 보낸 보상만 보여 준다(v90.1). 진 판은 보상 없음. */
-function showRewardGrid(rw){const g=$('#rewardGrid');if(!g)return;g.classList.toggle('empty',!rw);if(!rw){g.innerHTML='<div class="reward-item"><i>–</i><b>보상 없음</b><small>진 판은 기록만 남는다</small></div>';return}const N={rope:'금줄',paper:'지전',water:'정화수',blade:'신칼',mirror:'명두',food:'의례 음식'};const items=[['印',refs[current].boss.name+' 인장','× 1'],...Object.entries(rw.materials||{}).filter(([,n])=>n>0).map(([id,n])=>['▤',N[id]||id,'× '+n])];if(rw.fragmentCardId)items.push(['▣',(rw.fragmentCardName||'카드')+' 조각','× '+rw.fragments]);if(rw.bossCardDrop)items.push(['✦','보스 카드','6성 드롭']);g.innerHTML=items.map(([i,b,s])=>`<div class="reward-item"><i>${i}</i><b>${b}</b><small>${s}</small></div>`).join('')}
-function finishBattle(won,log){const r=refs[current],s=rstate(),first=!s.battle?.completed;battle.busy=false;battle.won=won;battle.lost=!won;renderBattle(log);showRewardGrid(null);document.querySelectorAll('#skillGrid button').forEach(b=>b.disabled=true);$('#skillGrid').style.display='none';$('#raidRail').style.display='none';$('.knot-hud').style.display='none';$('#battleResult').classList.add('show');$('#battleResult').classList.toggle('victory',won);$('#battleResultTitle').textContent=won?`${r.boss.name} · 금기 봉합`:'결계가 무너졌습니다';$('#battleResultCopy').textContent=won?'지역보스 인장과 진화 재료를 회수했습니다. 보스 카드는 낮은 확률로 직접 드롭됩니다.':'행동 예고와 대응 문구를 읽으면 피해를 크게 줄일 수 있습니다. 전투는 즉시 다시 시작할 수 있습니다.';$('#battleResultPrimary').textContent=won?'기록 완료 · 지도':'다시 도전';$('#battleResultPrimary').onclick=won?exit:startBossBattle;$('#battleResultSecondary').textContent=won?'보스 반복 도전':'기척으로 돌아가기';$('#battleResultSecondary').onclick=won?startBossBattle:startBossReveal;if(won){s.bossSeen=true;s.complete=true;s.battle={completed:true,clears:Number(s.battle?.clears||0)+1,turns:battle.turn,companion:parentCtx.companionCard,manifested:battle.lastSkill==='manifest'||battle.resolve===0,rewards:['지역보스 인장','고급 지전','정화수','보스 카드 추첨']};save();if(first)emit('hy-journey-boss-seen',{boss:r.boss.name,taboo:r.boss.taboo});const daily=bossDailyTick(s),k=daily.full?1:.5;const bossReward={source:'region-boss',materials:{paper:Math.max(1,Math.floor(5*k)),water:Math.max(1,Math.floor(2*k))},fragmentCardId:stageEncounter(6)?.id,fragmentCardName:stageEncounter(6)?.name,fragments:Math.max(1,Math.floor(5*k)),bossCardDrop:Math.random()<.08*k,dailyWins:daily.wins,dailyFull:daily.full};const bonus=battle.sim?.bonus||{},up=(n,p)=>{const x=n*(1+Math.min(100,p)/100),f=Math.floor(x);return f+(Math.random()<x-f?1:0)},mat=(bonus.드롭||0)+(bonus.엽전||0)+(bonus.상점||0);for(const k2 in bossReward.materials)bossReward.materials[k2]=up(bossReward.materials[k2],mat);bossReward.fragments=up(bossReward.fragments,bonus.신표||0);emit('hy-journey-reward',bossReward);showRewardGrid(bossReward);emit('hy-journey-battle-complete',{boss:r.boss.name,turns:battle.turn,companion:parentCtx.companionCard,rewards:4,repeat:!first});if(first)emit('hy-journey-complete',{zones:s.zones.length,records:s.clueStates.filter(x=>x.recorded).length,boss:r.boss.name,battle:true});toast(`${r.name} 지역보스 보상을 회수했습니다. 반복 도전할 수 있습니다.`)}}
+function showRewardGrid(rw){const g=$('#rewardGrid');if(!g)return;g.classList.toggle('empty',!rw);if(!rw){g.innerHTML='<div class="reward-item"><i>–</i><b>보상 없음</b><small>진 판은 기록만 남는다</small></div>';return}const N={rope:'금줄',paper:'지전',water:'정화수',blade:'신칼',mirror:'명두',food:'의례 음식'};const items=[['印','현현 인장',parentCtx.sealReady===false?'이번 주는 받음':'× 1'],...Object.entries(rw.materials||{}).filter(([,n])=>n>0).map(([id,n])=>['▤',N[id]||id,'× '+n])];if(rw.fragmentCardId)items.push(['▣',(rw.fragmentCardName||'카드')+' 조각','× '+rw.fragments]);if(rw.bossCardDrop)items.push(['✦','보스 카드','6성 드롭']);g.innerHTML=items.map(([i,b,s])=>`<div class="reward-item"><i>${i}</i><b>${b}</b><small>${s}</small></div>`).join('')}
+function finishBattle(won,log){const r=refs[current],s=rstate(),first=!s.battle?.completed;battle.busy=false;battle.won=won;battle.lost=!won;renderBattle(log);showRewardGrid(null);document.querySelectorAll('#skillGrid button').forEach(b=>b.disabled=true);$('#skillGrid').style.display='none';$('#raidRail').style.display='none';$('.knot-hud').style.display='none';$('#battleResult').classList.add('show');$('#battleResult').classList.toggle('victory',won);$('#battleResultTitle').textContent=won?`${r.boss.name} · 금기 봉합`:'결계가 무너졌습니다';$('#battleResultCopy').textContent=won?'진화 재료를 얻었습니다. 현현 인장은 한 주에 하나, 보스 카드는 낮은 확률로 나옵니다.':'행동 예고와 대응 문구를 읽으면 피해를 크게 줄일 수 있습니다. 전투는 즉시 다시 시작할 수 있습니다.';$('#battleResultPrimary').textContent=won?'기록 완료 · 지도':'다시 도전';$('#battleResultPrimary').onclick=won?exit:startBossBattle;$('#battleResultSecondary').textContent=won?'보스 반복 도전':'기척으로 돌아가기';$('#battleResultSecondary').onclick=won?startBossBattle:startBossReveal;if(won){s.bossSeen=true;s.complete=true;s.battle={completed:true,clears:Number(s.battle?.clears||0)+1,turns:battle.turn,companion:parentCtx.companionCard,manifested:battle.lastSkill==='manifest'||battle.resolve===0,rewards:['현현 인장','고급 지전','정화수','보스 카드 추첨']};save();if(first)emit('hy-journey-boss-seen',{boss:r.boss.name,taboo:r.boss.taboo});const daily=bossDailyTick(s),k=daily.full?1:.5;const bossReward={source:'region-boss',materials:{paper:Math.max(1,Math.floor(5*k)),water:Math.max(1,Math.floor(2*k))},fragmentCardId:stageEncounter(6)?.id,fragmentCardName:stageEncounter(6)?.name,fragments:Math.max(1,Math.floor(5*k)),bossCardDrop:Math.random()<.08*k,dailyWins:daily.wins,dailyFull:daily.full};const bonus=battle.sim?.bonus||{},up=(n,p)=>{const x=n*(1+Math.min(100,p)/100),f=Math.floor(x);return f+(Math.random()<x-f?1:0)},mat=(bonus.드롭||0)+(bonus.엽전||0)+(bonus.상점||0);for(const k2 in bossReward.materials)bossReward.materials[k2]=up(bossReward.materials[k2],mat);bossReward.fragments=up(bossReward.fragments,bonus.신표||0);emit('hy-journey-reward',bossReward);showRewardGrid(bossReward);emit('hy-journey-battle-complete',{boss:r.boss.name,turns:battle.turn,companion:parentCtx.companionCard,rewards:4,repeat:!first});if(first)emit('hy-journey-complete',{zones:s.zones.length,records:s.clueStates.filter(x=>x.recorded).length,boss:r.boss.name,battle:true});toast(`${r.name} 지역보스 보상을 회수했습니다. 반복 도전할 수 있습니다.`)}}
 function replayBoss(){img.animate([{transform:'scale(1.015)'},{transform:'scale(1.06)'},{transform:'scale(1.015)'}],{duration:1200,easing:'ease-in-out'});toast('이면의 기척을 다시 확인했습니다.')}
 function exit(target='map'){target=target==='home'?'home':'map';if(embedded)emit('hy-journey-exit',{target});else if(target==='home')location.replace('../index.html');else history.back()}
 window.addEventListener('message',e=>{const d=e.data||{};if(d.type==='hy-journey-context'){parentCtx={...parentCtx,...d,itemQty:{...parentCtx.itemQty,...(d.itemQty||{})}};document.documentElement.dataset.partyCount=String(parentCtx.party?.length||0);document.documentElement.dataset.companionManifested=parentCtx.companionManifested?'true':'false';if(window.HYSfx)window.HYSfx.on=parentCtx.sound!==false;if(hunting){window.HYHunt.ready();return}if(phase==='explore')renderExplore();if(phase==='dungeon')renderZones();if(sheet.classList.contains('open'))renderInvest();/* 다녀온 지역도 갈 때마다 다른 귀신을 만난다. 지역마다 하루 한 번 */if(!parentCtx.roadChecked){parentCtx.roadChecked=true;if(rstate().routeDone&&meta().day[current]!==new Date().toLocaleDateString('sv-SE'))setTimeout(()=>roadEncounter(false),300)}}if(d.type==='hy-journey-item-result'){const fn=pendingItems.get(d.requestId);if(!fn)return;pendingItems.delete(d.requestId);if(d.ok&&d.item)parentCtx.itemQty[d.item]=Number(d.remaining||0);fn(!!d.ok);if(phase==='explore')renderExplore()}});
@@ -634,7 +634,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
 (() => {
   'use strict';
 
-  const PAN_VERSION = '103.0.0';
+  const PAN_VERSION = '104.0.0';
   const KNOTS = 7;
   const HEAT_MAX = 4;
   const TEMPO = [1, .93, .85, .77, .68];
@@ -770,12 +770,8 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
   async function repeatPhase(phase) {
     const lines = PHASE_LINE[current] || PHASE_LINE._;
     if (phase === 2) {
-      /* 굿거리는 그 보스에게 한 번 잘 해내면 끝이다. 그 뒤로는 싸움을 끊지 않고 매듭 하나를 먼저 풀어 준다. 장단을 받는 보스는 장단이 굿이다 */
-      const E = window.HY_ENCOUNTERS?.[current], done = meta().rites || (meta().rites = {}), beat = window.HY_JANGDAN?.regions?.includes(current);
-      if (beat || done[current]) { Combat.loosen(battle.sim, 1); return ` <b>${refs[current].boss.name}</b> ${lines[0]} <b>${beat ? '장단이 통해' : '지난번에 익힌 굿으로'} 매듭 하나가 스르르 풀렸습니다.</b>`; }
-      const g = window.HYEncounter ? await window.HYEncounter.rite(current, { bg: E?.bg, boss: refs[current].boss.name }) : null; if (g?.score >= .6) { done[current] = 1; save(); }
-      let riteLine = ''; if (g?.knots) { const from = battle.sim.k; Combat.loosen(battle.sim, g.knots); const d = battle.sim.k - from; riteLine = d > 0 ? ` <b>${window.HY_RITES[current].name}으로 매듭 ${d === 2 ? '둘' : '하나'}을 풀었습니다.</b>` : d < 0 ? ' <b>금기를 어겨 매듭 하나가 다시 맺혔습니다.</b>' : ''; }
-      return ` <b>${refs[current].boss.name}</b> ${lines[0]}${regionPan().peakReset ? ' 봉우리를 넘자 판이 처음으로 돌아갑니다.' : ''}${riteLine}`;
+      /* 굿은 아인이 알아서 한다. 싸움을 끊지 않고 매듭 하나를 풀어 준다 */
+      Combat.loosen(battle.sim, 1); return ` <b>${refs[current].boss.name}</b> ${lines[0]}${regionPan().peakReset ? ' 봉우리를 넘자 판이 처음으로 돌아갑니다.' : ''} <b>아인이 ${jo(window.HY_RITES[current].name, '을')} 올려 매듭 하나를 풀었습니다.</b>`;
     }
     let note = ` ${lines[1]}${regionPan().peakReset ? ' 마지막 봉우리 앞에서 판이 다시 가라앉습니다.' : ''}`;
     /* D2 — 마지막 매듭에 들어서는 순간 7성 동행자가 내린다. 마지막 매듭은 함께 푼다. */
@@ -815,8 +811,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
     if (u && u.rest > 0) return toast(`${jo(card.name, '은')} 숨을 고르는 중입니다.`);
     if (!block && !u) return;
     const intent = battle.intentMove, firstSight = !isRecorded(intent[0]), before = S.A.map(x => x.hp);
-    battle.busy = true; panRenderBattle(); const jang = await panJang(block ? null : card, block), J = window.HY_JANGDAN; if (!battle || battle.sim !== S) return;
-    const R = Combat.play(S, u?.id || null, jang && J.deal[jang] ? [J.deal[jang], J.take[jang]] : null); if (!R) { battle.busy = false; return panRenderBattle(); }
+    battle.busy = true; panRenderBattle(); const R = Combat.play(S, u?.id || null); if (!R) { battle.busy = false; return panRenderBattle(); }
     const sys = u && window.HY_CARD_SYSTEM[String(u.id).toLowerCase()], skill = R.used === 'uniq' ? sys?.uq.n : R.used === 'skill' ? sys?.sk.n : null;
     battle.busy = true;
     battle.chuimOpen = false;
@@ -1183,8 +1178,6 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
     director?.jang?.busy(!!battle.busy || !!battle.won || !!battle.lost);
   }
 
-  /* 장단 받기. 장단이 없는 곳이나 연출을 줄인 화면에서는 바로 지나간다 */
-  async function panJang(card, block) { return director?.running && director.cue ? director.cue({ card, block, strong: !!battle.strong, skill: card?.skill }) : null; }
   /* 합굿: 수를 쓰지 않는다 */
   async function panTogether() {
     const J = director?.jang; if (!battle || battle.busy || battle.won || battle.lost || !J || J.value < 100) return;
@@ -1195,6 +1188,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
   }
   const simCard2 = id => battle.sim?.A.find(u => u.id === id);
   async function panPlayClash(card, intent, won, block = false) {
+    setTimeout(() => director?.running && director.jang?.fill(won && !block, !!battle?.critical), 700);
     const clashMs = Math.round(clamp((kindTier(card).ms || 920) + 380, 760, 1800) * panTempoScale());
     if(director?.running){await director.play({card,skill:block?'버티기':(battle.repeat&&battle.clashLabel)||activeSkill(card||{})?.name||card?.skill,route:skillRoute(activeSkill(card),card||{}),won,critical:battle.critical,intent:intent[0],response:intent[2],firstEncounter:battle.firstEncounter,challenge:battle.repeat?intentLabel(intent):null,strong:!!battle.strong,block,ms:battle.repeat?clashMs:null,kind:battle.lastSkill,companionCard:!!(battle.manifestUsed&&card&&card.id===battle.manifestCardId)});return;}
     panEnsureUI();
@@ -1283,7 +1277,6 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
     battle.critical = critical;
     panRenderBattle();
 
-    await panJang(card, false);
     await panPlayClash(card, intent, won);
 
     let log = '';
@@ -1390,7 +1383,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
     if (!q('#battleResult')) return;
     if (won) {
       q('#battleResultTitle').textContent = battle.firstEncounter ? '첫 대면 · 기척 기록 완료' : `${refs[current].boss.name} · 일곱 매듭 해원`;
-      q('#battleResultCopy').textContent = battle.firstEncounter ? '얼굴 없는 기척의 단서를 모두 기록했습니다. 다음 대면부터 보스가 모습을 드러내며, 공격과 대응 카드를 주고받는 전투가 시작됩니다.' : '보스의 공격을 받아치며 일곱 매듭을 풀었습니다. 지역 인장과 재료를 회수하고 다시 도전할 수 있습니다.';
+      q('#battleResultCopy').textContent = battle.firstEncounter ? '얼굴 없는 기척의 단서를 모두 기록했습니다. 다음 대면부터 보스가 모습을 드러내며, 공격과 대응 카드를 주고받는 전투가 시작됩니다.' : '보스의 공격을 받아치며 일곱 매듭을 풀었습니다. 현현 인장과 재료를 얻고 다시 도전할 수 있습니다.';
     } else {
       q('#battleResultTitle').textContent = '판이 식었습니다';
       q('#battleResultCopy').textContent = '동행이 모두 쓰러졌습니다. 카드의 별을 올리거나 맞서기 · 지키기 · 끊기를 고루 섞어 다시 도전해 보세요.';

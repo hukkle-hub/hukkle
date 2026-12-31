@@ -3,7 +3,6 @@
  * (3) 처음 보는 수가 기록되어 저장되는지 (4) 강신이 마지막 매듭에서만 내리는지
  * (5) 정석 플레이와 무작위 플레이의 길이·승률을 잰다.
  */
-import { autoSkipRite } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -14,7 +13,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const server = createServer(async (req, res) => { try { const p = decodeURIComponent(req.url.split('?')[0]); if (p === '/favicon.ico') { res.writeHead(204); res.end(); return; } const f = join(root, p === '/' ? 'index.html' : p); const body = await readFile(f); res.writeHead(200, { 'content-type': mime[extname(f)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); } });
 await new Promise(r => server.listen(4187, '127.0.0.1', r)); await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 } }); await autoSkipRite(page);
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [], results = [];
 page.on('pageerror', e => errors.push(String(e)));
 const origin = process.env.HY_LIVE_URL || 'http://127.0.0.1:4187/';

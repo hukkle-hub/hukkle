@@ -4,7 +4,7 @@
  * (3) 홈 카드를 누르면 녹동항 여정이 열린다 / 중간에 나오면 '이어가기'
  * (4) 날짜가 바뀌면 일일 임무가, 주가 바뀌면 주간 임무가 초기화된다. 이야기 임무는 그대로다
  * (5) 다섯 지역을 다 깨면 지도로 보낸다 */
-import { autoSkipRite, playEncounter } from './encounter_driver.mjs';
+import { playEncounter } from './encounter_driver.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -15,7 +15,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const server = createServer(async (q, r) => { try { const p = decodeURIComponent(q.url.split('?')[0]); if (p === '/favicon.ico') { r.writeHead(204); return r.end(); } const f = join(root, p === '/' ? 'index.html' : p), b = await readFile(f); r.writeHead(200, { 'content-type': mime[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
 await new Promise(r => server.listen(4191, '127.0.0.1', r)); await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
-const page = await browser.newPage({ viewport: { width: 800, height: 1280 } }); await autoSkipRite(page); page.setDefaultTimeout(15000);
+const page = await browser.newPage({ viewport: { width: 800, height: 1280 } }); page.setDefaultTimeout(15000);
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
 const check = (ok, m) => { if (!ok) throw Error(m); console.log('ok  ' + m); };
 const open = async () => { await page.goto('http://127.0.0.1:4191/'); await page.waitForFunction(() => window.hyCards?.length === 125); await page.waitForTimeout(500); };
