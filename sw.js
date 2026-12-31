@@ -22,6 +22,7 @@ const CORE = [
   './card-system.js',
   './card-combat.js',
   './assets/ui/encounters.js',
+  './assets/ui/wishes.js','./assets/battle-v97/road-geogeum.webp','./assets/battle-v97/road-goheung.webp','./assets/battle-v97/road-naro.webp','./assets/battle-v97/road-nokdong.webp','./assets/battle-v97/road-palyoung.webp','./assets/battle-v97/road-sorok.webp','./assets/battle-v97/road-yeoja.webp',
   './admin/encounter-v96.js',
   './admin/portrait-journey.css',
   './admin/battle-v97.css',

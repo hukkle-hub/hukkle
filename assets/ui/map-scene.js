@@ -103,7 +103,7 @@
       gaze(s.name, () => { fig.classList.remove('away'); fig.classList.add('aside'); line(0); });
     };
 
-    /* 연습: 귀신도 보상도 없이 씻김 다섯 동작을 익힌다. 화면은 admin/encounter-v96.js 의 practice */
+    /* 연습: 귀신도 보상도 없이 다섯 가지 손짓을 익힌다. 화면은 admin/encounter-v96.js 의 practice */
     const practice = id => { const P = S.places[id].practice, st = window.hyState; tell(P.ask, async () => {
       const token = run; if (!window.HYEncounter?.practice) return choose([[S.words.back, board]]);
       if (window.HYSfx) window.HYSfx.on = st.sound !== false;

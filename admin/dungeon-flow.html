@@ -290,6 +290,7 @@
 <script src="../card-system.js?v=102.0.0"></script>
 <script src="../card-combat.js?v=102.0.0"></script>
 <script src="../assets/ui/encounters.js?v=102.0.0"></script>
+<script src="../assets/ui/wishes.js?v=102.0.0"></script>
 <script src="./encounter-v96.js?v=102.0.0"></script>
 <script src="./shadow-stage-v90.js"></script>
 <script src="./battle-fx-v97.js?v=102.0.0"></script>
@@ -767,7 +768,10 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
   async function repeatPhase(phase) {
     const lines = PHASE_LINE[current] || PHASE_LINE._;
     if (phase === 2) {
-      const E = window.HY_ENCOUNTERS?.[current], g = window.HYEncounter ? await window.HYEncounter.rite(current, { bg: E?.bg, boss: refs[current].boss.name }) : null;
+      /* 굿거리는 그 보스에게 한 번 잘 해내면 끝이다. 그 뒤로는 싸움을 끊지 않고 매듭 하나를 먼저 풀어 준다. 장단을 받는 보스는 장단이 굿이다 */
+      const E = window.HY_ENCOUNTERS?.[current], done = meta().rites || (meta().rites = {}), beat = window.HY_JANGDAN?.regions?.includes(current);
+      if (beat || done[current]) { Combat.loosen(battle.sim, 1); return ` <b>${refs[current].boss.name}</b> ${lines[0]} <b>${beat ? '장단이 통해' : '지난번에 익힌 굿으로'} 매듭 하나가 스르르 풀렸습니다.</b>`; }
+      const g = window.HYEncounter ? await window.HYEncounter.rite(current, { bg: E?.bg, boss: refs[current].boss.name }) : null; if (g?.score >= .6) { done[current] = 1; save(); }
       let riteLine = ''; if (g?.knots) { const from = battle.sim.k; Combat.loosen(battle.sim, g.knots); const d = battle.sim.k - from; riteLine = d > 0 ? ` <b>${window.HY_RITES[current].name}으로 매듭 ${d === 2 ? '둘' : '하나'}을 풀었습니다.</b>` : d < 0 ? ' <b>금기를 어겨 매듭 하나가 다시 맺혔습니다.</b>' : ''; }
       return ` <b>${refs[current].boss.name}</b> ${lines[0]}${regionPan().peakReset ? ' 봉우리를 넘자 판이 처음으로 돌아갑니다.' : ''}${riteLine}`;
     }
