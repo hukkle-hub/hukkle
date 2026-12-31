@@ -42,21 +42,12 @@ const CORE = [
   './assets/dungeon-v75/stage-06-sea-cave.webp',
   './assets/dungeon-v75/stage-07-taboo-gate.webp',
   './assets/battle-v77/ain-recorder-combat.png',
+  './assets/scenes/clue/geogeum-2.webp','./assets/scenes/clue/geogeum-3.webp','./assets/scenes/clue/naro-2.webp','./assets/scenes/clue/naro-3.webp','./assets/scenes/clue/nokdong-2.webp','./assets/scenes/clue/nokdong-3.webp','./assets/scenes/clue/palyoung-2.webp','./assets/scenes/clue/palyoung-3.webp','./assets/scenes/clue/yeoja-2.webp','./assets/scenes/clue/yeoja-3.webp','./assets/scenes/travel/geogeum-1.webp','./assets/scenes/travel/geogeum-3.webp','./assets/scenes/travel/geogeum-4.webp','./assets/scenes/travel/naro-1.webp','./assets/scenes/travel/naro-2.webp','./assets/scenes/travel/naro-3.webp','./assets/scenes/travel/naro-4.webp','./assets/scenes/travel/nokdong-1.webp','./assets/scenes/travel/nokdong-2.webp','./assets/scenes/travel/nokdong-4.webp','./assets/scenes/travel/palyoung-2.webp','./assets/scenes/travel/palyoung-3.webp','./assets/scenes/travel/palyoung-4.webp','./assets/scenes/travel/yeoja-1.webp','./assets/scenes/travel/yeoja-2.webp','./assets/scenes/travel/yeoja-3.webp',
   './assets/travel-v78/yeojaman-golden-road.webp',
   './assets/travel-v78/nokdong-night-harbor.webp',
   './assets/travel-v78/palyoung-eight-peaks.webp',
   './assets/travel-v78/geogeum-bridge-coast.webp',
-  './assets/travel-v78/naro-space-harbor.webp',
-  './assets/explore-v79/yeoja-clue-02-living-traces.webp',
-  './assets/explore-v79/yeoja-clue-03-delayed-reflection.webp',
-  './assets/explore-v79/nokdong-clue-02-market-reflections.webp',
-  './assets/explore-v79/nokdong-clue-03-low-lantern.webp',
-  './assets/explore-v79/palyoung-clue-02-one-way-wind.webp',
-  './assets/explore-v79/palyoung-clue-03-overlapping-ridge.webp',
-  './assets/explore-v79/geogeum-clue-02-repeating-markers.webp',
-  './assets/explore-v79/geogeum-clue-03-repeated-islands.webp',
-  './assets/explore-v79/naro-clue-02-harbor-traces.webp',
-  './assets/explore-v79/naro-clue-03-fixed-fog-light.webp'
+  './assets/travel-v78/naro-space-harbor.webp'
 ];
 
 self.addEventListener('install', (event) => {

@@ -50,11 +50,13 @@ for (let i = 0; i < 4; i += 1) await page.locator('#nextTravel').click();
 await page.waitForSelector('#game[data-phase="explore"]');
 phases.explore = await snapshot('02-explore');
 
-const markerChecks = await page.evaluate(() => [...document.querySelectorAll('.hotspot')].map(el => {
+const markerChecks = await page.evaluate(() => [...document.querySelectorAll('#clueList .clue-chip')].map(el => {
   const r = el.getBoundingClientRect();
-  return { label: el.textContent.trim(), width: r.width, height: r.height, visible: r.width >= 120 && r.height >= 44 };
+  return { label: el.textContent.trim(), width: r.width, height: r.height, visible: r.width >= 100 && r.height >= 44 };
 }));
 
+// 화면에는 지금 그림에 있는 단서 하나만 뜨고, 아래 판과 겹치지 않아야 한다.
+const spot = await page.evaluate(() => { const on=[...document.querySelectorAll('.hotspot')].filter(e=>e.getBoundingClientRect().width), r=on[0]?.getBoundingClientRect(), p=document.querySelector('#explorePanel').getBoundingClientRect(); return {count:on.length, clear:!!r&&r.bottom<=p.top+2&&r.left>=0&&r.right<=innerWidth, panel:p.height/innerHeight}; });
 const clueArts=[];
 for (let clue = 0; clue < 3; clue += 1) {
   if (!(await page.locator('#investSheet').evaluate(el => el.classList.contains('open')))) await page.locator('#nextClue').click();
@@ -151,11 +153,11 @@ for(const region of ['yeoja','nokdong','palyoung','geogeum','naro']){
   }
   await regionPage.close();
 }
-const report = { phases, travelExperience, travelPromo, regionalTravelAssets, regionalExploreAssets, clueArts, markerChecks, clueCount, dungeonEnabled, stageLayout, stageArts, zoneCount, bossEnabled, manifestReady, fxChecks, layout, battleLayout, completed, errors };
+const report = { phases, travelExperience, travelPromo, regionalTravelAssets, regionalExploreAssets, clueArts, spot, markerChecks, clueCount, dungeonEnabled, stageLayout, stageArts, zoneCount, bossEnabled, manifestReady, fxChecks, layout, battleLayout, completed, errors };
 await writeFile(join(out, 'report.json'), JSON.stringify(report, null, 2));
 await browser.close();
 server.close();
 console.log(JSON.stringify(report));
 
 const hdScenes = ['travel','explore','dungeon'].every(key => (phases[key].image.width >= 1600 && phases[key].image.height >= 900 || key !== 'dungeon' && phases[key].image.width >= 760 && phases[key].image.height >= 1200) && phases[key].image.visible);
-if (!hdScenes || !travelExperience.passportInside || !travelExperience.rowSteps || travelExperience.tourismBadges!==4 || travelPromo.area!=='도양읍 · 녹동항' || travelPromo.badges.length!==4 || !travelPromo.image?.includes('scenes/bg-nokdong.webp') || travelPromo.imageWidth<760 || !travelPromo.captionVisible || !travelPromo.passportVisible || regionalTravelAssets.length!==5 || !regionalTravelAssets.every(x=>x.src?.includes('scenes/bg-')&&x.width>=760&&x.height>=1200) || clueArts.length!==3 || new Set(clueArts.map(x=>x.src)).size!==3 || !clueArts.every((x,i)=>i?x.width===1920&&x.height===1080:x.width>=760&&x.height>=1200) || regionalExploreAssets.length!==15 || !regionalExploreAssets.every(x=>x.clue>0?x.width===1920&&x.height===1080:x.width>=760&&x.height>=1200) || !['yeoja','nokdong','palyoung','geogeum','naro'].every(region=>new Set(regionalExploreAssets.filter(x=>x.region===region).map(x=>x.src)).size===3) || !regionalExploreAssets.filter(x=>x.clue>0).every(x=>x.src?.includes('explore-v79/')) || markerChecks.length !== 3 || !markerChecks.every(x => x.visible) || clueCount?.trim() !== '기록 3 / 3' || !dungeonEnabled || !stageLayout?.inside || stageLayout.choices !== 2 || stageArts.length!==7 || !stageArts.every((x,i)=>x.src?.includes(`dungeon-v75/stage-0${i+1}`)&&x.width>=1600&&x.height>=900) || zoneCount !== 7 || !bossEnabled || !manifestReady || !Object.values(fxChecks).every(Boolean) || !Object.values(layout).every(Boolean) || !Object.values(battleLayout).every(Boolean) || !completed || errors.length) process.exit(1);
+if (!hdScenes || !travelExperience.passportInside || !travelExperience.rowSteps || travelExperience.tourismBadges!==4 || travelPromo.area!=='도양읍 · 녹동항' || travelPromo.badges.length!==4 || !travelPromo.image?.includes('scenes/travel/nokdong-2.webp') || travelPromo.imageWidth<760 || !travelPromo.captionVisible || !travelPromo.passportVisible || regionalTravelAssets.length!==5 || !regionalTravelAssets.every(x=>x.src?.includes('assets/scenes/')&&x.width>=760&&x.height>=1200) || clueArts.length!==3 || new Set(clueArts.map(x=>x.src)).size!==3 || !clueArts.every(x=>x.width>=760&&x.height>=1200) || spot.count!==1 || !spot.clear || spot.panel>.45 || regionalExploreAssets.length!==15 || !regionalExploreAssets.every(x=>x.width>=760&&x.height>=1200) || !['yeoja','nokdong','palyoung','geogeum','naro'].every(region=>new Set(regionalExploreAssets.filter(x=>x.region===region).map(x=>x.src)).size===3) || !regionalExploreAssets.filter(x=>x.clue>0).every(x=>x.src?.includes('scenes/clue/')) || markerChecks.length !== 3 || !markerChecks.every(x => x.visible) || clueCount?.trim() !== '기록 3 / 3' || !dungeonEnabled || !stageLayout?.inside || stageLayout.choices !== 2 || stageArts.length!==7 || !stageArts.every((x,i)=>x.src?.includes(`dungeon-v75/stage-0${i+1}`)&&x.width>=1600&&x.height>=900) || zoneCount !== 7 || !bossEnabled || !manifestReady || !Object.values(fxChecks).every(Boolean) || !Object.values(layout).every(Boolean) || !Object.values(battleLayout).every(Boolean) || !completed || errors.length) process.exit(1);
