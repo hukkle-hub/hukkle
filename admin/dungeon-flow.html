@@ -241,8 +241,8 @@
 #summonStage .nm .n{font:900 4.6vh 'Nanum Myeongjo',serif;margin-top:.7vh;text-shadow:0 2px 22px #000}
 @media(prefers-reduced-motion:reduce){#summonStage *{animation-duration:.3s!important}}
 </style>
-<link rel="stylesheet" href="./portrait-journey.css?v=99.0.0">
-<link rel="stylesheet" href="./battle-v97.css?v=99.0.0">
+<link rel="stylesheet" href="./portrait-journey.css?v=100.0.0">
+<link rel="stylesheet" href="./battle-v97.css?v=100.0.0">
 </head>
 <body>
 <div id="game" data-phase="travel">
@@ -287,12 +287,13 @@
   <div class="manifest-cine" id="manifestCine" aria-hidden="true"><div class="cine-sigil" id="manifestCineSigil">기록</div><img id="manifestFigure" alt="7성 현현"><div class="manifest-copy"><small>SEVENTH MANIFESTATION · 일곱 별</small><h2 id="manifestTitle">7성 현현</h2><p id="manifestSubtitle"></p></div><i class="manifest-slash"></i></div>
 <div class="source" id="sourceNote"></div><div class="toast" id="toast"></div>
 </div>
-<script src="../card-system.js?v=99.0.0"></script>
-<script src="../card-combat.js?v=99.0.0"></script>
-<script src="../assets/ui/encounters.js?v=99.0.0"></script>
-<script src="./encounter-v96.js?v=99.0.0"></script>
+<script src="../card-system.js?v=100.0.0"></script>
+<script src="../card-combat.js?v=100.0.0"></script>
+<script src="../assets/ui/encounters.js?v=100.0.0"></script>
+<script src="./encounter-v96.js?v=100.0.0"></script>
 <script src="./shadow-stage-v90.js"></script>
-<script src="./battle-fx-v97.js?v=99.0.0"></script>
+<script src="./battle-fx-v97.js?v=100.0.0"></script>
+<script src="./boss-rig.js?v=100.0.0"></script>
 <script src="./card-battle-v85.js"></script>
 <script>
 (()=>{
@@ -612,7 +613,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
 (() => {
   'use strict';
 
-  const PAN_VERSION = '99.0.0';
+  const PAN_VERSION = '100.0.0';
   const KNOTS = 7;
   const HEAT_MAX = 4;
   const TEMPO = [1, .93, .85, .77, .68];
@@ -1149,7 +1150,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
     game.dataset.panBusy=String(!!battle.busy);
     game.dataset.panKnots=String(battle.knotsRemaining);
     game.dataset.panManifested=String(!!battle.manifestUsed);
-    director?.sync({heat:battle.heat,knots:battle.knotsRemaining,won:battle.won,lost:battle.lost,busy:battle.busy});
+    director?.sync({heat:battle.heat,knots:battle.knotsRemaining,won:battle.won,lost:battle.lost,busy:battle.busy,move:intent[2],strong:!!battle.strong,turn:battle.turn});
     q('#battleBossName').textContent = battle.firstEncounter ? '이름 없는 기척' : refs[current].boss.name;
     q('#bossIntent').textContent = battle.firstEncounter ? '다가온 단서' : intent[0];
     q('#battlePhase').textContent = battle.firstEncounter ? '첫 대면 · 기척 탐사' : `공방 ${battle.turn} · 대응 카드 선택`;

@@ -71,6 +71,8 @@
       root.append(this.controls);
       const medal = document.createElement('div'); medal.className = 'cb-medal'; medal.setAttribute('aria-hidden', 'true'); medal.innerHTML = `<span><img src="${N}ain-focus.webp" alt=""></span><em></em><i>${'<u></u>'.repeat(5)}</i>`; root.append(medal);
       this.fxc = window.HYBattleFx ? new window.HYBattleFx(this.query('.cb-fx')) : null;
+      /* 보스: 그림을 입체 그물에 입혀 움직인다(boss-rig.js). 안 되는 기기에서는 그림 그대로 둔다 */
+      this.rig = window.HYBossRig ? new window.HYBossRig(this.query('.cb-bossfig')) : null; if (this.rig) this.query('.cb-bossfig').rig = this.rig;
       /* 카메라 앞 층. 깊이: 하늘 < 보스 < 아인 < 렌즈 */
       this.lens = this.fxc ? new window.HYBattleFx.Lens(this.stage, [[this.query('.cb-scene'), .45], [this.query('.cb-bossfig'), .8, '-50%'], [this.query('.cb-side'), 1.7, '-50%']]) : null;
       this.controls.querySelector('.cb-motion').onclick = () => {
@@ -101,7 +103,7 @@
           const e = this.query(sel); e.style.top = `${H * .04 + y0 * bgH}px`; e.style.width = `${bgW}px`; e.style.left = `${-(bgW - W) / 2}px`;
         }
         const big = this.query('.cb-bossfig'); const f = FIT[this.region] || FIT.yeoja; big.style.height = `${H * f.h}px`; big.style.top = `${H * f.y}px`; big.style.left = `${f.x * 100}%`; big.style.setProperty('--atk', `${f.atk / f.h * 100}%`);
-        this.bossBox = { x: W * f.x, y: H * .36 };
+        this.bossBox = { x: W * f.x, y: H * .36 }; this.rig?.fit();
         return;
       }
       const imgW = W * 1.06, imgH = imgW * 1080 / 1920, top = (H - imgH) * .55;
@@ -150,7 +152,7 @@
       if (roll) { if (won) { const g = document.createElement('div'); g.className = 'cb-champ scr-soul'; g.innerHTML = `<img src="${roll.pic}" alt="">`; fx.append(g); e.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: .3 }, { filter: 'brightness(.8) saturate(.35)' }], { duration: dur * .3, fill: 'forwards' }); await g.animate([{ transform: put(sx, sy + 8, .78, 4), opacity: .9, filter: 'blur(0) brightness(1.3)' }, { transform: put(bx + W * .1, H * .42, .74, -5), opacity: .75, filter: 'blur(3px) brightness(1.7)', offset: .65 }, { transform: put(bx, by, .5, -14), opacity: 0, filter: 'blur(9px) brightness(2.6)' }], { duration: dur * .22, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished.catch(() => {}); g.remove(); } else await e.animate([{ transform: put(sx, sy + 8, .78, 4) }, { transform: put(sx + 10, sy + 26, .72, 9) }], { duration: dur * .12, fill: 'forwards' }).finished.catch(() => {}); }
       else await e.animate(won ? [{ transform: put(sx, sy + 8, .78, 4), filter: 'brightness(1)' }, { transform: put(bx + W * .10, H * .40, .40, -6), filter: 'brightness(1.5)', offset: .7 }, { transform: put(bx, by, .22, -14), filter: 'brightness(2.6)' }] : [{ transform: put(sx, sy + 8, .78, 4) }, { transform: put(W * .66, H * .47, .56, -5) }], { duration: dur * (won ? .19 : .12), easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished.catch(() => {});
       window.HYSfx?.play(won ? 'hit' : 'miss'); const chest = H * .36, tone = card?.faction && { 당: 1, 물: 1, 저승: 1 }[card.faction] ? card.faction : '당', x = this.fxc;
-      if (won) { boss.classList.remove('struck', 'pulse', 'rush'); void boss.offsetWidth; if (x && !this.reduced) { if (kind === 'guard') { boss.classList.add('pulse'); x.papers(this.bossBox.x, chest, tone, critical); } else if (kind === 'break') x.unveil(boss, tone, critical); else { boss.classList.add('struck'); x.drum(this.bossBox.x, chest, tone, critical); setTimeout(() => window.HYSfx?.play('rim', .8), 170); } this.lens?.hit(kind, this.bossBox.x, chest, tone, critical); } else boss.classList.add('pulse'); }
+      if (won) { boss.classList.remove('struck', 'pulse', 'rush'); void boss.offsetWidth; this.rig?.hit({ 당: [1, .80, .46], 물: [.50, .76, 1], 저승: [.80, .62, 1] }[tone], (critical ? 1.35 : 1) * (kind === 'guard' ? .75 : 1)); if (x && !this.reduced) { if (kind === 'guard') { boss.classList.add('pulse'); x.papers(this.bossBox.x, chest, tone, critical); } else if (kind === 'break') x.unveil(boss, tone, critical); else { boss.classList.add('struck'); x.drum(this.bossBox.x, chest, tone, critical); setTimeout(() => window.HYSfx?.play('rim', .8), 170); } this.lens?.hit(kind, this.bossBox.x, chest, tone, critical); } else boss.classList.add('pulse'); }
       else if (x && !this.reduced) { if (block) x.hold(cx, cy); this.lens?.blow(strong, block); }
       const verdict = this.query('.cb-verdict'); verdict.textContent = block ? '버티기 · 피해 ⅓' : won ? (critical ? '강수 반격 · 매듭' : '받아치기 · 매듭') : '공격 관통 · 결계 피격'; verdict.classList.toggle('critical', won && !!critical); verdict.classList.add('show');
       await wait(this.reduced ? 40 : 120); /* 맞은 순간 잠깐 멈춘다 */
@@ -175,6 +177,7 @@
       return { e, done: a.finished };
     }
     updateMotion() {
+      if (this.reduced) this.rig?.stop(); else if (this.running && this.tall && this.rig && !this.rig.on && this.region) this.rig.start(this.region, `${N}boss-${this.region}`);
       if (this.lens) { if (this.reduced || !this.tall || !this.running) this.lens.stop(); else if (!this.lens.on) this.lens.start(this.region); }
       this.game.classList.toggle('cb-reduced', this.reduced);
       if (this.shadow) this.shadow.reduced = this.reduced;
@@ -222,16 +225,24 @@
         const comp = this.query('.cb-companion'); comp.classList.remove('on', 'mirror', 'cb-spirit'); comp.querySelector('img').removeAttribute('src');
         if (this.figure) { this.picture(comp.querySelector('img'), this.figure, companion?.name || '동행자'); comp.classList.add('on', 'cb-spirit'); }
         requestAnimationFrame(() => this.layout());
+        if (tall && !this.reduced && this.rig) { this.layout(); const ok = await this.rig.start(region, `${N}boss-${region}`); if (ok) { this.rig.shade = firstEncounter ? .8 : 0; if (this.running) await this.entrance(region, firstEncounter); } }
       }
       this.picture(this.query('.cb-boss>img'), firstEncounter ? `${art}${backgrounds[region] || backgrounds.yeoja}` : `${art}journey_v42/${region}_boss.jpg`, firstEncounter ? '아직 모습을 드러내지 않은 지역의 기척' : document.querySelector('#battleBossName').textContent);
       this.sync({ heat, knots: 7 });
       return true;
     }
-    sync({ heat, knots, won, lost, busy }) {
+    /* 첫 장면: 어둠 속 얼굴에서 물러나며 온몸이 드러나고, 이름이 뜬 뒤 손패가 올라온다 */
+    async entrance(region, first) {
+      const c = document.createElement('div'); c.className = 'cb-cine'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = `<p><small>${{ yeoja: '여자만', nokdong: '녹동항', palyoung: '팔영산', geogeum: '거금도', naro: '나로도' }[region] || ''}</small><b>${first ? '이름 없는 기척' : document.querySelector('#battleBossName')?.textContent || ''}</b></p>`;
+      this.board.append(c); this.game.classList.add('cb-entering'); this.lens?.push(.8); setTimeout(() => this.running && (this.lens?.surge(3), window.HYSfx?.play('bell', .7)), 1150);
+      await this.rig.enter(); this.game.classList.remove('cb-entering'); c.classList.add('off'); setTimeout(() => c.remove(), 600);
+    }
+    sync({ heat, knots, won, lost, busy, move, strong, turn }) {
+      if (this.rig?.on) { if (won) { if (!this.parted) { this.parted = true; this.rig.part(); } } else { this.parted = false; if (!busy && turn && turn !== this.aimed) { this.aimed = turn; this.rig.aim(move, strong); } } }
       if (Number.isFinite(knots)) {
         this.query('.cb-knots').textContent = `${knots} / 7`;
         this.query('.cb-progress i').style.width = `${knots / 7 * 100}%`;
-        this.rite(7 - knots, this.fresh); this.fresh = false;
+        if (this.fresh) this.aimed = 0; else if (7 - knots > (this.rig?.eased || 0)) this.rig?.ease(7 - knots); this.rite(7 - knots, this.fresh); this.fresh = false;
       }
       this.heat = heat; requestAnimationFrame(() => this.dress());
       if (this.layered && this.shadow?.running) this.shadow.sync(window.hyPan?.state?.());
@@ -377,11 +388,11 @@
       this.cancelAnimation();
       this.shadow?.stop();
       this.game.classList.remove('card-battle-v85', 'cb-finished', 'cb-first-encounter', 'cb-layered', 'cb-shadow', 'cb-tall');
-      clearTimeout(this.cutTimer); this.fxc?.clear(); this.lens?.stop(); this.query('.cb-clash').innerHTML = ''; this.query('.cb-fx').querySelectorAll('.cb-atlas').forEach(e => e.remove());
+      clearTimeout(this.cutTimer); this.fxc?.clear(); this.lens?.stop(); this.rig?.stop(); this.parted = false; this.game.classList.remove('cb-entering'); this.board.querySelectorAll('.cb-cine').forEach(e => e.remove()); this.query('.cb-clash').innerHTML = ''; this.query('.cb-fx').querySelectorAll('.cb-atlas').forEach(e => e.remove());
     }
     diagnostics() {
       const sh = this.layered && this.shadow?.running ? this.shadow.diagnostics() : null;
-      return { version: '99.0.0', running: this.running, region: this.region, failed: [...this.failed],
+      return { version: '100.0.0', running: this.running, region: this.region, failed: [...this.failed],
         manifested: this.manifested, routes: [...this.routes], reduced: this.reduced, presentation: sh ? 'shadow' : this.layered ? 'layered' : 'cards',
         companionOnField: sh ? this.shadow.rv('comp') > .5 : !!this.query('.cb-companion.on'), shadow: sh ? { ...sh, companionShadow: this.shadow.companionShadow } : null };
     }

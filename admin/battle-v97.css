@@ -197,3 +197,21 @@ html body #game#game#game.cb-tall .scr-card .card-hp{bottom:-3px;left:12%;right:
 #game .cb-champ.scr.close .scr-open{animation:scr-un var(--ms) reverse cubic-bezier(.3,.1,.2,1) both}#game .cb-champ.scr.close>i{animation:scr-roll var(--ms) reverse cubic-bezier(.3,.1,.2,1) both}
 #game .cb-champ.scr-soul{width:132px!important;height:252px!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}#game .cb-champ.scr-soul:after{display:none!important}#game .cb-champ.scr-soul img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important;-webkit-mask:radial-gradient(#000 25%,#0000 70%);mask:radial-gradient(#000 25%,#0000 70%)}
 html body #game#game#game.cb-tall .battle-skill.scr-card:not([data-rest]):after,html body #game#game#game.cb-tall .battle-skill.scr-card[data-rest="0"]:after{display:none!important}
+
+/* ── v100 보스 입체 움직임 ── 그림 대신 캔버스(cb-rig)가 선다. 몸짓은 boss-rig.js */
+#game .cb-rig{position:absolute;pointer-events:none;max-width:none}
+html body #game#game#game.cb-tall .cb-bossfig.rigged,html body #game#game#game.cb-tall .cb-bossfig.rigged:is(.struck,.lunge,.pulse){animation:none!important;filter:none!important}
+html body #game#game#game.cb-tall .cb-bossfig.rigged img{visibility:hidden!important}
+html body #game#game#game.cb-tall .cb-bossfig.rigged.veil .cb-rig{opacity:0}
+/* 첫 장면 */
+@font-face{font-family:'HyBrush';src:url('../assets/codex/name-brush.woff2') format('woff2');font-display:swap}
+#game .cb-cine{position:absolute;inset:0;z-index:12;pointer-events:none;transition:opacity .5s}#game .cb-cine:before,#game .cb-cine:after{content:"";position:absolute;left:0;right:0;height:13%;background:#020308}#game .cb-cine:before{top:0}#game .cb-cine:after{bottom:0}
+#game .cb-cine:before{animation:cine-up 2.5s both}#game .cb-cine:after{animation:cine-dn 2.5s both}@keyframes cine-up{0%,78%{transform:none}100%{transform:translateY(-100%)}}@keyframes cine-dn{0%,78%{transform:none}100%{transform:translateY(100%)}}
+#game .cb-cine p{position:absolute;left:0;right:0;bottom:22%;margin:0;text-align:center;animation:cine-name 2.5s both}html body #game#game#game .cb-cine small{display:block!important;font:600 16px/1.6 "Noto Serif KR",serif!important;letter-spacing:.5em;text-indent:.5em;color:#e2c48c!important;text-shadow:0 1px 8px #000}html body #game#game#game .cb-cine b{display:block;font:400 66px/1.05 'HyBrush',"Noto Serif KR",serif!important;color:#fbf1da!important;text-shadow:0 0 26px #000,0 3px 10px #000}
+@keyframes cine-name{0%,44%{opacity:0;transform:translateY(14px);filter:blur(8px)}58%,86%{opacity:1;transform:none;filter:none}100%{opacity:0}}#game .cb-cine.off{opacity:0}
+html body #game#game#game.cb-tall.cb-entering :is(.skill-grid,.battle-presence,.knot-hud,.battle-intent,.combat-log,.cb-controls,#panBlock,#panChuimsae,.meter,.cb-medal,.boss-hud,.pan-field-actions){opacity:0!important;pointer-events:none!important;animation:none!important;transition:none!important}
+html body #game#game#game.cb-tall :is(.skill-grid,.battle-presence,.knot-hud,.battle-intent,#panBlock,.meter){transition:opacity .5s}
+html body #game#game#game.cb-tall .cb-side{transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .8s}html body #game#game#game.cb-tall.cb-entering .cb-side{transform:translateY(26%);opacity:0;transition:none}
+/* 이겼을 때: 보스가 빛으로 풀려 오른 다음에 결과가 뜬다 */
+html body #game#game#game.cb-tall.cb-finished:has(.cb-bossfig.rigged) #battleResult.victory{animation:cb-result .6s 2.5s both}@keyframes cb-result{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@media (prefers-reduced-motion:reduce){#game .cb-cine{display:none}}
