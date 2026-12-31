@@ -9,7 +9,7 @@
   "force_update": false,
   "maintenance": false,
   "maintenance_message": "",
-  "published_at": "2026-12-31T14:30:00+09:00",
+  "published_at": "2026-12-31T14:00:00+09:00",
   "check_interval_seconds": 60,
   "entry": "./index.html",
   "release_notes": [
