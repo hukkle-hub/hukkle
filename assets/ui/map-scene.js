@@ -32,11 +32,11 @@
         <p class="mj-hint">${S.hint}</p><small class="mj-credit">${S.credit}</small>
       </div>
       <div class="mj-scene">
-        <div class="mj-bg"></div>
+        <div class="mj-bg"></div><div class="mj-view"><i></i><i></i></div>
         <div class="mj-figure" style="height:${F.height}%;aspect-ratio:${F.ratio.join('/')}"><div>${Object.entries(F.faces).map(([k, src]) => `<img data-face="${k}" src="${src}" alt="">`).join('')}</div></div>
         <div class="mj-shade"></div>
         <div class="mj-where"><b></b><small></small></div>
-        <div class="mj-choices"></div>
+        <p class="mj-sign"></p><div class="mj-choices"></div>
         <section class="mj-talk"><b>${F.name}</b><p aria-live="polite"></p><i>▼</i></section>
       </div>
       <button class="mj-back" aria-label="뒤로">‹</button><button class="mj-detail">자세한 지도</button><button class="mj-skip">건너뛰기</button>`);
@@ -70,22 +70,37 @@
     const walked = id => { const st = window.hyState; st.walks = st.walks || {}; return st.walks[id] = Array.isArray(st.walks[id]) ? st.walks[id] : []; };
     const gain = list => { const st = window.hyState; st.itemQty = st.itemQty || {}; for (const [item, n] of Object.entries(list || {})) st.itemQty[item] = Number(st.itemQty[item] || 0) + n; };
     const recordNote = id => { const r = api.record(id); q('.mj-where small').textContent = r === '—' ? api.regions[id].state : '지역 기록 ' + r; };
+    /* 구경: 장소마다 그림을 크게 펼친다. 좌우로 끌면 둘러볼 수 있고, 그림을 누르면 글이 잠깐 비켜선다 */
+    let layerNo = 0, showing = '', px = 50, drag = null;
+    const look = v => { px = Math.max(0, Math.min(100, v)); layer.querySelectorAll('.mj-view i.on').forEach(i => { i.style.backgroundPosition = `${px}% 50%`; }); };
+    const view = (src, x = 50) => {
+      const box = q('.mj-view'), L = box.children; if (!src) { showing = ''; box.classList.remove('on'); [...L].forEach(i => i.classList.remove('on')); q('.mj-figure').classList.remove('aside', 'away'); q('.mj-sign').className = 'mj-sign'; layer.classList.remove('gaze'); return; }
+      if (showing === src) return; showing = src; const e = L[layerNo ^= 1], o = L[layerNo ^ 1]; e.style.backgroundImage = `url('${src}')`; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); o.classList.remove('on'); box.classList.add('on'); look(x);
+    };
+    const gaze = (title, then) => { /* 먼저 그림만 보여 준다. 누르면 이야기로 넘어간다 */
+      const sign = q('.mj-sign'), token = run; let gone = false; layer.classList.add('gaze'); sign.textContent = title; sign.className = 'mj-sign'; void sign.offsetWidth; sign.classList.add('on');
+      const go = () => { if (gone || token !== run) return; gone = true; q('.mj-view').onclick = null; layer.classList.remove('gaze'); sign.classList.remove('on'); then(); }; q('.mj-view').onclick = () => { if (!moved) go(); }; later(go, still() ? 0 : 3200);
+    };
+    let moved = false; const V = q('.mj-view'); V.onpointerdown = e => { drag = [e.clientX, px]; moved = false; V.setPointerCapture?.(e.pointerId); }; V.onpointermove = e => { if (!drag) return; const d = e.clientX - drag[0]; if (Math.abs(d) > 6) moved = true; look(drag[1] - d / V.clientWidth * 130); }; V.onpointerup = V.onpointercancel = () => { drag = null; };
     const tell = ([mood, line], then) => { face(mood); say(line, then); };
     const walk = id => {
       const P = S.places[id], K = P.walk, W = S.words, bg = q('.mj-bg');
-      bg.style.backgroundPosition = P.focus; bg.style.backgroundSize = '';
+      bg.style.backgroundPosition = P.focus; bg.style.backgroundSize = ''; view();
       tell(K.ask, () => choose([...K.spots.map((s, n) => [s.name + (walked(id).includes(n) ? ` · ${W.seen}` : ''), () => spot(id, n)]), [W.back, board]]));
     };
     const spot = (id, n) => {
       const P = S.places[id], K = P.walk, s = K.spots[n], W = S.words, bg = q('.mj-bg');
-      bg.style.backgroundPosition = s.focus; bg.style.backgroundSize = 'auto 128%';
-      const line = i => tell(s.lines[i], () => i + 1 < s.lines.length ? choose([[W.next, () => line(i + 1)]]) : choose(s.choices.map(([label, mood, text]) => [label, () => tell([mood, text], leave)])));
+      const pic = k => s.pics?.[k] && view(s.pics[k], s.pan?.[k] ?? 50), fig = q('.mj-figure');
+      if (!s.pics) { bg.style.backgroundPosition = s.focus; bg.style.backgroundSize = 'auto 128%'; }
+      const line = i => { pic(s.lines[i][2]); tell(s.lines[i], () => i + 1 < s.lines.length ? choose([[W.next, () => line(i + 1)]]) : choose(s.choices.map(([label, mood, text, k]) => [label, () => { pic(k); tell([mood, text], leave); }]))); };
       const leave = () => {
         const seenSpots = walked(id), first = !seenSpots.includes(n);
         if (first) { seenSpots.push(n); gain(K.each); const all = seenSpots.length === K.spots.length; if (all) gain(K.all); window.hySave(); window.hyRenderInv?.(); recordNote(id); window.hyToast?.(`${s.name} 기록${K.each ? ' · 재료를 얻었습니다' : '을 남겼습니다'}`); if (all) return choose([[W.next, () => tell(K.finish, () => choose([[W.back, board]]))]]); }
         choose([[W.more, () => walk(id)], [W.back, board]]);
       };
-      line(0);
+      if (!s.pics) return line(0);
+      q('.mj-choices').innerHTML = ''; q('.mj-talk p').textContent = ''; q('.mj-talk').classList.remove('end'); q('.mj-talk').onclick = null; fig.classList.add('away'); pic('wide');
+      gaze(s.name, () => { fig.classList.remove('away'); fig.classList.add('aside'); line(0); });
     };
 
     /* 연습: 귀신도 보상도 없이 씻김 다섯 동작을 익힌다. 화면은 admin/encounter-v96.js 의 practice */
@@ -98,7 +113,7 @@
     const visit = id => {
       const P = S.places[id], locked = lockedFor(id) && P.locked, record = api.record(id);
       const [mood, line] = locked ? P.locked : (record === '100%' && P.done) || P.open;
-      const bg = q('.mj-bg'), fig = q('.mj-figure');
+      const bg = q('.mj-bg'), fig = q('.mj-figure'); view(); Object.values(P.walk?.spots || []).forEach(x => Object.values(x.pics || {}).forEach(u => { new Image().src = u; }));
       bg.style.backgroundImage = `url('${P.bg}')`; bg.style.backgroundPosition = P.focus; bg.style.backgroundSize = '';
       fig.style.left = P.stand + '%'; fig.style.filter = P.light;
       q('.mj-where b').textContent = api.regions[id].name;
@@ -128,7 +143,7 @@
     };
 
     layer.querySelectorAll('.mj-place').forEach(b => b.onclick = () => pick(b.dataset.region));
-    q('.mj-back').onclick = () => { if (layer.classList.contains('scene')) return board(); closeMapScene(); window.hyRoute('home'); };
+    q('.mj-back').onclick = () => { if (layer.classList.contains('scene')) { view(); return board(); } closeMapScene(); window.hyRoute('home'); };
     q('.mj-detail').onclick = () => closeMapScene();
     q('.mj-skip').onclick = board;
     q('.mj-intro').onclick = board;

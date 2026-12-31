@@ -448,3 +448,15 @@
 #game .card-unit-v4 img[src*="cards-scroll"]{object-fit:cover!important;object-position:50% 14%!important;transform:none!important}
 #game .cards-layout-v4.craft .card-center-v4{height:318px;flex-basis:318px}#game .cards-layout-v4.craft .card-stage-v4{top:54px;bottom:58px}
 #game .dossier .dz-info>.dz-panel{flex:1 1 auto}
+
+/* ── v101 둘러보기: 글보다 그림이 먼저 ── */
+#game .mj-view{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s;touch-action:none;cursor:grab}#game .mj-view.on{opacity:1;pointer-events:auto}
+#game .mj-view i{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .9s}#game .mj-view i.on{opacity:1;animation:mj-tour 14s cubic-bezier(.2,.5,.3,1) both}@keyframes mj-tour{from{scale:1.14}to{scale:1}}
+#game .mj-figure img{filter:none}#game .mj-figure{transition:left .7s cubic-bezier(.2,.8,.2,1),height .7s cubic-bezier(.2,.8,.2,1),opacity .4s}#game .mj-figure.away{opacity:0}#game .mj-figure.aside{height:50%!important;left:80%!important}
+#game .mj-sign{position:absolute;left:0;right:0;top:15%;margin:0;text-align:center;font:400 46px/1.15 'HyBrush','HyNameBrush',"Noto Serif KR",serif;color:#fff6e0;text-shadow:0 0 22px #000b,0 2px 10px #000c;opacity:0;pointer-events:none;transition:opacity .5s}#game .mj-sign.on{opacity:1;animation:mj-sign 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes mj-sign{from{opacity:0;filter:blur(8px);translate:0 12px}}
+#game #mapSceneLayer.gaze :is(.mj-talk,.mj-choices){opacity:0;pointer-events:none}#game #mapSceneLayer :is(.mj-talk,.mj-choices){transition:opacity .4s}
+#game .mj-shade{background:linear-gradient(#0006,#0000 16%,#0000 58%,#05070a8c)}#game #mapSceneLayer.gaze .mj-shade{background:linear-gradient(#0005,#0000 20%,#0000 80%,#0005)}
+#game .mj-where{left:56px;top:12px;padding:4px 30px 4px 14px;border:0;background:linear-gradient(90deg,#060a0ecc,#060a0e00)}#game .mj-where b{font:800 18px/1.3 "Noto Serif KR","Noto Serif CJK KR",serif;color:#f6e6c2}
+#game .mj-talk{left:0;right:0;bottom:0;min-height:158px;padding:46px 24px calc(26px + env(safe-area-inset-bottom));border:0;border-radius:0;background:linear-gradient(#05070a00,#05070ad9 32%,#05070af2);text-shadow:0 1px 6px #000}#game .mj-talk b{position:static;display:block;width:max-content;margin:0 0 5px;padding:0 0 3px;border-radius:0;background:linear-gradient(90deg,#e9c27a,#e9c27a00) 0 100%/140% 1px no-repeat;color:#f3d79c;font:800 18px/1.4 "Noto Serif KR","Noto Serif CJK KR",serif}#game .mj-talk p{font-size:16.5px;line-height:1.65}
+#game .mj-choices{left:22px;right:22px;bottom:166px;gap:7px}#game .mj-choices button{min-height:50px;border-radius:0;background:linear-gradient(90deg,#0a0d1400,#0a0d14e0 14% 86%,#0a0d1400),linear-gradient(90deg,#e9c27a00,#e9c27a 50%,#e9c27a00) 0 0/100% 1px no-repeat,linear-gradient(90deg,#e9c27a00,#e9c27a 50%,#e9c27a00) 0 100%/100% 1px no-repeat;color:#fbf1da;box-shadow:none;font:700 17px/1.4 "Noto Serif KR","Noto Serif CJK KR",serif;text-shadow:0 1px 6px #000}#game .mj-choices button:active{background-color:#e9c27a33}
+@media (prefers-reduced-motion:reduce){#game .mj-view i.on,#game .mj-sign.on{animation:none}}

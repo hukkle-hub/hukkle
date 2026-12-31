@@ -49,6 +49,7 @@ function strike(S,u,coef,o={}){const B=S.B,f=fac(u.fac,B.fac);
   if(S.k>S.last-3){v*=1+tv(u,'boss')/100;if(u.F.has('R07'))v*=1.3}
   if(!o.quiet){if(!u.strikes&&u.F.has('R03'))v*=1.8;u.strikes++}
   if(o.wide&&u.hid==='광역')v*=1+S.k*.1;
+  if(S.beat)v*=S.beat[0];
   const k=S.knots[S.k];k.left-=v;let t=v;if(o.wide&&S.knots[S.k+1]&&S.k<S.last-1){S.knots[S.k+1].left=Math.max(S.knots[S.k+1].max*.15,S.knots[S.k+1].left-v);t+=v}
   S.dealt+=t;if(crit)S.crit=true;
   const l=sum(u,'leech')+(o.leech||0);if(l)heal(S,u,u,v*l/100*1.6);
@@ -67,6 +68,7 @@ function hurt(S,u,n,main){if(!u.up)return 0;
   if(main&&rnd(S)*100<sum(u,'eva')+(u.F.has('N06')?6:0)){say(S,`${u.name} 피함`);return 0}
   let v=n*2/(1+val(S,u,'dp')/S.ref.dp);const f=fac(S.B.fac,u.fac);v*=f>0?T.ADV:f<0?T.DIS:1;
   if(S.form?.id==='hold')v*=1-S.form.v/100;
+  if(S.beat)v*=S.beat[1];
   if(main&&!u.hits){v*=1-tv(u,'first')/100;u.hits=1}
   if(main&&S.move[2]==='break')v*=1-tv(u,'dot')/100;
   if(u.shield){const a=Math.min(u.shield,v);u.shield-=a;v-=a}
@@ -140,8 +142,10 @@ const canPlay=(S,u)=>!S.over&&u.up&&u.rest<=0;
 const kindOf=(S,u)=>S.companion===u.id?S.move[2]:u.kind;
 const beats=(S,u)=>S.B.miss||kindOf(S,u)===S.move[2];
 function push(S){if(!S.pushOpen||S.over)return false;S.pushOpen=false;S.strong=true;setHeat(S,S.heat+1);return true}
-/* 한 수를 치른다. id 가 없으면 버티기. */
-function play(S,id){const u=id&&S.A.find(x=>x.id===id);if(S.over||(id&&(!u||!canPlay(S,u))))return null;
+/* 합굿: 다섯이 함께 나선다. 수를 쓰지 않고 지금 매듭을 크게 느슨하게 하며, 쉬던 카드가 모두 일어난다. 매듭을 끝내 푸는 것은 겨루기의 몫이라 조금은 남는다 */
+function together(S,k=.8){if(S.over)return null;const n=S.knots[S.k],v=Math.max(0,Math.min(n.left-n.max*.04,k*T.KNOT*S.ref.ap*(.6+.08*alive(S).length)));n.left-=v;const woke=[];for(const u of alive(S))if(u.rest>0){u.rest=0;woke.push(u.name)}return{dealt:v,woke}}
+/* 한 수를 치른다. id 가 없으면 버티기. beat: 장단을 받았을 때 [피해, 받는 피해] 의 배율 */
+function play(S,id,beat){S.beat=beat||null;const u=id&&S.A.find(x=>x.id===id);if(S.over||(id&&(!u||!canPlay(S,u))))return null;
   Object.assign(S,{ev:[],fell:[],woke:[],dealt:0,healed:0,taken:0,reflected:0,crit:false,skip:0,pushOpen:false});
   const B=S.B,move=S.move,missed=B.miss,wasStrong=strong(S),won=!!u&&beats(S,u),R={turn:S.turn,card:id||null,move,missed,strong:wasStrong,won,block:!u,used:null,name:null,untied:false,phase:0,finale:false};
   if(missed){B.miss=false;B.guard=3}
@@ -263,5 +267,5 @@ function suggest(owned,region,o={}){const sys=o.sys||root.HY_CARD_SYSTEM,bonds=o
   if(o.form)add(rest.filter(inForm),6);for(const k of['strike','guard','break'])add(rest.filter(p=>sys[p.id].mv===k),o.form?3:4);const v=pool.map(val),out=[];
   const rec=(i,c)=>{if(c.length===5){const n={},F={};let t=0,m=0;for(const j of c){const x=sys[pool[j].id];n[x.mv]=(n[x.mv]||0)+1;F[x.fac]=(F[x.fac]||0)+1;m+=inForm(pool[j]);t+=v[j]}t*=[0,.62,.86,1][Object.keys(n).length]*(Math.max(...Object.values(n))>3?.95:1);t*=1+(FACSET[Math.max(...Object.values(F))]?.[0]||0)/100;if(o.form?m>2:formOf(c.map(j=>sys[pool[j].id].kind)))t*=o.form?2:1.05;for(const z of bonds){const m=c.filter(j=>z.cards.includes(pool[j].id)).length;if(m>1)t*=1+[0,0,.04,.08,.13][Math.min(m,4)]}out.push([t,c]);return}for(let j=i;j<pool.length;j++)rec(j+1,[...c,j])};rec(keep.length,keep.map((_,i)=>i));
   if(!out.length)return owned.slice(0,5);out.sort((x,y)=>y[0]-x[0]);let best=null;const top=out.slice(0,o.wide||10);for(const[,c]of top){const P=c.map(j=>pool[j]),up=P.filter(p=>p.star>3);for(const L of up.length?up:[P[0]]){const Q=[L,...P.filter(p=>p!==L)];let w=0;for(let i=0;i<20;i++){const g=auto(Q,region,{seed:i*61+3,skill:.85,sys,bonds,hard:o.hard||1.15});w+=g.won+g.hp/400}if(!best||w>best[0])best=[w,Q]}}return best[1]}
-root.HYCombat={grow,GROW,loosen,HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
+root.HYCombat={grow,GROW,loosen,HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,together,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
 })(typeof window!=='undefined'?window:globalThis);

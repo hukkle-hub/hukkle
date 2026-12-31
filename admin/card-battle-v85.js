@@ -39,7 +39,8 @@
     { id: 'road', name: '길 닦기', art: 'back-road.webp', hand: [.50, .14], tint: '흰' }
   ];
   /* 보스를 세우는 자리: 키(화면 높이 대비), 가로 중심, 머리 위치. atk 는 덤벼드는 그림의 키 */
-  const FIT = { yeoja: { h: .74, x: .54, y: .125, atk: .84 }, nokdong: { h: .74, x: .55, y: .120, atk: .84 }, palyoung: { h: .72, x: .55, y: .105, atk: .82 }, geogeum: { h: .74, x: .57, y: .105, atk: .84 }, naro: { h: .66, x: .53, y: .135, atk: .84 } };
+  /* h 보스 키, x 가운데, y 머리 위 여백 (화면 비율). 화면을 채우도록 어깨가 양옆에 닿을 만큼 세운다 */
+  const FIT = { yeoja: { h: .93, x: .53, y: .100, atk: 1.05 }, nokdong: { h: .93, x: .54, y: .100, atk: 1.05 }, palyoung: { h: .90, x: .54, y: .085, atk: 1.02 }, geogeum: { h: .93, x: .52, y: .085, atk: 1.05 }, naro: { h: .84, x: .53, y: .110, atk: 1.05 } };
   const RITE_IMG = RITE.map(x => { const i = new Image(); i.src = N + x.art; return i; });
   const ICON = { strike: '<svg viewBox="0 0 24 24"><path d="M4 20 16 8m-9 9-3-3m6 0 9-10 1 1-10 9" /></svg>', guard: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>', break: '<svg viewBox="0 0 24 24"><path d="M13 3 6 13h5l-1 8 8-11h-5z"/></svg>' };
   class CardBattle {
@@ -73,6 +74,7 @@
       this.fxc = window.HYBattleFx ? new window.HYBattleFx(this.query('.cb-fx')) : null;
       /* 보스: 그림을 입체 그물에 입혀 움직인다(boss-rig.js). 안 되는 기기에서는 그림 그대로 둔다 */
       this.rig = window.HYBossRig ? new window.HYBossRig(this.query('.cb-bossfig')) : null; if (this.rig) this.query('.cb-bossfig').rig = this.rig;
+      this.jang = window.HYJangdanPlay ? new window.HYJangdanPlay(this) : null;
       /* 카메라 앞 층. 깊이: 하늘 < 보스 < 아인 < 렌즈 */
       this.lens = this.fxc ? new window.HYBattleFx.Lens(this.stage, [[this.query('.cb-scene'), .45], [this.query('.cb-bossfig'), .8, '-50%'], [this.query('.cb-side'), 1.7, '-50%']]) : null;
       this.controls.querySelector('.cb-motion').onclick = () => {
@@ -91,6 +93,7 @@
       addEventListener('pagehide', () => this.stop());
       this.updateMotion();
     }
+    hand() { return RITE[Math.max(0, this.riteStep || 0)].hand; }
     query(s) { return this.board.querySelector(s); }
     /* 띠 세 장을 한 장의 그림처럼 맞춘다. 그림은 가로 106%로 깔고, 화면비가 달라도 띠의 상대 위치는 그대로 둔다. */
     layout() {
@@ -137,16 +140,25 @@
       const log = document.querySelector('#combatLog'); if (log && log.textContent !== this.said) { this.said = log.textContent; log.classList.remove('said'); void log.offsetWidth; log.classList.add('said'); }
       const hp = document.querySelector('#playerHpBar'), m = this.root.querySelector('.cb-medal'); if (hp && m) m.style.setProperty('--hp', hp.style.width || '100%'); if (hp && this.lens) this.lens.hurt = Math.max(0, Math.min(1, (45 - (parseFloat(hp.style.width) || 100)) / 40));
     }
+    /* 카드가 아인 곁에 펼쳐지는 동안 장단을 받는다. playTall 이 그 카드를 이어서 쓴다 */
+    async cue({ card, block, strong, skill }) {
+      if (!this.jang?.on) return null; const e = this.champ(card, block, skill, 340), W = this.board.clientWidth, H = this.board.clientHeight, btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`), from = btn ? this.point(btn) : { x: W * .5, y: H * .86 }, put = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
+      btn?.classList.add('cb-gone'); e.animate([{ transform: put(from.x, from.y, .52, 0), opacity: .5 }, { transform: put(W * .77, H * .57, .80, 5), opacity: 1, offset: .7 }, { transform: put(W * .77, H * .57 + 8, .78, 4), opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+      if (this.rig?.on) { this.rig.s.lean.to = .20; this.rig.s.glow.to = 1; } this.cued = e; const r = await this.jang.listen(strong); if (!this.running) { e.remove(); this.cued = null; } return r;
+    }
+    champ(card, block, skill, ms) {
+      const e = document.createElement('div'), roll = !block && card?.scroll; e.className = 'cb-champ' + (block ? ' block' : roll ? ' scr' : '');
+      e.innerHTML = block ? `<img src="${N}ain-focus.webp" alt=""><b>버티기</b>` : roll ? `<div class="scr-open" style="--ms:${ms}ms"><img class="p" src="${roll.pic}" alt=""><img class="m" src="${roll.mount}" alt=""></div><i style="--ms:${ms}ms;background-image:url('${roll.half}')"></i>` : `<img src="${card?.img || ''}" alt=""><b>${skill || ''}</b>`; this.query('.cb-clash').append(e); return e;
+    }
     async playTall({ card, skill, won, critical, intent, challenge, strong, block, ms, kind }) {
       const dur = this.reduced ? 260 : Math.max(980, (ms || 1300) * .92), W = this.board.clientWidth, H = this.board.clientHeight, fx = this.query('.cb-clash'), boss = this.query('.cb-bossfig'), wait = t => new Promise(r => setTimeout(r, t));
       this.root.dataset.cardAction = won ? 'win' : 'lose'; this.challenge.querySelector('small').textContent = strong ? '보스가 낸 카드 · 강수' : '보스가 낸 카드'; this.challenge.querySelector('b').textContent = intent || ''; this.challenge.querySelector('p').textContent = challenge || '';
       const btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`), from = btn ? this.point(btn) : { x: W * .5, y: H * .86 }, cx = W * .5, cy = H * .43;
-      const e = document.createElement('div'); const roll = !block && card?.scroll; e.className = 'cb-champ' + (block ? ' block' : roll ? ' scr' : '');
-      e.innerHTML = block ? `<img src="${N}ain-focus.webp" alt=""><b>버티기</b>` : roll ? `<div class="scr-open" style="--ms:${Math.round(dur * .30)}ms"><img class="p" src="${roll.pic}" alt=""><img class="m" src="${roll.mount}" alt=""></div><i style="--ms:${Math.round(dur * .30)}ms;background-image:url('${roll.half}')"></i>` : `<img src="${card?.img || ''}" alt=""><b>${skill || ''}</b>`; fx.append(e); if (btn) btn.classList.add('cb-gone');
+      const cued = this.cued; this.cued = null; const roll = !block && card?.scroll, e = cued || this.champ(card, block, skill, Math.round(dur * .30)); if (btn) btn.classList.add('cb-gone');
       const put = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
       /* 손패에서 나와 아인 곁에 섰다가, 멀리 있는 보스에게 날아가며 작아진다. 밀리면 가다가 이쪽으로 튕겨 나온다 */
       const bx = this.bossBox.x, by = H * .33, sx = W * .77, sy = H * .57;
-      await e.animate([{ transform: put(from.x, from.y, .52, 0), opacity: .5 }, { transform: put(sx, sy, .80, 5), opacity: 1, offset: .62 }, { transform: put(sx, sy + 8, .78, 4), opacity: 1 }], { duration: dur * .34, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished.catch(() => {}); if (!this.running) return e.remove();
+      if (!cued) await e.animate([{ transform: put(from.x, from.y, .52, 0), opacity: .5 }, { transform: put(sx, sy, .80, 5), opacity: 1, offset: .62 }, { transform: put(sx, sy + 8, .78, 4), opacity: 1 }], { duration: dur * .34, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished.catch(() => {}); if (!this.running) return e.remove();
       boss.classList.remove('lunge'); boss.classList.add('rush'); if (!this.reduced) this.lens?.push(won ? .5 : 1.2); if (!won) { void boss.offsetWidth; boss.classList.add('lunge'); }
       /* 두루마리는 아인 곁에 펼쳐진 채 남고, 그림의 색만 보스에게 날아간다 */
       if (roll) { if (won) { const g = document.createElement('div'); g.className = 'cb-champ scr-soul'; g.innerHTML = `<img src="${roll.pic}" alt="">`; fx.append(g); e.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: .3 }, { filter: 'brightness(.8) saturate(.35)' }], { duration: dur * .3, fill: 'forwards' }); await g.animate([{ transform: put(sx, sy + 8, .78, 4), opacity: .9, filter: 'blur(0) brightness(1.3)' }, { transform: put(bx + W * .1, H * .42, .74, -5), opacity: .75, filter: 'blur(3px) brightness(1.7)', offset: .65 }, { transform: put(bx, by, .5, -14), opacity: 0, filter: 'blur(9px) brightness(2.6)' }], { duration: dur * .22, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished.catch(() => {}); g.remove(); } else await e.animate([{ transform: put(sx, sy + 8, .78, 4) }, { transform: put(sx + 10, sy + 26, .72, 9) }], { duration: dur * .12, fill: 'forwards' }).finished.catch(() => {}); }
@@ -384,6 +396,7 @@
       }
     }
     stop() {
+      this.jang?.free(); this.cued = null;
       this.running = false;
       this.cancelAnimation();
       this.shadow?.stop();
@@ -392,7 +405,7 @@
     }
     diagnostics() {
       const sh = this.layered && this.shadow?.running ? this.shadow.diagnostics() : null;
-      return { version: '100.0.0', running: this.running, region: this.region, failed: [...this.failed],
+      return { version: '101.0.0', running: this.running, region: this.region, failed: [...this.failed],
         manifested: this.manifested, routes: [...this.routes], reduced: this.reduced, presentation: sh ? 'shadow' : this.layered ? 'layered' : 'cards',
         companionOnField: sh ? this.shadow.rv('comp') > .5 : !!this.query('.cb-companion.on'), shadow: sh ? { ...sh, companionShadow: this.shadow.companionShadow } : null };
     }
