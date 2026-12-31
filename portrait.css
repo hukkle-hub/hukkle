@@ -111,10 +111,12 @@
 #game .party-control-v6,#game .party-main-v6,#game .party-side-v6{flex:0 0 auto;overflow:visible}
 #game .party-control-v6 .party-principle{display:none}
 #game .party-main-v6{display:flex;flex-direction:column}
-#game .formation-field-v6{flex:0 0 366px}
+#game .formation-field-v6{flex:0 0 470px}
 #game .formation-ring{display:none}
-#game .party-slots-v6{inset:8px;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:8px}
-#game .party-slot-v6{grid-column:span 2;height:auto;max-height:none;transform:none!important}
+/* 줄 높이를 그림이 밀어내지 못하게 한다(minmax(0,…)). 그림은 칸을 채우기만 한다 */
+#game .party-slots-v6{inset:8px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+#game .party-slot-v6{grid-column:span 2;height:100%;min-height:0;max-height:none;transform:none!important}
+#game#game .party-slot-v6 img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:cover!important;object-position:50% 12%}
 #game .party-slot-v6:nth-child(4){grid-column:2/4}
 #game .party-slot-v6:nth-child(5){grid-column:4/6}
 #game .party-main-head{flex-direction:column;align-items:stretch;gap:8px}#game .party-main-head small,#game .party-main-head b{white-space:nowrap}
@@ -311,7 +313,7 @@
 #game .card-collection-grid>*{height:118px;min-height:118px}
 #game .card-collection-grid{grid-auto-rows:118px}
 #game .card-center-v4{flex:0 0 462px}
-#game .party-slot-v6 .slot-copy{left:7px;right:7px}
+#game .party-slot-v6 .slot-copy{left:13px;right:9px;bottom:14px}
 #game .party-slot-v6 .slot-copy *{word-break:keep-all}
 #game .codex-view-tabs{display:flex;gap:6px;overflow-x:auto}#game .codex-view-tabs button{flex:0 0 auto;white-space:nowrap;border-radius:99px;padding:0 14px}
 #game .toast{z-index:950}

@@ -17,7 +17,8 @@
 
   function closeMapScene() { stop(); document.getElementById('mapSceneLayer')?.classList.remove('open'); }
 
-  function openMapScene(target) {
+  /* quick: 뒤로 왔을 때. 붓칠과 인사를 되풀이하지 않고 그 자리를 바로 편다 */
+  function openMapScene(target, quick) {
     const S = cfg().mapScene; if (!S) return;
     stop();
     const [w, h] = S.mapRatio;
@@ -51,7 +52,7 @@
       talk.classList.remove('end'); q('.mj-choices').innerHTML = ''; p.textContent = '';
       const end = () => { if (ended || token !== run) return; ended = true; p.textContent = text; talk.classList.add('end'); talk.onclick = null; then?.(); };
       talk.onclick = end;
-      if (still()) return end();
+      if (still() || quick) { quick = false; return end(); }
       const step = () => { if (ended || token !== run) return; p.textContent = text.slice(0, ++i); if (i >= text.length) end(); else later(step, S.typeMs); };
       step();
     };
@@ -124,7 +125,7 @@
         locked ? [[W.first, () => pick('yeojaman')], [W.back, board]]
           : P.yes ? [[W.go, go], ...hunt(id), [W.party, () => { closeMapScene(); window.hyRoute('party'); }], [W.other, board]]
           : P.walk ? [[P.walk.go, () => walk(id)], ...(id === 'goheung' ? hunt(id) : []), ...(id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }]] : []), [W.other, board]]
-          : [[W.back, board]])), still() ? 0 : 450);
+          : [[W.back, board]])), still() || quick ? 0 : 450);
     };
 
     const pick = id => {
@@ -145,7 +146,8 @@
     q('.mj-intro').onclick = board;
     Object.values(S.places).forEach(p => { new Image().src = p.bg; });
 
-    if (typeof target === 'string' && S.places[target]) return pick(target);
+    if (typeof target === 'string' && S.places[target]) return quick ? visit(target) : pick(target);
+    if (quick) { quick = false; return board(); }
     if (still() || (S.replay === 'session' && seen())) return board();
     layer.classList.add('intro');
     const shots = [...layer.querySelectorAll('.mj-shot')];

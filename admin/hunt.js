@@ -68,6 +68,8 @@
   const keep = () => { store().at = [S.region, S.node]; A.save(); };
   function wire(next) { const go = { info, region: map, fight, again: info, next: () => { S.node = next[0]; keep(); info(); }, map: () => A.exit('map'), home: () => A.exit('home'), party: () => { keep(); A.exit('party', S.region); } }; root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (!busy) go[b.dataset.go]?.(); }); }
   window.HYHunt = {
+    /* 뒤로가기: 상대·결과 화면이면 지역으로. 지역 화면이면 바깥(지도)이 받는다 */
+    back() { if (busy || S.view === 'map' || !root?.innerHTML) return false; map(); return true; },
     start(api, region) { A = api; const st = document.createElement('style'); st.textContent = css; document.head.append(st); root = document.createElement('div'); root.id = 'hunt'; A.game.dataset.phase = 'hunt'; A.game.append(root); const at = store().at; S.region = H[region] ? region : at?.[0] && H[at[0]] ? at[0] : 'palyoung'; S.node = at?.[0] === S.region ? at[1] : null; },
     ready() { if (root && !root.innerHTML && book().length) map(); }, redraw() { if (!busy && S.view === 'map' && root?.innerHTML) map(); else if (!busy && S.view === 'info') info(); }, view: () => ({ ...S, busy, foe: S.node ? store().foe[S.node] : null, open: H[S.region].nodes.map((n, i) => open(H[S.region], i)) })
   };

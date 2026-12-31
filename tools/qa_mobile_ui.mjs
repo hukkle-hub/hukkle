@@ -161,11 +161,13 @@ const internalHeaderChecks = [];
 const minimumFontChecks = [];
 // 카드 탭은 격 고르기, 지도 탭은 지도 장면으로 열린다. 덮은 화면을 닫고 원래 검사를 이어 간다.
 const closeSkin = async () => { if (await page.locator('#cardLoreLayer.open').count()) await page.locator('#cardLoreLayer .dz-prev').click(); await page.waitForFunction(() => !document.querySelector('#cardLoreLayer.open')); if (await page.locator('#cardGateLayer.open').count()) await page.locator('#cardGateLayer .cg-all').click(); if (await page.locator('#cardBookLayer.open').count()) await page.evaluate(() => { document.querySelector('#cardBookLayer').className = ''; }); if (await page.locator('#mapSceneLayer.open').count()) await page.locator('#mapSceneLayer .mj-detail').click(); };
+/* ‹ 는 바로 앞 화면으로 간다. 거듭 누르면 반드시 메인에 닿아야 한다 */
+const goHome = async () => { for (let n = 0; n < 12; n++) { if (await page.locator('.screen.active').getAttribute('data-screen') === 'home') return; await page.evaluate(() => window.hyBackTrail.go()); await page.waitForTimeout(160); } throw new Error('뒤로가기로 메인에 닿지 못함'); };
 const goTo = async screen => {
   await closeSkin();
   let current = await page.locator('.screen.active').getAttribute('data-screen');
   if (['inventory','shop','missions'].includes(screen)) {
-    if (current !== 'home') await page.locator('.screen.active .back[data-route="home"]').click();
+    if (current !== 'home') await goHome();
     await page.locator(`.screen.active .home-hit[data-screen="${screen}"]`).click();
   } else await page.locator(`.screen.active .nav button[data-route="${screen}"]`).click();
 };
@@ -174,7 +176,7 @@ for (let i = 0; i < 50; i++) {
   console.log(`QA route ${i + 1}/50: ${screen}`);
   if (screen === 'home') {
     const current = await page.locator('.screen.active').getAttribute('data-screen');
-    if (current !== 'home') await page.locator('.screen.active .back[data-route="home"]').click();
+    if (current !== 'home') await goHome();
   } else {
     await goTo(screen);
   }
@@ -390,7 +392,7 @@ await page.evaluate(() => {
   window.hyState.firstDestination = 'yeojaman';
   window.hySave();
 });
-await page.locator('.screen.active .back[data-route="home"]').click();
+await goHome();
 await page.locator('.home-action').click();
 await page.waitForTimeout(800);
 const journeyLinked = await page.locator('#journeyFrame').getAttribute('src');
@@ -434,8 +436,8 @@ await page.evaluate(() => {
   window.hyState.screen = 'journey';
   window.hySave();
   sessionStorage.setItem('hy-title-passed', '1');
-  document.querySelector('#journeyFrame').src = 'about:blank';
 });
+await page.waitForTimeout(500);
 await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForSelector('.screen[data-screen="home"].active');
 const startupRecovery = await page.locator('.screen.active').getAttribute('data-screen');
@@ -504,9 +506,9 @@ if (
   journeyContextChecks.partyCount !== '5' ||
   journeyContextChecks.companionManifested !== 'true' ||
   !travelHomeLayout.inside || !travelHomeLayout.touch || travelHomeLayout.label !== '메인으로' ||
-  travelDirectHome.screen !== 'home' || travelDirectHome.frame !== 'about:blank' ||
+  travelDirectHome.screen !== 'home' || travelDirectHome.frame !== null ||
   !dungeonHomeLayout.inside || !dungeonHomeLayout.touch || dungeonHomeLayout.overlap || dungeonHomeLayout.label !== '메인으로 나가기' ||
-  dungeonDirectHome.screen !== 'home' || dungeonDirectHome.frame !== 'about:blank' ||
+  dungeonDirectHome.screen !== 'home' || dungeonDirectHome.frame !== null ||
   startupRecovery !== 'home' ||
   !Object.values(functionalChecks).every(Boolean) ||
   cinematicCount !== 0 ||
