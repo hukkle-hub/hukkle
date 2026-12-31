@@ -32,6 +32,7 @@ await page.evaluate(()=>{
 });
 await page.locator('#cardEvolve').click();
 await page.locator('#cardGrowLayer [data-tab="evolve"]').click();
+await page.evaluate(()=>{for(const k in HY_GROW.rate.evolve)HY_GROW.rate.evolve[k]=1}); // 실패는 qa:grow 에서 따로 본다
 await page.locator('#cardGrowLayer .gw-go').click();await page.locator('.gw-done').click({timeout:15000});
 await page.locator('#cardGrowLayer .gw-go').click();await page.locator('#manifestResult').waitFor({timeout:15000});
 const finalChecks=await page.evaluate(()=>{

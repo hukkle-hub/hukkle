@@ -7,6 +7,8 @@ window.HY_GROW = {
   qty: n => 1 + Math.floor(n / 6),
   gold: n => (n + 1) * 300,
   undoGold: 2000,
+  /* 실패하면 재료와 돈만 사라지고 카드·별·정성은 그대로다. 실패할 때마다 add 만큼 오르고, 성공하면 처음 확률로 돌아온다 */
+  rate: { enhance: n => Math.max(.6, 1 - n * .025), evolve: { 2: 1, 3: .9, 4: .8, 5: .7, 6: .6 }, add: { enhance: .1, evolve: .15 }, lose: .5 }, // lose: 진화에 실패할 때 사라지는 조각의 비율
   offerings: [
     { id: 'paper', stat: 0, name: '지전', label: '공격', act: '지전을 태운다', img: 'assets/items/paper.webp', from: '던전 어디서나 얻고, 상점에서도 삽니다', fx: 'ember' },
     { id: 'rope', stat: 1, name: '금줄', label: '방어', act: '금줄을 두른다', img: 'assets/items/rope.webp', from: '녹동항 던전에서 얻고, 상점에서도 삽니다', fx: 'thread' },
@@ -60,11 +62,16 @@ window.HY_GROW = {
   const upOf = c => { const u = K.state.cardUp?.[c.id]; return [0, 1, 2].map(i => Math.max(0, Math.min(G.each, Number(u?.[i]) || 0))); };
   const sum = u => u[0] + u[1] + u[2], capOf = c => K.stage(c) * G.perStar, have = id => Number(K.state.itemQty?.[id] || 0);
   const rgb = c => { const h = G.tint[c.faction] || '#ffd58a'; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(','); };
+  const failOf = c => K.state.growFail?.[c.id] || [0, 0], setFail = (c, i, n) => { const f = [...failOf(c)]; f[i] = n; K.state.growFail = { ...(K.state.growFail || {}), [c.id]: f }; };
+  const rateE = c => Math.min(1, G.rate.enhance(sum(upOf(c))) + failOf(c)[0] * G.rate.add.enhance), rateV = (c, nx) => Math.min(1, G.rate.evolve[nx] + failOf(c)[1] * G.rate.add.evolve), pc = r => Math.round(r * 100) + '%';
+  const inScroll = c => window.HYScroll.has(c) && !K.final(c), sc = () => el.querySelector('.gw-art .sc'), Sc = () => window.HYScroll;
+  const chance = (r, f) => `<em class="gw-rate${r < 1 ? '' : ' sure'}">성공 ${pc(r)}${f && r < 1 ? ' ▲' : ''}</em>`;
   const stars = (n, k = 0) => `<div class="gw-stars" aria-label="${n}성">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= n ? 'on' : ''}${i === k ? ' new' : ''}">★</i>`).join('')}</div>`;
 
+  const cls = c => 'open ' + at.tab + (inScroll(c) ? ' scr g' + (window.HY_SCROLL.grade[c.grade] || 1) : '');
   function frame(c) {
-    el.style.setProperty('--t', G.tint[c.faction] || '#ffd58a'); el.className = 'open ' + at.tab;
-    el.innerHTML = `<div class="gw-art"><img src="${c.img}" alt="${c.name}"></div><div class="gw-veil"></div><canvas class="gw-fx"></canvas>
+    el.style.setProperty('--t', G.tint[c.faction] || '#ffd58a'); el.className = cls(c);
+    el.innerHTML = `<div class="gw-art">${inScroll(c) ? `<img class="gw-wall" src="${c.img}" alt="">` + Sc().html(c) : `<img src="${c.img}" alt="${c.name}">`}</div><div class="gw-veil"></div><canvas class="gw-fx"></canvas>
     <header><button data-g="back" aria-label="카드로 돌아가기">${I.back}</button><button data-g="home" aria-label="메인으로">${I.home}</button></header>
     <div class="gw-name"><b>${c.name.replace(/\(.*?\)/g, '')}</b><div class="gw-starbox"></div></div><div class="gw-sheet"><div class="gw-grab" aria-hidden="true"></div><nav><button data-tab="enhance">강화</button><button data-tab="evolve">진화</button></nav><section class="gw-panel"></section></div>`; grab(el.querySelector('.gw-sheet'));
     fx = new Fx(el.querySelector('.gw-fx')); fx.size();
@@ -80,18 +87,18 @@ window.HY_GROW = {
   }
   function paint() {
     const c = K.cards.find(x => x.id === at.id); if (!c) return;
-    el.className = 'open ' + at.tab; el.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === at.tab); b.setAttribute('aria-pressed', b.dataset.tab === at.tab); });
+    el.className = cls(c); el.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === at.tab); b.setAttribute('aria-pressed', b.dataset.tab === at.tab); });
     el.querySelector('.gw-starbox').innerHTML = stars(K.stage(c)) + (K.final(c) ? '<em>✦ 현현</em>' : ''); (at.tab === 'enhance' ? enhance : K.stage(c) < 6 ? evolve : manifest)(c, el.querySelector('.gw-panel'));
   }
 
   /* ── 강화 ── */
   function enhance(c, box) {
     const st = K.stage(c), base = K.stat(c, st), u = upOf(c), n = sum(u), cap = capOf(c), full = n >= cap, now = K.C.grow(base, u), o = G.offerings[at.pick], q = G.qty(n), gold = G.gold(n), stuck = u[o.stat] >= G.each;
-    const lack = have(o.id) < q, poor = K.state.gold < gold;
+    const lack = have(o.id) < q, poor = K.state.gold < gold, rt = rateE(c), fl = failOf(c)[0];
     box.innerHTML = `<div class="gw-head"><h3>정성 <b>${n}</b> / ${cap}</h3><span>${st < 6 ? `별이 오를 때마다 ${G.perStar}번 더` : '끝까지 자란 카드'}</span>${n ? `<button data-g="undo">${I.undo}되돌리기</button>` : ''}</div>
     <div class="gw-offers">${G.offerings.map((f, i) => { const a = u[f.stat], nx = [...u]; nx[f.stat]++; const to = K.C.grow(base, nx)[f.stat], max = a >= G.each; return `<button data-o="${i}" class="${i === at.pick ? 'on' : ''}" aria-pressed="${i === at.pick}"><img src="${f.img}" alt=""><b>${f.label}</b><strong>${num(now[f.stat])}</strong><small>${full || max ? (max ? '끝까지 올림' : '&nbsp;') : `▲ ${num(to - now[f.stat])}`}</small><span class="gw-pips">${Array.from({ length: G.each }, (_, k) => `<i class="${k < a ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>
-    <p class="gw-note">${full ? (st < 6 ? '이 별에서 올릴 수 있는 정성을 모두 올렸습니다.' : '더 올릴 정성이 없습니다. 되돌려 다르게 나눌 수 있습니다.') : stuck ? `${jo(o.label, '은', '는')} 끝까지 올렸습니다. 다른 정성을 고르세요.` : lack ? `${jo(o.name, '은', '는')} ${o.from}.` : `정성이 통하면(${G.keep * 100}%) 재료가 그대로 남습니다.`}</p>
-    <button class="gw-go" data-g="${full && st < 6 ? 'toEvo' : 'offer'}" ${full && st >= 6 || stuck && !full ? 'disabled' : ''}>${full && st < 6 ? `<b>진화하러 가기</b>` : full ? '<b>정성을 모두 올렸습니다</b>' : `<b>${o.act}</b><span><i class="${lack ? 'no' : ''}">${o.name} ${q} <small>(${num(have(o.id))})</small></i><i class="${poor ? 'no' : ''}">${num(gold)}원</i></span>`}</button>`;
+    <p class="gw-note">${full ? (st < 6 ? '이 별에서 올릴 수 있는 정성을 모두 올렸습니다.' : '더 올릴 정성이 없습니다. 되돌려 다르게 나눌 수 있습니다.') : stuck ? `${jo(o.label, '은', '는')} 끝까지 올렸습니다. 다른 정성을 고르세요.` : lack ? `${jo(o.name, '은', '는')} ${o.from}.` : rt < 1 ? `실패해도 카드는 그대로, 다음 확률은 ${G.rate.add.enhance * 100}% 오릅니다.` : `정성이 통하면(${G.keep * 100}%) 재료가 그대로 남습니다.`}</p>
+    <button class="gw-go" data-g="${full && st < 6 ? 'toEvo' : 'offer'}" ${full && st >= 6 || stuck && !full ? 'disabled' : ''}>${full && st < 6 ? `<b>진화하러 가기</b>` : full ? '<b>정성을 모두 올렸습니다</b>' : `<b>${o.act}${chance(rt, fl)}</b><span><i class="${lack ? 'no' : ''}">${o.name} ${q} <small>(${num(have(o.id))})</small></i><i class="${poor ? 'no' : ''}">${num(gold)}원</i></span>`}</button>`;
     box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (at.busy) return; at.pick = +b.dataset.o; paint(); });
     const go = box.querySelector('.gw-go'); go.onclick = () => go.dataset.g === 'toEvo' ? (at.tab = 'evolve', paint()) : offer(c);
     const un = box.querySelector('[data-g="undo"]'); if (un) un.onclick = () => undo(c, un);
@@ -101,12 +108,19 @@ window.HY_GROW = {
     if (n >= capOf(c) || u[o.stat] >= G.each) return;
     if (have(o.id) < q) return K.toast(`${jo(o.name, '이', '가')} 모자랍니다. ${o.from}.`);
     if (K.state.gold < gold) return K.toast('돈이 모자랍니다.');
-    at.busy = true; const lucky = Math.random() < G.keep; if (!lucky) K.state.itemQty[o.id] = have(o.id) - q; K.state.gold -= gold; u[o.stat]++; K.state.cardUp = { ...(K.state.cardUp || {}), [c.id]: u };
+    at.busy = true; const ok = Math.random() < rateE(c), lucky = ok && Math.random() < G.keep; if (!ok) return miss(c, o, q, gold); setFail(c, 0, 0); if (!lucky) K.state.itemQty[o.id] = have(o.id) - q; K.state.gold -= gold; u[o.stat]++; K.state.cardUp = { ...(K.state.cardUp || {}), [c.id]: u };
     const sp = K.state.cardUpSpent = K.state.cardUpSpent || {}, s = sp[c.id] = sp[c.id] || {}; if (!lucky) s[o.id] = (s[o.id] || 0) + q; K.save(); K.money();
-    buzz(18); fx[o.fx](); el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow');
+    buzz(18); fx[o.fx](); if (sc()) Sc().soak(sc(), c); el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow');
     const from = el.querySelectorAll('.gw-offers strong')[at.pick], a = +from.textContent.replace(/,/g, ''), b = K.C.grow(K.stat(c, K.stage(c)), u)[o.stat]; from.parentElement.classList.add('hit');
     if (!still()) { const t0 = performance.now(); await new Promise(r => { const f = t => { const k = Math.min(1, (t - t0) / 520); from.textContent = num(a + (b - a) * (1 - (1 - k) ** 3)); k < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); await wait(180); }
     if (lucky) { say('정성이 통했다', `${jo(o.name, '이', '가')} 그대로 남았습니다`); buzz([20, 40, 30]); }
+    at.busy = false; paint();
+  }
+  /* 실패: 불이 두루마리로 옮겨붙었다가 잡힌다. 사라지는 것은 재료와 돈뿐이다 */
+  async function miss(c, o, q, gold) {
+    K.state.itemQty[o.id] = have(o.id) - q; K.state.gold -= gold; const n = failOf(c)[0] + 1; setFail(c, 0, n); K.save(); K.money(); buzz([40, 30, 40]);
+    const tell = () => { say('불길을 잡았다', `그림은 무사합니다. ${jo(o.name, '과', '와')} 돈만 사라졌습니다`); fx.steam(16); };
+    if (sc()) { fx.ember(30); await Sc().burn(sc(), c, .36, tell); } else { fx.ember(70); el.classList.add('scorch'); await wait(700); tell(); await wait(500); el.classList.remove('scorch'); }
     at.busy = false; paint();
   }
   function say(t, s) { const d = document.createElement('div'); d.className = 'gw-say'; d.innerHTML = `<b>${t}</b><span>${s}</span>`; el.append(d); setTimeout(() => d.remove(), 1700); }
@@ -120,18 +134,24 @@ window.HY_GROW = {
   /* ── 진화 ── */
   const opens = (c, n) => { const x = c.sys; return n === 2 ? ['특성이 열립니다', x.trait[0], x.trait[1]] : n === 3 ? ['스킬이 강해집니다', x.skill[0], x.skill[3]] : n === 4 ? ['리더 효과가 열립니다', x.leader[0], x.leader[1]] : n === 5 ? ['고유 스킬이 열립니다', x.uniq[0], x.uniq[2]] : ['고유 스킬이 완성됩니다', x.uniq[0], x.uniq[3]]; };
   function evolve(c, box) {
-    const st = K.stage(c), nx = st + 1, u = upOf(c), a = K.C.grow(K.stat(c, st), u), b = K.C.grow(K.stat(c, nx), u), cost = K.cost[nx], f = Number(K.state.cardFragments?.[c.id] || 0), ok = f >= cost, [k, name, text] = opens(c, nx);
+    const st = K.stage(c), nx = st + 1, u = upOf(c), a = K.C.grow(K.stat(c, st), u), b = K.C.grow(K.stat(c, nx), u), cost = K.cost[nx], f = Number(K.state.cardFragments?.[c.id] || 0), ok = f >= cost, rt = rateV(c, nx), [k, name, text] = opens(c, nx);
     box.innerHTML = `<div class="gw-head"><h3><b>${st}</b>성 ${I.arrow} <b>${nx}</b>성</h3><span>정성 자리 +${G.perStar}</span></div>
     <div class="gw-comp">${['공격', '방어', '체력', '속도'].map((t, i) => `<div><span>${t}</span><em>${num(a[i])}</em>${I.arrow}<b>${num(b[i])}</b></div>`).join('')}</div>
     <div class="gw-open"><small>${k}</small><b>${name}</b><p>${[].concat(text).join('<br>')}</p></div>
     <div class="gw-frag"><span>기록 조각</span><i><u style="width:${Math.min(100, f / cost * 100)}%"></u></i><b>${f} / ${cost}</b></div>
-    <button class="gw-go ${ok ? '' : 'want'}" data-g="evo">${ok ? `<b>${nx}성으로 진화</b>` : `<b>조각 모으러 가기</b><span><i>${K.where(c)} 던전에서 만나 씻기면 남깁니다</i></span>`}</button>`;
+    <button class="gw-go ${ok ? '' : 'want'}" data-g="evo">${ok ? `<b>${nx}성으로 진화${chance(rt, failOf(c)[1])}</b>${rt < 1 ? `<span><i>실패하면 조각 ${Math.ceil(cost * G.rate.lose)}개만 사라지고 별은 그대로입니다</i></span>` : ''}` : `<b>조각 모으러 가기</b><span><i>${K.where(c)} 던전에서 만나 씻기면 남깁니다</i></span>`}</button>`;
     box.querySelector('.gw-go').onclick = () => ok ? doEvolve(c, nx, cost) : (shut(), K.route('map'));
   }
   async function doEvolve(c, nx, cost) {
-    if (at.busy) return; at.busy = true; K.state.cardFragments[c.id] -= cost; K.state.cardStages[c.id] = nx; K.state.cardViewStage = nx; K.save();
+    if (at.busy) return; at.busy = true;
+    if (Math.random() >= rateV(c, nx)) {
+      const lost = Math.ceil(cost * G.rate.lose); K.state.cardFragments[c.id] -= lost; setFail(c, 1, failOf(c)[1] + 1); K.save(); const next = rateV(c, nx);
+      el.classList.add('rite'); buzz(20); await wait(350); fx.gather(rgb(c)); await wait(1300); buzz([60, 40, 60]); fx.ember(80); const tell = () => { say('다시 배접하였다', `그림은 무사합니다. 조각 ${lost}개가 탔습니다<br>다음 확률 ${pc(next)}`); fx.steam(26); };
+      if (sc()) await Sc().burn(sc(), c, .62, tell); else { el.classList.add('scorch'); await wait(900); tell(); await wait(600); el.classList.remove('scorch'); } await wait(700); el.classList.remove('rite'); at.busy = false; return paint();
+    }
+    setFail(c, 1, 0); K.state.cardFragments[c.id] -= cost; K.state.cardStages[c.id] = nx; K.state.cardViewStage = nx; K.save();
     const [k, name, text] = opens(c, nx), col = rgb(c); el.classList.add('rite'); buzz(20); await wait(350); fx.gather(col); await wait(1450);
-    flash(); fx.burst(col); buzz([30, 30, 60]); el.querySelector('.gw-starbox').innerHTML = stars(nx, nx); el.classList.add('born'); await wait(900);
+    sc() ? Sc().soak(sc(), c, 1700) : flash(); fx.burst(col); buzz([30, 30, 60]); el.querySelector('.gw-starbox').innerHTML = stars(nx, nx); el.classList.add('born'); await wait(900);
     const d = document.createElement('div'); d.className = 'gw-done'; d.innerHTML = `<h2>${nx}성</h2><small>${k}</small><b>${name}</b><p>${[].concat(text).join('<br>')}</p><i>눌러서 계속</i>`; el.append(d);
     await new Promise(r => d.onclick = r); d.remove(); el.classList.remove('rite', 'born'); at.busy = false; paint();
   }
@@ -141,7 +161,7 @@ window.HY_GROW = {
   function manifest(c, box) {
     const m = K.manifestCost(c), pend = K.state.finalPending?.[c.id], S = K.seal, now = K.final(c) ? K.finalSkills(c) : [], pct = Math.round((K.C.T.MAN - 1) * 100);
     const slot = i => { const t = now[i]; return t ? `<div class="${t.hidden ? 'hid' : t.rare ? 'rare' : ''}"><small>${t.grade}</small><b>${t.name}</b><p>${t.desc}</p></div>` : `<div class="shut"><small>${i < 2 ? `특성 ${i + 1}` : '완전 히든'}</small><b>${i < 2 ? '?' : '???'}</b><p>${i < 2 ? `${K.rare * 100}%로 레어` : `${K.hid * 100}%로 열림`}</p></div>`; };
-    box.innerHTML = `<div class="gw-head"><h3><b>${m.again ? '다시 ' : ''}현현</b></h3><span>${m.again ? '새 특성을 받아 온 뒤 고릅니다' : `모든 능력 +${pct}% · 카드를 깨고 나옵니다`}</span></div>
+    box.innerHTML = `<div class="gw-head"><h3><b>${m.again ? '다시 ' : ''}현현</b></h3><span>${m.again ? '새 특성을 받아 온 뒤 고릅니다' : `모든 능력 +${pct}% · ${Sc().has(c) ? '두루마리에서 걸어 나옵니다' : '카드를 깨고 나옵니다'}`}</span></div>
     <div class="gw-slots">${[0, 1, 2].map(slot).join('')}</div>
     <div class="gw-seal"><span>${K.region(m.region)} 보스 인장</span><i>${Array.from({ length: S }, (_, i) => `<u class="${i < m.seals ? 'on' : ''}">印</u>`).join('')}</i><b>${m.seals} / ${S}</b></div>${m.again ? `<div class="gw-frag"><span>기록 조각</span><i><u style="width:${Math.min(100, m.frag / K.refrag * 100)}%"></u></i><b>${m.frag} / ${K.refrag}</b></div>` : ''}
     <button class="gw-go ${pend || m.ok ? '' : 'want'}" data-g="man">${pend ? '<b>새 특성 고르기</b>' : m.ok ? `<b>${m.again ? '다시 현현' : '현현'}</b>` : `<b>${m.seals < S ? '인장 모으러 가기' : '조각 모으러 가기'}</b><span><i>${K.region(m.region)} ${m.seals < S ? '보스를 이기면 하나씩 받습니다' : '던전에서 모읍니다'}</i></span>`}</button>`;
@@ -149,8 +169,16 @@ window.HY_GROW = {
   }
   /* 카드 테두리 안에 갇혔던 그림에 금이 가고, 조각이 흩어지면 카드 밖의 모습이 드러난다 */
   const CRACK = [[0, 0], [38, 0], [100, 0], [0, 34], [46, 40], [100, 30], [0, 70], [54, 66], [100, 74], [0, 100], [44, 100], [100, 100]], TRI = [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4], [3, 4, 7], [3, 7, 6], [4, 5, 8], [4, 8, 7], [6, 7, 10], [6, 10, 9], [7, 8, 11], [7, 11, 10]];
+  /* 먹이 번지며 그림이 비고, 그 먹이 사람의 그림자로 모여 족자 앞으로 걸어 나온다 */
+  async function stepOut(c) {
+    at.busy = true; const col = rgb(c), s = sc(), m = window.HY_SCROLL.cut(c.id); el.classList.add('rite', 'out-of'); buzz(20); await wait(700); fx.gather(col, 70); await wait(600);
+    const f = document.createElement('div'); f.className = 'gw-step'; f.style.setProperty('--m', `url("${new URL(m, document.baseURI)}")`); f.innerHTML = `<i></i><img src="${c.img}" alt="">`; el.append(f); await f.lastChild.decode?.().catch(() => {});
+    const d = Sc().drain(s, c, 2100); await wait(900); f.classList.add('ink'); buzz([15, 120, 15, 120, 15]); await d; await wait(150);
+    f.classList.add('walk'); el.classList.add('walked'); buzz([20, 60, 90]); await wait(900); fx.burst(col, 120, .5); await wait(900); el.classList.add('world'); await wait(1500);
+    el.querySelector('.gw-art').innerHTML = `<img src="${c.img}" alt="${c.name}">`; Sc().free(); el.className = 'open evolve seen'; await wait(60); f.remove(); K.unlock(c); at.busy = false;
+  }
   async function doManifest(c) {
-    if (at.busy) return; at.busy = true; const col = rgb(c), fig = window.hyCompanion3D?.[c.id]; el.classList.add('rite', 'man'); await wait(300);
+    if (at.busy) return; if (sc()) return stepOut(c); at.busy = true; const col = rgb(c), fig = window.hyCompanion3D?.[c.id]; el.classList.add('rite', 'man'); await wait(300);
     const s = document.createElement('div'); s.className = 'gw-card'; s.innerHTML = `<div class="whole"><img src="${c.img}" alt=""></div>` + TRI.map(t => { const x = (t.reduce((n, i) => n + CRACK[i][0], 0) / 3 - 50), y = (t.reduce((n, i) => n + CRACK[i][1], 0) / 3 - 50); return `<div style="clip-path:polygon(${t.map(i => CRACK[i].map(v => v + '%').join(' ')).join(',')});--x:${(x * 7).toFixed(0)}px;--y:${(y * 7).toFixed(0)}px;--r:${(x * 1.6).toFixed(0)}deg;transform-origin:${x + 50}% ${y + 50}%"><img src="${c.img}" alt=""></div>`; }).join('') + `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${TRI.map(t => `<path pathLength="1" d="M${t.map(i => CRACK[i].join(' ')).join('L')}Z"/>`).join('')}</svg>`;
     el.append(s); await wait(1000); fx.gather(col, 120); await wait(700); s.classList.add('crack'); buzz([15, 90, 15, 90, 40]); await wait(1250);
     flash(); fx.burst(col, 170, .45); buzz(90); s.classList.add('break'); el.classList.add('out'); if (fig) { const f = document.createElement('img'); f.className = 'gw-fig'; f.src = fig; f.alt = ''; el.append(f); }

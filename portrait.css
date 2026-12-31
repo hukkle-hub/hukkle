@@ -400,3 +400,38 @@
 #game #manifestResult.on-art{place-items:end center;padding:0 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent 34%,#04070bcc 58%,#04070b 88%);animation:cg-fade .4s both}#game #manifestResult.on-art .mr-box{max-width:520px}#game #manifestResult.on-art .mr-box>img{display:none}#game #manifestResult.on-art h3{margin:0;font:400 40px/1.1 'HyBrush',"Noto Serif KR",serif;text-shadow:0 0 16px #000}#game #manifestResult.on-art .mr-box>p{margin:4px 0 12px;font-size:15px;color:#ffd98e}
 #game #manifestResult.on-art .main{background:linear-gradient(#f6d998,#c39443);color:#231502;border:0}
 #game .dz-tools{grid-template-columns:repeat(4,1fr) 56px}#game .dossier .dz-tools .dz-up{color:#ffe0a2}#game .dossier .dz-tools .dz-up svg{width:30px;height:30px;padding:6px;box-sizing:content-box;margin:-9px 0 -3px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#8a6328,#2b1c0a);box-shadow:inset 0 0 0 1px #f0cd83,0 0 14px #e9ac4a66;stroke:#ffe9bd}
+
+/* ── v99 두루마리 ── 족자(sc-mount)의 뚫린 칸 아래에 그림(sc-pic)이 깔리고, 움직일 때만 캔버스(sc-gl)가 덮는다 */
+#game .sc{position:relative;display:block;filter:drop-shadow(0 14px 18px #000a) drop-shadow(0 3px 4px #0008)}#game .sc.sm{filter:none}
+#game .sc>img,#game .sc-gl{position:absolute;display:block;max-width:none}#game .sc .sc-pic{object-fit:cover}#game .sc .sc-mount,#game .sc-gl{left:0;top:0;width:100%;height:100%;object-fit:fill}
+#game .sc.live>img,#game .sc.live>.sc-tag,#game .sc.wait>*{visibility:hidden}#game .sc .sc-gl{visibility:visible}
+/* 제첨: 그림 왼쪽 위에 붙인 이름 쪽지 */
+#game .sc-tag{position:absolute;left:19.3%;display:flex;flex-direction:column;align-items:center;gap:7px;animation:cg-fade .5s both}
+#game .sc-tag b{writing-mode:vertical-rl;text-orientation:upright;padding:11px 5px 9px;font:400 27px/1.05 'HyBrush',"Noto Serif KR",serif;letter-spacing:-1px;color:#231a10;background:linear-gradient(100deg,#efe2c0,#e2d0a4);box-shadow:inset 0 0 0 1px #6b4f2766,inset 0 0 0 3.5px #efe2c0,inset 0 0 0 4.5px #6b4f2744,0 1px 3px #0006}
+#game .sc-tag.g5 b,#game .sc-tag.g4 b{background:linear-gradient(100deg,#8f1f1c,#6f1514);color:#f6dc9a;box-shadow:inset 0 0 0 1px #d9ac54,inset 0 0 0 3px #7d1917,inset 0 0 0 3.5px #d9ac5488,0 1px 3px #0008}
+#game .sc-tag i{width:27px;height:27px;display:grid;place-items:center;font:700 16px/1 "Noto Serif KR",serif;color:#fbe9d8;background:#a3252b;border-radius:3px}
+#game .dz-hero{container-type:size}#game .dossier.scr .dz-frame{overflow:visible;display:flex;justify-content:center;align-items:flex-start;inset:0;width:auto;animation:none!important}
+#game .dossier.scr .dz-frame .sc{flex:0 0 auto;margin-top:62px;width:min(103cqw,calc((100cqh - 232px)*.632))}#game .dossier.scr .dz-frame img{animation:none!important;transform:none!important}
+#game .dossier.scr .dz-back{filter:blur(38px) brightness(.34) saturate(.8)}#game .dossier.scr .dz-name{display:none}
+#game .dossier.scr .dz-hero:after{background:linear-gradient(0deg,#04070be6,#04070bb8 15%,transparent 24%)}
+#game .dossier.scr .dz-hero blockquote{bottom:94px;left:66px;right:66px;height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.45}#game .dossier.scr .dz-pager{bottom:94px}#game .dossier.scr .dz-pager span{display:none}
+#game .dossier.scr.full .dz-frame .sc{margin-top:calc((100cqh - min(100cqh,160cqw))/2);width:min(103cqw,62cqh)}#game .dossier.scr.full .dz-hero:after{background:none}
+#game .dossier.shut :is(blockquote,.dz-tools,.dz-pager,.dz-menubtn){opacity:0;transition:opacity .2s}
+/* 카드 목록의 작은 족자 */
+#game #cardBookLayer .bk-card.scr{height:auto;padding:0 0 4px;overflow:visible;border:0;background:none;box-shadow:none}#game .bk-card.scr:after{display:none}#game .bk-card.scr .bk-pic{position:relative;inset:auto;display:block;overflow:visible}#game .bk-card.scr .bk-pic .sc{width:100%;margin:0}#game .bk-card.scr .bk-pic .sc-mount{object-fit:fill}
+#game .bk-card.scr .bk-name{position:static;display:block;margin-top:5px}#game .bk-card.scr .bk-el{left:16%;top:9%}#game .bk-card.scr .bk-tag{right:14%;top:9%}#game .bk-card.scr.no .bk-pic .sc-mount{filter:brightness(.5) saturate(.35)}
+/* 키우기 화면 */
+#game .gw-art{container-type:size}#game #cardGrowLayer.scr .gw-art{display:flex;justify-content:center;align-items:flex-start}#game #cardGrowLayer.scr .gw-art .gw-wall{position:absolute;inset:0;transform:scale(1.2)!important;filter:blur(38px) brightness(.34) saturate(.8)!important;animation:none!important}
+#game #cardGrowLayer.scr .gw-art .sc{flex:0 0 auto;margin-top:62px;width:min(103cqw,calc((100cqh - 232px)*.632));transition:transform .8s cubic-bezier(.3,0,.2,1)}#game #cardGrowLayer.scr .gw-art .sc>img{transform:none!important;filter:none!important;animation:none!important;transition:none}
+#game #cardGrowLayer.scr .gw-veil{background:linear-gradient(#04070b80,#04070b00 12%,#04070b00 40%,#05080eeb 53%,#05080e 66%)}#game #cardGrowLayer.scr .gw-name{text-align:center}#game #cardGrowLayer.scr .gw-name>b{display:none}#game #cardGrowLayer.scr .gw-starbox{justify-content:center}#game #cardGrowLayer.scr .gw-stars{font-size:25px;gap:5px;padding:1px 16px 3px;border-radius:20px;background:#05080ea6}#game #cardGrowLayer.scr.rite .gw-veil{opacity:0}#game #cardGrowLayer.scr.rite .gw-art .sc{transform:translateY(4cqh)}
+#game #cardGrowLayer.scr.rite.born .gw-name{display:block;top:auto;bottom:40%}#game .gw-rate{margin-left:9px;padding:2px 9px 3px;border-radius:10px;font:700 14px/1.3 system-ui,sans-serif;vertical-align:2px;background:#23150222;color:#4a2c05}#game .gw-rate.sure{color:#1d5a2c}
+#game .gw-say{line-height:1.5;padding:34px 0 40px;background:radial-gradient(60% 50% at 50% 50%,#04060be0,#04060ba6 55%,#04060b00)}#game #cardGrowLayer.scorch .gw-art img{animation:gw-scorch 1s both}@keyframes gw-scorch{0%{filter:none}30%{filter:sepia(1) saturate(3.5) hue-rotate(-22deg) brightness(.8)}60%{filter:sepia(1) saturate(1.5) brightness(.3)}100%{filter:none}}
+/* 현현: 먹 그림자 → 색을 얻고 → 족자보다 커지며 앞으로 */
+#game .gw-step{position:absolute;inset:0;z-index:4;pointer-events:none;transform:translateY(2%) scale(.6);transform-origin:50% 44%;opacity:0;filter:blur(9px)}#game .gw-step>*{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:var(--m) 50% 30%/cover no-repeat;mask:var(--m) 50% 30%/cover no-repeat}
+#game .gw-step>i{background:#0b0a0e}#game .gw-step>img{object-fit:cover;object-position:50% 30%!important;opacity:0}
+#game .gw-step.ink{opacity:1;filter:blur(2.5px);transition:opacity 1.3s ease-in,filter 1.4s}#game .gw-step.walk{transform:none;filter:blur(0) drop-shadow(0 0 26px color-mix(in srgb,var(--t) 70%,transparent));transition:transform 2s cubic-bezier(.3,.05,.15,1),filter 1.2s}#game .gw-step.walk>img{opacity:1;transition:opacity 1.3s .15s}
+#game #cardGrowLayer.scr.walked .gw-art .sc{transform:translateY(5cqh) scale(.86);filter:brightness(.55) drop-shadow(0 14px 18px #000a);transition:transform 2s cubic-bezier(.3,.05,.15,1),filter 1.6s}
+#game #cardGrowLayer.scr.world .gw-art .gw-wall{filter:none!important;transform:none!important;object-position:50% 30%!important;transition:filter 1.4s}#game #cardGrowLayer.scr.world .gw-art .sc{opacity:0;transition:opacity 1.1s}
+@media (max-height:680px){#game .sc-tag b{font-size:19px;padding:7px 3px}#game .sc-tag i{width:20px;height:20px;font-size:12px}}
+#game .gw-step>*{-webkit-mask:var(--m) 50% 30%/cover no-repeat,linear-gradient(#000 72%,#0000 97%);-webkit-mask-composite:source-in;mask:var(--m) 50% 30%/cover no-repeat,linear-gradient(#000 72%,#0000 97%);mask-composite:intersect}
+#game #cardGrowLayer.g5 .gw-step>i{background:#050409}#game #cardGrowLayer.g5 .gw-step.ink:not(.walk){filter:blur(2.5px) drop-shadow(0 0 1.5px #e9bd6699)}
