@@ -38,7 +38,7 @@ try {
     await page.locator(L + '[data-act="main"]').click(); await page.locator(L + '[data-act="next"]').click();
   }
   check(!bad.length, '125장 모두 두 화면에서 넘침·깨짐·빈틈 없음 ' + JSON.stringify(bad.slice(0, 5)) + bad.length);
-  await page.locator(L + '[data-act="detail"]').click(); await page.locator(L + '[data-act="evolve"]').click(); check(await page.evaluate(() => document.querySelector('.screen.active').dataset.screen === 'cards' && !document.querySelector('#cardLoreLayer').classList.contains('open')), '진화 버튼은 진화 화면으로 간다');
+  await page.locator(L + '[data-act="detail"]').click(); await page.locator(L + '[data-act="evolve"]').click(); check(await page.locator('#cardGrowLayer.open.evolve').isVisible(), '진화 버튼은 진화 화면으로 간다'); await page.locator('#cardGrowLayer [data-g="back"]').click(); check(await page.locator(L + '.dz-info').isVisible(), '진화 화면에서 뒤로 가면 상세보기로 돌아온다'); await page.locator(L + '[data-act="enhance"]').click(); check(await page.locator('#cardGrowLayer.open.enhance').isVisible(), '강화 버튼은 강화 화면으로 간다'); await page.locator('#cardGrowLayer [data-g="home"]').click();
   const G = '#cardGateLayer ';
   await page.evaluate(() => hyRoute('home', { direct: true })); await page.locator('.screen.active .nav button[data-route="cards"]').click(); await page.locator(G + '.cg-grades').waitFor(); await page.waitForTimeout(900); await shot('gate');
   check(await page.locator(G + '[data-grade]').count() === 5 && await page.evaluate(async () => (await (await fetch('assets/codex/gate.webp')).blob()).size > 10000), '카드 탭은 주인공과 다섯 격의 문장을 보여 준다');

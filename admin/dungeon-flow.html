@@ -241,8 +241,8 @@
 #summonStage .nm .n{font:900 4.6vh 'Nanum Myeongjo',serif;margin-top:.7vh;text-shadow:0 2px 22px #000}
 @media(prefers-reduced-motion:reduce){#summonStage *{animation-duration:.3s!important}}
 </style>
-<link rel="stylesheet" href="./portrait-journey.css?v=98.0.0">
-<link rel="stylesheet" href="./battle-v97.css?v=98.0.0">
+<link rel="stylesheet" href="./portrait-journey.css?v=99.0.0">
+<link rel="stylesheet" href="./battle-v97.css?v=99.0.0">
 </head>
 <body>
 <div id="game" data-phase="travel">
@@ -287,12 +287,12 @@
   <div class="manifest-cine" id="manifestCine" aria-hidden="true"><div class="cine-sigil" id="manifestCineSigil">기록</div><img id="manifestFigure" alt="7성 현현"><div class="manifest-copy"><small>SEVENTH MANIFESTATION · 일곱 별</small><h2 id="manifestTitle">7성 현현</h2><p id="manifestSubtitle"></p></div><i class="manifest-slash"></i></div>
 <div class="source" id="sourceNote"></div><div class="toast" id="toast"></div>
 </div>
-<script src="../card-system.js?v=98.0.0"></script>
-<script src="../card-combat.js?v=98.0.0"></script>
-<script src="../assets/ui/encounters.js?v=98.0.0"></script>
-<script src="./encounter-v96.js?v=98.0.0"></script>
+<script src="../card-system.js?v=99.0.0"></script>
+<script src="../card-combat.js?v=99.0.0"></script>
+<script src="../assets/ui/encounters.js?v=99.0.0"></script>
+<script src="./encounter-v96.js?v=99.0.0"></script>
 <script src="./shadow-stage-v90.js"></script>
-<script src="./battle-fx-v97.js?v=98.0.0"></script>
+<script src="./battle-fx-v97.js?v=99.0.0"></script>
 <script src="./card-battle-v85.js"></script>
 <script>
 (()=>{
@@ -388,7 +388,7 @@ function runSegment(i){}
 /* ── 귀신 만나기: 겨루기 → 봉인 → 씻김 → 동행. 화면은 encounter-v96.js, 여기서는 누구를 만나고 무엇을 받는지만 정한다 ── */
 const meta=()=>{const m=state._meta&&typeof state._meta==='object'?state._meta:(state._meta={});for(const k of['known','tries','lost','day'])if(!m[k]||typeof m[k]!=='object')m[k]={};return m};
 const ownsCard=id=>(parentCtx.obtainedCards||[]).includes(id);
-function fightParty(){const sys=window.HY_CARD_SYSTEM||{};return battleParty().map((c,i)=>{const id=String(c.id).toLowerCase(),k=sys[id]?id:['c075','c121','c044','c046','c005'][i];return{id:k,name:c.name,img:c.img,star:Number(c.stage||1),manifested:!!c.manifested,final:c.final,hidden:c.hidden}}).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i)}
+function fightParty(){const sys=window.HY_CARD_SYSTEM||{};return battleParty().map((c,i)=>{const id=String(c.id).toLowerCase(),k=sys[id]?id:['c075','c121','c044','c046','c005'][i];return{id:k,name:c.name,img:c.img,star:Number(c.stage||1),up:c.up,manifested:!!c.manifested,final:c.final,hidden:c.hidden}}).filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i)}
 const canMeet=card=>!!(window.HYEncounter&&card?.id&&window.HY_CARD_SYSTEM?.[card.id]);
 let meeting=false;
 async function meetGhost(card,o={}){if(meeting||!canMeet(card))return null;meeting=true;try{const m=meta(),E=window.HY_ENCOUNTERS[current],r=await window.HYEncounter.open({card:{...card},region:current,bg:o.bg||E.bg,party:fightParty(),owned:ownsCard(card.id),craft:!o.guarantee&&isCraft(card.id)&&!ownsCard(card.id),memo:m,food:qty('food'),eat:()=>consume('food',1),...o});if(r.joined)m.first=true;save();return r}finally{meeting=false}}
@@ -612,7 +612,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
 (() => {
   'use strict';
 
-  const PAN_VERSION = '98.0.0';
+  const PAN_VERSION = '99.0.0';
   const KNOTS = 7;
   const HEAT_MAX = 4;
   const TEMPO = [1, .93, .85, .77, .68];
@@ -715,7 +715,7 @@ document.querySelectorAll('#skillGrid [data-skill]').forEach(b=>b.onclick=()=>us
     battle.chuimsae = 0;
     battle.clashLabel = null;
     battle.tips = rstate().panTips || (rstate().panTips = {});
-    const sys = window.HY_CARD_SYSTEM, party = battleParty().map((c, i) => { const id = String(c.id).toLowerCase(); return { id: c.id, name: c.name, faction: c.faction, role: c.role, star: Number(c.stage || 1), manifested: !!c.manifested, final: c.final, hidden: c.hidden, sys: sys[id] || sys[['c075', 'c121', 'c044', 'c046', 'c005'][i]] }; });
+    const sys = window.HY_CARD_SYSTEM, party = battleParty().map((c, i) => { const id = String(c.id).toLowerCase(); return { id: c.id, name: c.name, faction: c.faction, role: c.role, star: Number(c.stage || 1), up: c.up, manifested: !!c.manifested, final: c.final, hidden: c.hidden, sys: sys[id] || sys[['c075', 'c121', 'c044', 'c046', 'c005'][i]] }; });
     battle.sim = Combat.create({ region: current, party, sys: Object.fromEntries(party.map(p => [p.id, p.sys])), bonds: window.HY_CARD_BONDS, moves: (BOSS_RULES[current] || BOSS_RULES.yeoja).patterns, moves2: MOVES2[current] || MOVES2.yeoja, favored: FAVORED[current], regionRule: REGION_PAN[current], heat: panInitialHeat() });
     repeatMirror();
     recordedSet(); save(); // 첫 대면에서 겪은 수는 처음부터 기록돼 있다
