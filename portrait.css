@@ -262,6 +262,8 @@
 #game .mj-brush.go path{animation:mj-draw .6s ease-in-out forwards}
 @keyframes mj-draw{to{stroke-dashoffset:0}}
 #game .mj-hint{position:absolute;left:50%;bottom:30px;translate:-50% 0;margin:0;padding:10px 18px;border-radius:999px;background:rgba(6,9,14,.74);font-size:13px;white-space:nowrap}
+#game .mj-hunt{position:absolute;left:50%;bottom:84px;translate:-50% 0;z-index:4;min-height:50px;padding:0 30px;border:1px solid #fff0c4;border-radius:999px;background:linear-gradient(180deg,#f3d692,#c99a48);color:#1b1408;font-size:16px;font-weight:900;box-shadow:0 8px 20px #0009,0 0 24px #ffc45f66;transition:transform .12s}#game .mj-hunt:active{transform:scale(.95)}
+#game .hunt-back{position:absolute;z-index:30;left:50%;bottom:92px;translate:-50% 0;min-height:48px;padding:0 26px;border:1px solid #fff0c4;border-radius:999px;background:linear-gradient(180deg,#f3d692,#c99a48);color:#1b1408;font-size:15px;font-weight:900;box-shadow:0 8px 20px #000a}#game .hunt-back[hidden]{display:none}
 #game .mj-credit{position:absolute;right:12px;bottom:8px;font-size:9px;color:rgba(255,255,255,.62)}
 #game .mj-scene{position:absolute;inset:0;display:none;overflow:clip;background:#0b0f14}
 #game #mapSceneLayer.scene .mj-scene{display:block;animation:mj-fade .45s ease both}

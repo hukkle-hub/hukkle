@@ -43,7 +43,7 @@ window.HY_SCENES={
    faces:{base:'assets/scenes/ain-base.webp', happy:'assets/scenes/ain-happy.webp', worry:'assets/scenes/ain-worry.webp'}
   },
   words:{                              // 고르는 말
-   go:'같이 가자', other:'다른 곳 볼래', first:'알겠어, 여자만부터 가자', back:'지도로 돌아가기', bag:'가방부터 챙기자', party:'동행부터 고르자', next:'다음 이야기', more:'다른 데도 둘러보자', seen:'기록함'
+   go:'같이 가자', hunt:'귀신을 찾으러 가자', huntAll:'귀신 찾기', other:'다른 곳 볼래', first:'알겠어, 여자만부터 가자', back:'지도로 돌아가기', bag:'가방부터 챙기자', party:'동행부터 고르자', next:'다음 이야기', more:'다른 데도 둘러보자', seen:'기록함'
   },
   typeMs:38,                           // 글자 하나가 나오는 시간
   // at 지도 위 실제 위치 [가로%, 세로%] · label 이름표를 비켜 놓는 거리 · bg 배경 그림 · focus 배경에서 보일 부분

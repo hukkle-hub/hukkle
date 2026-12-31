@@ -29,7 +29,7 @@
           ${Object.entries(S.places).map(([id, p]) => `${p.label.some(Boolean) ? `<i class="mj-dot" style="left:${p.at[0]}%;top:${p.at[1]}%"></i>` : ''}<button class="mj-place${lockedFor(id) ? ' locked' : ''}" data-region="${id}" style="left:${p.at[0] + p.label[0]}%;top:${p.at[1] + p.label[1]}%">${api.regions[id].name}</button>`).join('')}
           <svg class="mj-brush" viewBox="0 0 96 72" style="color:${S.brush}" aria-hidden="true"><path d="M18,20 C38,2 86,6 90,34 C92,62 50,72 24,62 C0,52 4,22 30,12 C50,4 70,6 80,14"/></svg>
         </div>
-        <p class="mj-hint">${S.hint}</p><small class="mj-credit">${S.credit}</small>
+        ${window.hyState.tutorialComplete ? `<button class="mj-hunt">${S.words.huntAll}</button>` : ''}<p class="mj-hint">${S.hint}</p><small class="mj-credit">${S.credit}</small>
       </div>
       <div class="mj-scene">
         <div class="mj-bg"></div><div class="mj-view"><i></i><i></i></div>
@@ -110,6 +110,8 @@
       const r = await window.HYEncounter.practice({ bg: new URL(P.bg, location.href).href, best: st.ritePractice || 0 }); if (token !== run) return;
       st.ritePractice = Math.max(Number(st.ritePractice || 0), r.best || 0); window.hySave(); tell(P.done, () => choose([[S.words.more, () => visit(id)], [S.words.back, board]])); }); };
 
+    /* 귀신 찾기: 이야기 없이 바로 겨루러 간다. 첫 이야기를 마치면 열린다 */
+    const hunt = id => window.hyState.tutorialComplete && window.hyStartHunt ? [[S.words.hunt, () => { closeMapScene(); window.hyStartHunt(id); }]] : [];
     const visit = id => {
       const P = S.places[id], locked = lockedFor(id) && P.locked, record = api.record(id);
       const [mood, line] = locked ? P.locked : (record === '100%' && P.done) || P.open;
@@ -127,8 +129,8 @@
       };
       later(() => say(line, () => choose(
         locked ? [[W.first, () => pick('yeojaman')], [W.back, board]]
-          : P.yes ? [[W.go, go], [W.party, () => { closeMapScene(); window.hyRoute('party'); }], [W.other, board]]
-          : P.walk ? [[P.walk.go, () => walk(id)], ...(P.practice ? [[P.practice.go, () => practice(id)]] : []), ...(id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }]] : []), [W.other, board]]
+          : P.yes ? [[W.go, go], ...hunt(id), [W.party, () => { closeMapScene(); window.hyRoute('party'); }], [W.other, board]]
+          : P.walk ? [[P.walk.go, () => walk(id)], ...(id === 'goheung' ? hunt(id) : []), ...(P.practice ? [[P.practice.go, () => practice(id)]] : []), ...(id === 'goheung' ? [[W.bag, () => { closeMapScene(); window.hyRoute('inventory'); openBagScene(); }]] : []), [W.other, board]]
           : [[W.back, board]])), still() ? 0 : 450);
     };
 
@@ -145,6 +147,7 @@
     layer.querySelectorAll('.mj-place').forEach(b => b.onclick = () => pick(b.dataset.region));
     q('.mj-back').onclick = () => { if (layer.classList.contains('scene')) { view(); return board(); } closeMapScene(); window.hyRoute('home'); };
     q('.mj-detail').onclick = () => closeMapScene();
+    if (q('.mj-hunt')) q('.mj-hunt').onclick = () => { closeMapScene(); window.hyStartHunt('any'); };
     q('.mj-skip').onclick = board;
     q('.mj-intro').onclick = board;
     Object.values(S.places).forEach(p => { new Image().src = p.bg; });
