@@ -1,5 +1,5 @@
 /* 흥양기 서비스워커 — 배포 시 __DEPLOY_SHA__가 실제 커밋 SHA로 치환됩니다. */
-const APP_VERSION = '96.0.0';
+const APP_VERSION = '98.0.0';
 const BUILD_ID = '__DEPLOY_SHA__';
 const CACHE_PREFIX = 'hy-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${APP_VERSION}-${BUILD_ID}`;
@@ -30,7 +30,7 @@ const CORE = [
   './assets/portrait/logo.webp',
   './assets/companion-3d/C075.webp',
   './assets/cards-v91/C075.webp',
-  './assets/cards-v91/C075-wide.webp','./assets/codex/name-brush.woff2','./assets/codex/gate.webp','./assets/ui/scenes.js','./assets/ui/map-scene.js','./assets/scenes/bag-open.webp','./assets/scenes/map-read.webp','./assets/scenes/map-goheung.webp','./assets/scenes/ain-base.webp','./assets/scenes/ain-happy.webp','./assets/scenes/ain-worry.webp','./assets/scenes/bg-yeojaman.webp','./assets/scenes/bg-goheung.webp','./assets/scenes/bg-nokdong.webp','./assets/scenes/bg-palyoung.webp','./assets/scenes/bg-geogeum.webp','./assets/scenes/bg-naro.webp','./assets/scenes/bg-sorok.webp','./assets/ui/tap.js','./assets/codex/scene-water.webp','./assets/codex/scene-hall.webp','./assets/codex/scene-dark.webp','./assets/codex/orb-water-1.webp','./assets/codex/orb-water-2.webp','./assets/codex/orb-water-3.webp','./assets/codex/orb-water-4.webp','./assets/codex/orb-hall-1.webp','./assets/codex/orb-hall-2.webp','./assets/codex/orb-hall-3.webp','./assets/codex/orb-hall-4.webp','./assets/codex/orb-dark-1.webp','./assets/codex/orb-dark-2.webp','./assets/codex/orb-dark-3.webp','./assets/codex/orb-dark-4.webp',
+  './assets/cards-v91/C075-wide.webp','./assets/cards-v91/C075-tall.webp','./assets/codex/name-brush.woff2','./assets/codex/gate.webp','./assets/ui/scenes.js','./assets/ui/map-scene.js','./assets/scenes/bag-open.webp','./assets/scenes/map-read.webp','./assets/scenes/map-goheung.webp','./assets/scenes/ain-base.webp','./assets/scenes/ain-happy.webp','./assets/scenes/ain-worry.webp','./assets/scenes/bg-yeojaman.webp','./assets/scenes/bg-goheung.webp','./assets/scenes/bg-nokdong.webp','./assets/scenes/bg-palyoung.webp','./assets/scenes/bg-geogeum.webp','./assets/scenes/bg-naro.webp','./assets/scenes/bg-sorok.webp','./assets/ui/tap.js','./assets/codex/scene-water.webp','./assets/codex/scene-hall.webp','./assets/codex/scene-dark.webp','./assets/codex/orb-water-1.webp','./assets/codex/orb-water-2.webp','./assets/codex/orb-water-3.webp','./assets/codex/orb-water-4.webp','./assets/codex/orb-hall-1.webp','./assets/codex/orb-hall-2.webp','./assets/codex/orb-hall-3.webp','./assets/codex/orb-hall-4.webp','./assets/codex/orb-dark-1.webp','./assets/codex/orb-dark-2.webp','./assets/codex/orb-dark-3.webp','./assets/codex/orb-dark-4.webp',
   './assets/hub_poster.png',
   './assets/dungeon-v75/stage-01-threshold.webp',
   './assets/dungeon-v75/stage-02-village.webp',

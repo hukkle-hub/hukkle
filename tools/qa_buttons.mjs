@@ -33,7 +33,8 @@ const SCREENS = {
   shop: ['.screen.active', () => page.locator('.screen.active .home-hit[data-screen="shop"]').click()],
   missions: ['.screen.active', () => page.locator('.screen.active .home-hit[data-screen="missions"]').click()],
   격고르기: [G, () => nav('cards')],
-  카드목록: ['.screen.active', async () => { await nav('cards'); await page.locator(G + '.cg-all').click(); }],
+  전체도감: ['#cardBookLayer ', async () => { await nav('cards'); await page.locator(G + '.cg-all').click(); }],
+  카드목록: ['.screen.active', async () => { await nav('cards'); await page.locator(G + '.cg-all').click(); await page.locator('#cardBookLayer [data-b="craft"]').click(); }],
   도감첫화면: [L + '.dz-hero', openCard],
   도감상세: [L + '.dz-info', async () => { await openCard(); await page.locator(L + '.dz-tools [data-act="detail"]').click(); }],
 };
