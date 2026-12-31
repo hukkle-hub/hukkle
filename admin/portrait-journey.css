@@ -96,4 +96,73 @@ body #game.cb-first-encounter.cb-tall .cb-bossfig img{filter:brightness(.13) sat
 body #game.cb-first-encounter.cb-tall .cb-bossfig{filter:drop-shadow(0 0 26px #9fd4e066)}
 body #game.pan-system-active.card-battle-v85.cb-first-encounter.cb-tall .battle-intent{bottom:264px!important}
 body #game.pan-system-active.card-battle-v85.cb-first-encounter.cb-tall .combat-log{bottom:366px!important;max-height:52px!important}
+
+/* v102 — 여행·조사: 그림이 주인공이다. 글과 단추는 아래쪽 어둠 위에 얇게 얹는다. */
+body #game[data-phase="travel"] .topbar,body #game[data-phase="explore"] .topbar{left:0;right:0;top:0;padding:12px 16px 26px;align-items:flex-start;background:linear-gradient(#05080cd9,#05080c80 58%,transparent)}
+body #game:is([data-phase="travel"],[data-phase="explore"]) :is(.location,.phasebox){padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 6px #000}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .location .meta,body #game:is([data-phase="travel"],[data-phase="explore"]) .phasebox small,body #game:is([data-phase="travel"],[data-phase="explore"]) #routeMemory{display:none}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .location b{font-size:22px!important;line-height:1.25}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .location small{display:block;margin-top:2px;font-size:12px!important;letter-spacing:.02em}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .location{display:flex;flex-direction:column-reverse;align-items:flex-start}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .phasebox b{font-size:14px}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .phasebox .meta{margin-top:3px;justify-content:flex-end}
+body #game[data-phase="travel"] .phasebox .meta{display:none}
+body #game[data-phase="travel"] .scene-img{filter:brightness(.98) saturate(1.05)}
+body #game[data-phase="explore"] .scene-img{filter:brightness(.98) saturate(1.04)}
+body #game[data-phase="travel"] .grade{background:linear-gradient(180deg,#05080cb8,#05080c94 13%,transparent 21% 46%,#05080c8c 62%,#05080ceb 80%,#05080c)}
+body #game[data-phase="explore"] .grade{background:linear-gradient(180deg,transparent 48%,#05080c99 60%,#05080cf0 72%,#05080c)}
+body #game[data-phase="explore"]:has(.invest-sheet.open) .grade{background:linear-gradient(180deg,transparent 40%,#05080c99 50%,#05080cf2 62%,#05080c)}
+/* 여행 순서: 네 칸을 얇은 길로 */
+body #game .travel-passport{left:16px;right:16px;top:76px;padding:0;border:0;background:none;backdrop-filter:none;box-shadow:none}
+body #game .travel-passport .passport-head{display:none}
+body #game .travel-passport .route-steps{gap:6px;margin:0}
+body #game .travel-passport .route-step{min-height:82px;padding:0;border:0;background:none}
+body #game .travel-passport .route-step b{display:block;padding-top:8px;border-top:3px solid #ffffff52;color:#ffffffe0;font-size:12px!important;line-height:1.3;word-break:keep-all;text-shadow:0 1px 5px #000,0 0 3px #000}
+body #game .travel-passport .route-step.done b{border-color:#d8b46a;color:#f0ddb0}
+body #game .travel-passport .route-step.active b{border-color:#ffe2a0;color:#fff;box-shadow:0 -1px 9px #ffd98077}
+body #game .travel-passport .route-step:after{display:none}
+body #game .travel-caption{left:20px;right:20px;bottom:148px;padding:0;border:0}
+body #game .travel-caption .eyebrow{display:none}
+body #game .travel-caption h2{margin:0 0 6px;font-size:28px!important;word-break:keep-all}
+body #game .travel-caption .copy{max-width:none;font-size:15px!important;line-height:1.6;color:#f1e9da;word-break:keep-all}
+body #game .travel-caption .travel-place-meta{display:none}
+body #game .travel-controls{left:16px;right:16px;bottom:14px;padding:0;border:0;background:none;backdrop-filter:none}
+body #game .travel-controls>div:first-child{display:none}
+body #game .travel-controls .actions,body #game .explore>.actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0}
+body #game .travel-controls .actions>button,body #game .explore>.actions>button{grid-column:span 2;min-width:0;min-height:44px;padding:0 6px;font-size:13px!important}
+body #game .travel-controls .actions>.gold,body #game .explore>.actions>.gold{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:52px;font-size:16px!important}
+body #game .explore>.actions>.soft{grid-column:span 3}
+body #game .explore>.actions>.gold:disabled{display:none}
+/* 조사 */
+body #game .explore-guide{display:none!important}
+body #game .explore{left:16px;right:16px;bottom:14px;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none}
+body #game .explore>.eyebrow,body #game .explore>.copy{display:none}
+body #game .explore h2{margin:0 0 6px;font-size:24px;word-break:keep-all}
+body #game .explore .objective{margin:0;padding:0;border:0;background:none;font-size:15px;line-height:1.6;color:#f1e9da;word-break:keep-all}
+body #game .explore .objective b{color:#f2d48e}
+body #game .explore .invest-summary{display:block;margin:12px 0}
+body #game .explore .clue-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body #game .explore .clue-chip{min-height:62px;padding:8px 6px;border-radius:12px;border:1px solid #e8c47847;background:#0b0f14b8;font-size:12px!important;line-height:1.35;color:#b9b1a3;text-align:center;word-break:keep-all}
+body #game .explore .clue-chip b{margin-bottom:3px;color:#efe6d6;font-size:13px!important;line-height:1.3}
+body #game .explore .clue-chip.recorded{border-color:#8fc6bd88;background:#12302cb8;color:#a9dcd2}
+/* 조사 판: 지금 할 수 있는 것만 보인다 */
+body #game .invest-sheet{left:0;right:0;bottom:0;max-height:64%;padding:18px 16px 14px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+body #game .invest-sheet .type{position:static;font-size:12px}
+body #game .invest-sheet h3{margin:8px 0 4px;font-size:23px}
+body #game .invest-sheet>p{margin:0;font-size:15px;line-height:1.6;color:#f1e9da;word-break:keep-all}
+body #game .invest-sheet .invest-stage{margin:12px 0 0}
+body #game .invest-sheet .invest-hint{margin:9px 0;font-size:13px;color:#e9cf94;word-break:keep-all}
+body #game .invest-sheet .method:disabled,body #game .invest-sheet .invest-methods:not(:has(.method:enabled)),body #game .invest-sheet #recordClue,body #game .invest-sheet .record-box:empty{display:none}
+body #game .invest-sheet .method{min-height:58px;padding:8px 9px;border-color:#e8c4784d;background:#0b0f14c4}
+body #game .invest-sheet .method span{font-size:12px!important;color:#c5bcae}
+body #game .invest-sheet .method:only-child{grid-column:1/-1}
+body #game .invest-sheet .method.recommended{border-color:#f0cf86;background:#2e2413d9}
+body #game .invest-sheet .invest-methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+body #game .invest-sheet .method b{font-size:13px!important;line-height:1.3;word-break:keep-all}
+body #game .invest-sheet .confidence{margin:10px 0 0}
+body #game .invest-sheet>.actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+body #game .invest-sheet>.actions>.gold{min-height:52px;font-size:16px!important}
+body #game .invest-sheet>.actions>.soft{min-width:84px}
+body #game:has(.invest-sheet.open) :is(.explore,#hotspots){visibility:hidden}
+body #game:is([data-phase="travel"],[data-phase="explore"]) .toast{top:148px;padding:10px 16px;font-size:13px;text-align:center;word-break:keep-all}
 }

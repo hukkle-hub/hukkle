@@ -1,4 +1,4 @@
-/* 조우 → 겨루기 → 봉인 → 씻김 다섯 동작(부르기·넋 올리기·고풀이·씻기기·길 닦기) → 동행. practice() 는 소록도의 연습. 화면만 맡고, 보상과 저장은 부르는 쪽(dungeon-flow.html)이 한다.
+/* 조우 → 겨루기 → 귀신의 말을 듣고 한 가지 해 주기(assets/ui/wishes.js) → 호리병 → 동행. practice() 는 소록도의 연습. 화면만 맡고, 보상과 저장은 부르는 쪽(dungeon-flow.html)이 한다.
    HYEncounter.open(o) → Promise<{won,joined,skipped,jeong,rate,bold}>
    o: card{id,name,grade,faction,img}, region, bg, intro{way,lines,motion}, party(HYCombat 형식+img), owned, guarantee, bold, food, memo{known,tries,lost}, eat() */
 (() => {
@@ -14,7 +14,7 @@
   const css = `
   #enc img[src*="cards-v99"]{object-position:50% 14%}
   #enc,#enc *{box-sizing:border-box;margin:0}#enc h2,#enc p,#enc small,#enc span,#enc b{line-height:1.45;letter-spacing:0}#enc{position:absolute;inset:0;z-index:400;overflow:clip;background:#05070a;color:#f4ecd8;font-family:"Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:none}#enc.open{display:block}
-  #enc button{font-family:inherit;color:inherit;cursor:pointer}#enc .bg{position:absolute;inset:-4%;background-size:cover;background-position:center;transition:filter .8s;filter:brightness(.72)}#enc.dark .bg{filter:brightness(.34) saturate(.7)}
+  #enc button{font-family:inherit;color:inherit;cursor:pointer}#enc .bg{position:absolute;inset:-4%;background-size:cover;background-position:center;transition:filter .8s;filter:brightness(.72)}#enc.dark .bg{filter:brightness(.34) saturate(.7)}#enc.dark .bg.into{filter:none}
   #enc .ride{animation:encRide 9s linear infinite alternate}#enc .climb{animation:encClimb 9s ease-in-out infinite alternate}#enc .walk{animation:encWalk 5s ease-in-out infinite alternate}#enc .sea{animation:encSea 6s ease-in-out infinite alternate}#enc .bridge{animation:encWalk 3s ease-in-out infinite alternate}
   @keyframes encRide{from{transform:translateX(3.5%)}to{transform:translateX(-3.5%)}}@keyframes encClimb{from{transform:translateY(3%) scale(1.02)}to{transform:translateY(-3%) scale(1.06)}}@keyframes encWalk{from{transform:translate(-.8%,.5%) scale(1.02)}to{transform:translate(.8%,-.5%) scale(1.04)}}@keyframes encSea{from{transform:rotate(-1.1deg) scale(1.04)}to{transform:rotate(1.1deg) scale(1.04)}}
   #enc .shade{position:absolute;inset:0;background:linear-gradient(#05070a99,#05070a00 24%,#05070a22 52%,#05070aee 88%);pointer-events:none}
@@ -85,6 +85,18 @@
   @media (orientation:landscape){#enc.fight .side{left:26%}#enc.fight .habit{left:86px;right:55%}}
   /* v101: 귀신은 윤곽대로 서서 움직이고(ghost-rig·boss-rig), 카드는 두루마리로, 굿 도구는 그림으로 */
   #enc .ghost.cut,#enc.fight .ghost.cut{translate:none;aspect-ratio:auto;max-width:none;-webkit-mask:none;mask:none;animation:none;transition:opacity .9s,filter .9s,left 1.1s}#enc .ghost.cut>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:saturate(.72) brightness(.86)}#enc .ghost.cut .cb-rig{position:absolute;pointer-events:none;max-width:none}#enc .ghost.cut.rigged>img{visibility:hidden}#enc.fight .ghost.cut:not(.rigged){animation:encBreath 5.2s ease-in-out infinite}#enc.fight .ghost.cut.rigged:is(.hit,.warp,.atk){animation:none}
+  #enc .feet{position:absolute;pointer-events:none;translate:-50% -50%;height:0;transition:opacity .9s}#enc.fight .feet{z-index:1}#enc .feet i{position:absolute;left:8%;right:8%;top:-22px;height:52px;border-radius:50%;background:radial-gradient(closest-side,#010307e0,#01030799 45%,#01030700)}#enc .feet b{position:absolute;left:-16%;right:-16%;top:-74px;height:132px;background:url(${path('../assets/battle-v97/mist.webp')}) 50% 50%/130% 100% no-repeat;-webkit-mask:radial-gradient(closest-side,#000 30%,#0000);mask:radial-gradient(closest-side,#000 30%,#0000);opacity:.75;animation:encPuff 9s ease-in-out infinite alternate}@keyframes encPuff{to{background-position:30% 50%}}#enc .feet:has(+.ghost) b,#enc .ghost+.feet i{display:none}
+  /* 한 가지 해 주기 */
+  #enc.mend .bg{filter:brightness(1.08) saturate(1.05)}#enc.mend .shade{background:linear-gradient(#05070a66,#05070a00 20% 46%,#05070acc 62%,#05070a 80%)}#enc .wish{position:absolute;z-index:6;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));padding:0 16px;text-align:center;animation:encUp .5s ease both;transition:opacity .4s}#enc .wish.gone{opacity:0}#enc .wish .who{font:800 15px/1.4 "Noto Serif KR","Noto Serif CJK KR",serif;color:#e9c27a}#enc .wish p{margin:6px auto 18px;max-width:350px;min-height:64px;display:grid;place-items:center;font:700 21px/1.55 "Noto Serif KR","Noto Serif CJK KR",serif;color:#fff6e2;word-break:keep-all;text-shadow:0 2px 12px #000,0 0 4px #000}#enc .wish small{display:block;margin-top:13px;font-size:13px;color:#cfc3a6}
+  #enc .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:430px;margin:0 auto}#enc .three button{position:relative;height:172px;padding:0;border:1.5px solid #c9a76799;border-radius:14px;overflow:hidden;background:#0a1220;box-shadow:0 10px 20px #000a;transition:transform .16s cubic-bezier(.2,.9,.3,1.3),border-color .16s,filter .3s}#enc .three img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}#enc .three button:after{content:"";position:absolute;inset:44% 0 0;background:linear-gradient(#0000,#060a12e6 60%)}#enc .three b{position:absolute;z-index:1;left:2px;right:2px;bottom:12px;font:800 16px/1.3 "Noto Serif KR","Noto Serif CJK KR",serif;color:#fff3d8;word-break:keep-all;text-shadow:0 1px 5px #000}#enc .three button:active,#enc .three .go{transform:translateY(-8px) scale(1.05);border-color:#ffe2a0}#enc .three .known{border-color:#ffd98b;box-shadow:0 0 20px #ffcf6b88}#enc .three .known:before{content:"알아낸 마음";position:absolute;z-index:1;left:50%;top:8px;translate:-50% 0;padding:2px 9px;border-radius:9px;background:#f0cd83;color:#241603;font:800 11.5px/1.5 system-ui,sans-serif;white-space:nowrap}#enc .three .no{filter:brightness(.45) saturate(.4)}
+  @media (max-height:700px){#enc .three button{height:128px}#enc .wish p{font-size:18px;min-height:52px;margin-bottom:10px}}@media (min-width:600px){#enc .three{max-width:640px;gap:16px}#enc .three button{height:260px}#enc .three b{font-size:21px}#enc .wish p{max-width:620px;font-size:28px}#enc .wish .who{font-size:19px}#enc .wish small{font-size:16px}}
+  #enc .bg.a-wash{--y:-60px}
+  #enc .bg.a-knots{--x:95%}#enc .bg.a-road{--x:10%}#enc .tie{position:absolute;width:104px;height:104px;translate:-50% -50%;padding:0;border:0;border-radius:50%;background:none;touch-action:none;opacity:.0;transition:opacity .4s}#enc .tie:before,#enc .tie:after{content:"";position:absolute;inset:18%;border-radius:50%}#enc .tie:before{background:radial-gradient(closest-side,#fff4cfcc,#ffcf6b55 55%,#ffcf6b00)}#enc .tie:after{inset:12%;box-shadow:0 0 0 2px #ffe2a0cc,0 0 20px #ffcf6b88;animation:encTie 1.5s ease-out infinite}@keyframes encTie{from{transform:scale(.45);opacity:1}to{transform:scale(1.15);opacity:0}}#enc .tie.now{opacity:1}
+  #enc .burst{position:absolute;z-index:5;width:0;height:0;pointer-events:none}#enc .burst:before{content:"";position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,#fff6dc,#ffd98a88 40%,#ffd98a00);animation:encPop .8s ease-out both}@keyframes encPop{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.35);opacity:0}}#enc .burst i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe9b8;box-shadow:0 0 8px #ffcf6b;animation:encSpark .85s ease-out both}@keyframes encSpark{from{transform:rotate(var(--a)) translateX(8px)}to{transform:rotate(calc(var(--a) + 28deg)) translateX(var(--d));opacity:0}}
+  #enc .road2{position:absolute;inset:0;touch-action:none}#enc .way{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#enc .way path{fill:none;stroke:#ffe7b0;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.8;filter:drop-shadow(0 0 9px #ffc861) blur(1.5px)}#enc .road2 .lit{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:radial-gradient(closest-side,#fffbea,#ffe0a0cc 22%,#ffc86155 55%,#ffc86100);pointer-events:none}#enc .rite,#enc .easy{z-index:4}
+  @media(prefers-reduced-motion:reduce){#enc .tie:after,#enc .burst *{animation:none}}
+  #enc .beat{border:0}#enc .cloth .knot{animation:encUp .4s ease both}
+  #enc .bg.into{animation:encInto .9s ease both}@keyframes encInto{from{opacity:0}}
   #enc .soul{position:absolute;z-index:3;left:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;pointer-events:none;background:radial-gradient(#fffaf0 0 6%,#ffe9b8cc 14%,#ffc36a55 34%,#ffb14a00 68%);animation:encSoul 1.7s cubic-bezier(.4,0,.3,1) both}@keyframes encSoul{0%{opacity:0;transform:scale(1.7)}35%{opacity:.9}70%{opacity:1;transform:translateY(-6vh) scale(.62)}100%{opacity:1;transform:translateY(-14vh) scale(.5)}}
   #enc .sc2{position:relative;aspect-ratio:1032/1610;filter:drop-shadow(0 14px 18px #000b)}#enc .sc2 .o{position:absolute;inset:0;animation:encUn var(--ms) .06s cubic-bezier(.3,.1,.2,1) both}#enc .sc2 .o img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border:0;border-radius:0;box-shadow:none;animation:none;max-width:none}#enc .sc2 .o img.p{left:16.5%;top:10%;width:67%;height:81.5%;object-fit:cover;object-position:50% 12%}#enc .sc2>i{position:absolute;left:4%;right:4%;height:9%;background-size:100% auto;background-position:0 100%;background-repeat:no-repeat;opacity:0;animation:encRoll var(--ms) .06s cubic-bezier(.3,.1,.2,1) both}
   @keyframes encUn{from{clip-path:inset(-2% -4% 88% -4%)}to{clip-path:inset(-2% -4% -4% -4%)}}@keyframes encRoll{0%{top:4%;opacity:1}88%{opacity:1}100%{top:92%;opacity:0}}#enc .sc2.shut .o{animation:encUn var(--ms) reverse cubic-bezier(.3,.1,.2,1) both}#enc .sc2.shut>i{animation:encRoll var(--ms) reverse cubic-bezier(.3,.1,.2,1) both}
@@ -99,7 +111,7 @@
   #enc .film{position:absolute;inset:0;overflow:hidden;background:#04070e;animation:encFilm .7s both}@keyframes encFilm{from{opacity:0}}#enc .film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%}#enc .film .b{opacity:0;transition:opacity 1.6s}#enc .film.two .b{opacity:1}#enc .film video{opacity:0;transition:opacity .3s}#enc .film.play video{opacity:1}#enc .film:not(.play) img{animation:encPush 9s linear both}@keyframes encPush{from{transform:scale(1.10) translateY(2%)}to{transform:scale(1.02)}}
   #enc .film i{position:absolute;left:0;right:0;height:9%;background:#020308;z-index:2}#enc .film i:nth-of-type(1){top:0}#enc .film i:nth-of-type(2){bottom:0}#enc .film.end i{transition:transform .8s;transform:translateY(-100%)}#enc .film.end i:nth-of-type(2){transform:translateY(100%)}
   /* 씻기기와 끝: 두루마리째로 */
-  #enc .wash.sc2,#enc .a-wash~.wash.sc2{width:46%;max-width:300px;max-height:none;aspect-ratio:1032/1610;overflow:visible;border:0;border-radius:0;box-shadow:none;top:120px;right:10px}#enc .wash.sc2 i.dirt{inset:10% auto auto 16.5%;width:67%;height:81.5%;background:radial-gradient(90% 60% at 30% 20%,#20160cd0,#0000 70%),radial-gradient(80% 70% at 75% 70%,#1a120ae6,#0000 72%),#1a130c99;opacity:var(--d,1);animation:none}
+  #enc .wash.sc2,#enc .a-wash~.wash.sc2{width:46%;max-width:300px;max-height:none;aspect-ratio:1032/1610;overflow:visible;border:0;border-radius:0;box-shadow:none;position:absolute;left:50%;right:auto;top:auto;bottom:calc(22px + env(safe-area-inset-bottom));width:auto;max-width:none;height:41%;translate:-50% 0;touch-action:none}#enc .wash.sc2 i.dirt{inset:10% auto auto 16.5%;width:67%;height:81.5%;background:radial-gradient(90% 60% at 30% 20%,#20160cd0,#0000 70%),radial-gradient(80% 70% at 75% 70%,#1a120ae6,#0000 72%),#1a130c99;opacity:var(--d,1);animation:none}
   #enc .end .sc2{height:min(52%,470px);animation:encUp .5s ease both}#enc .end .sc2 img{height:100%}#enc .end.bye .sc2{filter:brightness(.55) saturate(.55)}#enc .end h2{font-size:27px}
   /* 굿 도구 */
   #enc .drums{left:8px;right:8px;top:36%;gap:4px;align-items:end}#enc .drums button,#enc .drums button:nth-child(n){height:auto;padding:0;border:0;border-radius:0;background:none;color:#f3e3bf;font:800 17px/1.4 "Noto Serif KR","Noto Serif CJK KR",serif;text-shadow:0 1px 6px #000;transition:transform .09s,filter .12s}#enc .drums img{display:block;width:100%;height:132px;object-fit:contain;margin-bottom:10px;filter:drop-shadow(0 12px 14px #000b) brightness(.86);transform-origin:50% 60%}#enc .drums .lit{filter:none;transform:none}#enc .drums .lit img{animation:encBeat .21s ease-out;filter:drop-shadow(0 0 22px #ffcf6b) brightness(1.32)}@keyframes encBeat{0%{transform:scale(.93)}45%{transform:scale(1.07)}}
@@ -112,6 +124,10 @@
   const GH = () => window.HYBossRig?.ghost, TINT = { 당: [1, .80, .46], 물: [.50, .76, 1], 저승: [.80, .62, 1] }; let RIG = null;
   const figure = (card, cls = '', alt = '') => { const g = GH(); if (!g?.has(card.id)) return art(card, 'ghost ' + cls, alt); const m = `url('${g.cut(card.id)}-m.webp') 0 0/100% 100% no-repeat`; return `<div class="ghost cut ${cls}" data-id="${card.id}"><img alt="${alt}" src="${g.img(card.id)}" style="-webkit-mask:${m};mask:${m}"></div>`; };
   const stand = (x = .5, ground = .70, tall = .60) => { const e = $('.ghost.cut'); if (!e) return; const p = GH().place(e.dataset.id, root.clientWidth, root.clientHeight, ground, tall, x); for (const k in p) e.style[k] = p[k].toFixed(1) + 'px'; };
+  /* 발밑: 그림자와 낮게 깔린 물안개. 귀신이 떠 보이지 않게 땅에 붙인다 */
+  const feet = () => { const e = $('.ghost.cut'); if (!e) return; $('.feet')?.remove(); const [, , l, r, , b] = window.HY_GHOST_RIG.at[e.dataset.id], w = parseFloat(e.style.width), h = parseFloat(e.style.height), f = document.createElement('div'); f.className = 'feet'; f.style.left = parseFloat(e.style.left) + (l + r) / 2 * w + 'px'; f.style.top = parseFloat(e.style.top) + Math.min(b, .985) * h + 'px'; f.style.width = Math.max((r - l) * w, root.clientWidth * .62) + 'px'; f.innerHTML = '<i></i><b></b>'; e.before(f); e.after(f.cloneNode(true)); };
+  /* 장소가 바뀐다: 앞 그림 위로 새 그림이 스며든다 */
+  const turn = u => { const b = $('.bg'); if (!b) return; const n = document.createElement('div'); n.className = 'bg into'; n.style.backgroundImage = `url('${path(u)}')`; b.after(n); setTimeout(() => { if (b.isConnected) b.remove(); }, still() ? 0 : 900); b.classList.add('from'); };
   const wake = async (card, dark = 0) => { const e = $('.ghost.cut'), g = GH(); if (!e || still()) return null; RIG ||= new window.HYBossRig(e); RIG.stop(); RIG.fig = e; RIG.shade = dark; RIG.amb = await g.light($('.bg').style.backgroundImage.replace(/^.*url\(["']?|["']?\).*$/g, '')); if (!e.isConnected) return null; const ok = await RIG.start('ghost', g.img(card.id), g.cfg(card.id)); return ok && e.isConnected ? RIG : null; };
   const rest = () => { if (RIG?.on) RIG.stop(); };
   /* 두루마리 한 폭. ms 동안 펼쳐진다 */
@@ -136,17 +152,18 @@
     let passed = false; const pass = new Promise(r => { if ($('.pass')) $('.pass').onclick = () => { passed = true; r('pass'); }; }), g = $('.ghost'), far = x => g.classList.contains('cut') ? stand(x / 100, .66, .44) : (g.style.left = x + '%');
     for (const [text, dark, x] of o.mode === 'hunt' ? I.lines.slice(-1) : I.lines) { g.style.opacity = dark; far(x); if (await Promise.race([talk('', text), pass]) === 'pass') break; }
     if (passed) return 'pass';
-    if (g.classList.contains('cut')) { stand(.5, .80, .66); wake(o.card).then(R => { if (R) { R.s.dark.set(1); R.s.dark.to = 0; R.s.lean.v += 2; R.s.gust.v += 6; R.s.glow.v += 5; } }); } else g.style.left = '50%'; g.style.opacity = ''; g.classList.remove('sil'); g.classList.add('on'); root.classList.add('dark'); SFX.play('bell');
+    if (g.classList.contains('cut')) { turn(road0(o)); stand(.5, .80, .62); feet(); wake(o.card).then(R => { if (R) { R.s.dark.set(1); R.s.dark.to = 0; R.s.lean.v += 2; R.s.gust.v += 6; R.s.glow.v += 5; } }); } else g.style.left = '50%'; g.style.opacity = ''; g.classList.remove('sil'); g.classList.add('on'); root.classList.add('dark'); SFX.play('bell');
     if (o.mode === 'hunt') { await talk(o.card.name, '길을 막아선다. 피할 수 없다.'); return 'hunt'; }
     talk(o.card.name, `${o.card.grade} · ${o.card.faction} 속성${o.owned ? ' · 이미 동행한 넋과 같은 이름이다' : ''}`, false);
-    const c = await Promise.race([pick([['talk', '말을 건넨다'], ['food', '주먹밥을 건넨다', o.food > 0 ? `가진 것 ${o.food}개 · 정성 한 칸을 먼저 얻는다` : '주먹밥이 없다', !(o.food > 0)], ...(o.mode === 'side' ? [['pass', '지나간다', '벌은 없다. 다음에 또 만난다']] : [])]), pass]);
+    const c = await Promise.race([pick([['talk', '말을 건넨다'], ['food', '주먹밥을 건넨다', o.food > 0 ? `가진 것 ${o.food}개 · 마음이 조금 풀린다` : '주먹밥이 없다', !(o.food > 0)], ...(o.mode === 'side' ? [['pass', '지나간다', '벌은 없다. 다음에 또 만난다']] : [])]), pass]);
     if (c === 'pass') return 'pass'; $('.pass')?.remove(); view.choices = null; $('.pick')?.remove();
     if (c === 'food' && await o.eat?.()) { o.gift = 1; await talk('아인', '먼 길 왔는데, 이거라도 좀 드세요.'); }
     await talk(o.card.name, `${window.HY_CARD_SYSTEM[o.card.id]?.flavor || '아무 말이 없다'}.`); await talk('아인', o.mode === 'story' && o.need ? o.need : '…맺힌 게 있구나. 먼저 기운부터 가라앉힐게요.'); return c;
   }
 
   /* 2. 겨루기 */
-  const BATTLE = { yeoja: 1, nokdong: 1, palyoung: 1, geogeum: 1, naro: 1 };
+  /* 귀신과 마주 서는 자리. 발 디딜 땅이 눈앞에 있는 그림이다 */
+  const ROAD = { yeoja: 1, nokdong: 1, palyoung: 1, geogeum: 1, naro: 1, goheung: 1, sorok: 1 }, road0 = o => ROAD[o.region] ? `../assets/battle-v97/road-${o.region}.webp` : o.bg;
   function renderFight(o) {
     const known = !!o.memo.known[o.card.id], m = S.move, lie = C.HABIT[S.opt.habit.key].lie, plain = known || o.card.grade === '잡귀';
     const shown = S.B.miss ? '수를 놓쳤다 · 어떤 카드로도 이긴다' : plain ? `${KIND[m[2]]}${known && lie ? ` (겉으로는 ${KIND[S.shown]})` : ''}` : lie ? `${KIND[S.shown]}처럼 보인다` : [KIND[m[2]], KIND[S.turn % 2 ? NEXT[m[2]] : NEXT[NEXT[m[2]]]]].sort().join(' 또는 ');
@@ -170,12 +187,12 @@
   }
   function fight(o) {
     return new Promise(done => {
-      view.step = 'fight'; view.trail = []; view.busy = false; base({ bg: BATTLE[o.region] ? `../assets/battle-v97/bg-${o.region}.webp` : o.bg }); root.classList.add('dark', 'fight');
+      view.step = 'fight'; view.trail = []; view.busy = false; base({ bg: road0(o) }); root.classList.add('dark', 'fight');
       S = C.ghostFight({ region: o.region, party: o.party, id: o.card.id, grade: o.card.grade, faction: o.card.faction, bold: o.bold });
       /* 이야기에 필요한 만남에서 거듭 지면, 상대가 조금씩 지친다 */
       const tired = o.mode === 'story' ? Math.min(3, o.memo.lost[o.card.id] || 0) : 0; if (tired) S.knots.forEach(k => { k.left = k.max *= 1 - tired * .2; });
       root.insertAdjacentHTML('beforeend', `${figure(o.card, 'on', o.card.name)}<div class="foe"><h2>${o.card.name}</h2><small>${o.card.grade} · ${o.card.faction} 속성${o.bold ? ' · 거칠게 맞섬' : ''}</small><div class="beads"></div></div><div class="mist"></div><div class="wfx"></div><div class="side"><img alt="" src="${path('../assets/battle-v97/back-call.webp')}"><img alt="" src="${path('../assets/battle-v97/back-raise.webp')}"></div><div class="habit"></div><div class="party" aria-hidden="true"><i></i></div><div class="next" aria-live="polite"></div><div class="hand">${o.party.map(p => { const u = S.A.find(x => x.id === p.id), a = C.affinity(u.fac, S.B.fac); return `<button class="${p.scroll ? 'scr' : ''}" data-card="${p.id}" data-kind="${u.kind}" aria-label="${p.name} ${CARD[u.kind]}">${p.scroll ? `<img class="p" alt="" src="${p.scroll.pic}"><img class="m" alt="" src="${p.scroll.half}">` : art(p)}<span class="hp"><i></i></span>${a ? `<em class="${a < 0 ? 'd' : ''}">${a > 0 ? '유리' : '불리'}</em>` : ''}<span class="r"></span><span class="t"><b>${CARD[u.kind]}</b>${p.name.replace(/\(.*?\)/g, '')}</span></button>`; }).join('')}</div><button class="block">버티기<small>피해를 크게 줄이고 버릇을 지켜본다</small></button>`);
-      stand(.5, .72, .60); wake(o.card).then(R => { if (R) { R.s.lean.v += 1.6; R.s.gust.v += 5; renderFight(o); } });
+      stand(.5, .735, .585); feet(); wake(o.card).then(R => { if (R) { R.s.lean.v += 1.6; R.s.gust.v += 5; renderFight(o); } });
       if (window.HYBattleFx?.Lens && !still()) { FX = new window.HYBattleFx($('.wfx')); LENS = new window.HYBattleFx.Lens(root, [[$('.bg'), .45], [$('.ghost'), .8, $('.ghost.cut') ? '' : '-50%'], [$('.side'), 1.7, '-50%']]); LENS.start(o.region); }
       const act = async (id, btn) => {
         if (view.busy || S.over) return; view.busy = true; const mv = S.move[2], miss = S.B.miss, before = S.A.map(u => u.hp), R = C.play(S, id); if (!R) { view.busy = false; return; }
@@ -193,7 +210,7 @@
   /* 3. 봉인 */
   /* 어느 귀신이든 같은 장면을 쓴다. 바꿔 끼울 영상과 그림은 encounters.js 의 HY_SEAL. 처음에는 끝까지 보고, 다음부터는 눌러서 넘길 수 있다 */
   async function seal(o) {
-    const F = window.HY_SEAL; view.step = 'seal'; base({ bg: o.bg }); root.classList.add('dark'); const say = () => talk('아인', `가두는 게 아니에요. 씻겨 드릴 때까지만 모실게요.<br><small style="color:#cdbf9c">${jo(o.card.name, '의', '의')} 넋을 호리병에 모시고 금줄을 둘렀다.</small>`); if (!F) return say();
+    const F = window.HY_SEAL; view.step = 'seal'; base({ bg: o.bg }); root.classList.add('dark'); const say = () => talk('아인', `가두는 게 아니에요. 이제 같이 걸어요.<br><small style="color:#cdbf9c">${jo(o.card.name, '의', '의')} 넋을 호리병에 모셨다.</small>`); if (!F) return say();
     root.insertAdjacentHTML('beforeend', `<div class="film"><img class="a" alt="" src="${path(F.from)}"><img class="b" alt="아인이 넋이 든 호리병을 두 손으로 받쳐 든다" src="${path(F.to)}">${F.video && !still() ? `<video muted playsinline preload="auto" src="${path(F.video)}"></video>` : ''}<i></i><i></i></div>`);
     const f = $('.film'), v = f.querySelector('video'); let seen = false; try { seen = localStorage.getItem('hy-seal-seen') === '1'; } catch {}
     const tap = new Promise(r => { if (seen) f.onclick = r; }), stills = async () => { await sleep(2300); f.classList.add('two'); SFX.play('small', .6); await sleep(1900); };
@@ -201,76 +218,85 @@
     if (!f.isConnected) return; try { localStorage.setItem('hy-seal-seen', '1'); } catch {} f.classList.add('two', 'end'); await say();
   }
 
-  /* 부르기: 줄어드는 고리가 방울에 닿는 순간 흔든다. 장단은 길고 짧게 */
+  /* ── 한 가지 해 주기 ── 귀신의 말을 듣고 다섯 가지 가운데 하나를 고른다. 맞으면 맺힌 것이 풀린다. 알아낸 마음은 공책(memo.wish)에 남는다 */
+  const KEYS = ['call', 'raise', 'knots', 'wash', 'road'];
+  async function wish(o) {
+    const M = window.HY_MEND, id = o.card.id, [want, line] = window.HY_WISHES?.[id] || ['wash', '…'], memo = o.memo.wish ||= {}, no = (o.memo.not ||= {})[id] ||= [], known = memo[id], n = Number(id.slice(1)), rest = KEYS.filter(k => k !== want), three = [want, rest[n % 4], rest[(n + 1 + n % 3) % 4]].filter((k, i, a) => a.indexOf(k) === i);
+    while (three.length < 3) three.push(rest.find(k => !three.includes(k))); for (let i = n % 3; i > 0; i--) three.push(three.shift());
+    view.step = 'wish'; view.want = want; base({ bg: road0(o) }); root.classList.add('dark', 'mend'); const yes = 5, nope = Math.min(5, 2 + (o.gift || 0)), rate = j => rateOf(o.card.grade, j, o.memo.tries[id] || 0);
+    root.insertAdjacentHTML('beforeend', `${figure(o.card, 'on', o.card.name)}<div class="wish"><b class="who">${o.card.name}</b><p>“${line}”</p><div class="three">${three.map(k => `<button data-pick="${k}" class="${known === k ? 'known' : no.includes(k) ? 'no' : ''}"><img alt="" src="${path(`../assets/battle-v97/rite-${k}.webp`)}"><b>${M[k].name}</b></button>`).join('')}</div><small>${o.guarantee ? '무엇이 맺혔을까. 말 속에 답이 있다.' : o.owned || o.craft ? '마음을 알아주면 조각 3개, 빗나가면 1개' : `마음을 알아주면 함께 걸을 확률 ${rate(yes)}%, 빗나가면 ${rate(nope)}%`}</small></div>`);
+    stand(.5, .60, .47); feet(); wake(o.card).then(R => { if (R) { R.s.glow.v += 4; R.s.gust.v += 3; } }); SFX.play('small', .5);
+    view.choices = three; const k = await new Promise(res => root.querySelectorAll('.three button').forEach(b => { b.onclick = () => res(b.dataset.pick); })); view.choices = null;
+    const right = k === want, b = root.querySelector(`.three [data-pick="${k}"]`); SFX.play('card', .6); b.classList.add('go'); $('.wish').classList.add('gone'); await sleep(420);
+    if (right) memo[id] = want; else if (!no.includes(k)) no.push(k);
+    await DO[k](o); $('.easy')?.remove(); view.right = right; view.jeong = right ? yes : nope; if (right) SFX.play('gong', .6); await talk(o.card.name, right ? M[k].done : '고맙다. 그런데 맺힌 것은 그게 아니었다.'); return right;
+  }
+  const lead = (k, more = '') => { const M = window.HY_MEND[k]; root.insertAdjacentHTML('beforeend', `${head(M.name, M.act)}${more}<button class="easy">맡긴다</button>`); };
+  /* 불러 준다: 방울 세 번 */
   function call(o) {
     return new Promise(done => {
-      view.step = 'call'; base({ bg: o.bg, art: 'call' }); root.classList.add('dark'); const gaps = [1100, 1100, 700, 700, 1100, 1100]; let i = 0, good = 0, t0 = performance.now() + 500, used = false, raf = 0, over = false;
-      root.insertAdjacentHTML('beforeend', `${head('부르기', '고리가 방울에 닿을 때, 장단에 맞춰 흔든다.')}<div class="beat"><i></i></div><button class="bell" aria-label="방울"></button><div class="tally">${'<i></i>'.repeat(gaps.length)}</div>${o.easy === false ? '' : '<button class="easy">모두 맡긴다 · 정성 2칸</button>'}`);
-      const ring = $('.beat i'), marks = [...root.querySelectorAll('.tally i')], end = async v => { if (over) return; over = true; cancelAnimationFrame(raf); if (v === 'skip') return done('skip'); $('.rite p').textContent = good >= 4 ? '넋이 방울 소리를 따라 가까이 온다.' : '흩어지던 넋이 이쪽을 돌아본다.'; view.good = good; await sleep(900); done(good); };
-      const next = ok => { marks[i].className = ok ? 'y' : 'n'; if (ok) good++; };
-      const tick = now => { if (over || !ring.isConnected) return; const p = (now - t0) / gaps[i]; view.beat = p; ring.style.setProperty('--s', Math.max(.72, 2 - p)); ring.style.setProperty('--o', Math.min(1, Math.max(0, p * 2))); if (p > 1.2) { if (!used) next(false); i++; used = false; t0 = now; if (i === gaps.length) return end(good); } raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick);
-      $('.bell').onpointerdown = e => { e.preventDefault(); const b = $('.bg'), w = $('.beat'); for (const e of [b, w]) { e.classList.remove('sway'); void e.offsetWidth; e.classList.add('sway'); } SFX.play('bell'); if (used || over) return; const p = view.beat; if (p < .45) return; used = true; next(Math.abs(p - 1) < .2); }; if ($('.easy')) $('.easy').onclick = () => end('skip');
+      view.step = 'call'; base({ art: 'call' }); root.classList.add('dark'); let n = 0, over = false; lead('call', '<div class="beat"></div><button class="bell" aria-label="방울"></button><div class="tally"><i></i><i></i><i></i></div>');
+      const end = async () => { if (over) return; over = true; root.querySelectorAll('.tally i').forEach(e => { e.className = 'y'; }); await sleep(750); done(); };
+      $('.bell').onpointerdown = e => { e.preventDefault(); if (over) return; for (const x of [$('.bg'), $('.beat')]) { x.classList.remove('sway'); void x.offsetWidth; x.classList.add('sway'); } SFX.play('bell'); root.querySelectorAll('.tally i')[n].className = 'y'; if (++n === 3) end(); }; $('.easy').onclick = end;
     });
   }
-  /* 넋 올리기: 넋 종이를 아래에서 위로. 놓치면 조금 내려앉는다 */
+  /* 올려 준다: 넋을 아래에서 위로. 놓아도 떨어지지 않는다 */
   function raise(o) {
     return new Promise(done => {
-      view.step = 'raise'; base({ bg: o.bg, art: 'raise' }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `${head('넋 올리기', '넋 종이를 떨어뜨리지 말고 끝까지 밀어 올린다.')}<div class="lift"><div class="nx"></div></div><button class="easy">대신 올려 줘</button>`);
+      view.step = 'raise'; base({ art: 'raise' }); root.classList.add('dark'); lead('raise', '<div class="lift"><div class="nx"></div></div>');
       const L = $('.lift'); let h = 0, grab = null, over = false; const set = v => { h = Math.max(0, Math.min(100, v)); L.style.setProperty('--h', h); $('.bg')?.style.setProperty('--h', h); view.h = h; }, end = async () => { if (over) return; over = true; set(100); SFX.play('small', .6); await sleep(700); done(); };
-      L.onpointerdown = e => { grab = [e.clientY, h]; L.setPointerCapture?.(e.pointerId); }; L.onpointermove = e => { if (!grab || over) return; set(grab[1] + (grab[0] - e.clientY) / (L.clientHeight * .72) * 100); if (h >= 97) end(); }; L.onpointerup = L.onpointercancel = () => { grab = null; };
-      const fall = () => { if (over || !L.isConnected) return; if (!grab && h > 0) set(h - .35); requestAnimationFrame(fall); }; fall(); $('.easy').onclick = end; set(0);
+      L.onpointerdown = e => { grab = [e.clientY, h]; L.setPointerCapture?.(e.pointerId); }; L.onpointermove = e => { if (!grab || over) return; set(Math.max(h, grab[1] + (grab[0] - e.clientY) / (L.clientHeight * .6) * 100)); if (h >= 97) end(); }; L.onpointerup = L.onpointercancel = () => { grab = null; }; $('.easy').onclick = end; set(0);
     });
   }
   const head = (t, d, j) => `<div class="rite"><h2>${t}</h2><p>${d}</p>${j == null ? '' : `<div class="jeong" aria-label="정성 ${j}칸">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= j ? 'on' : ''}"></i>`).join('')}</div>`}</div>`;
-  /* 4. 고풀이: 매듭을 누르고 있다가 고리가 찰 때 놓는다 */
-  const HOLD = 1150, SOFT = .72, OPEN = .34;
+  const HOLD = 1150, SOFT = .72;
+  /* 그림 속의 자리(너비·높이 비율)를 화면 자리로 바꾼다. 그림을 바꾸면 SPOT 의 비율만 새로 적는다 */
+  const SPOT = { knots: { x: .95, y: 34, at: [[.92, .112], [.795, .41], [.40, .755]] }, road: { x: .10, y: 56, at: [[.24, .325], [.40, .298], [.485, .272], [.40, .238], [.225, .212], [.20, .196], [.30, .172], [.355, .158], [.27, .146], [.205, .135], [.235, .108]] } };
+  const inArt = (k, u, v) => { const W = root.clientWidth, H = root.clientHeight, h = H * .92, w = h * 848 / 1264; return [(W - w) * SPOT[k].x + u * w, SPOT[k].y + v * h]; };
+  const curve = P => P.slice(1).reduce((d, p, i) => { const a = P[i - 1] || P[i], b = P[i], e = P[i + 2] || p; return `${d}C${[b[0] + (p[0] - a[0]) / 6, b[1] + (p[1] - a[1]) / 6, p[0] - (e[0] - b[0]) / 6, p[1] - (e[1] - b[1]) / 6, ...p].map(n => n.toFixed(1)).join(' ')}`; }, `M${P[0].map(n => n.toFixed(1)).join(' ')}`);
+  const spark = (x, y) => { const e = document.createElement('span'); e.className = 'burst'; e.style.cssText = `left:${x}px;top:${y}px`; e.innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30 + (i % 3) * 9}deg;--d:${52 + (i * 37) % 46}px"></i>`).join(''); root.append(e); setTimeout(() => e.remove(), 900); };
+  /* 풀어 준다: 그림 속 베에 맺힌 매듭 셋을 누르면 빛이 되어 풀린다 */
   function knots(o) {
     return new Promise(done => {
-      view.step = 'knots'; base({ bg: o.bg, art: 'knots' }); root.classList.add('dark'); let i = 0, good = 0, t0 = 0, raf = 0; const own = window.HY_CARD_SYSTEM[o.card.id]?.flavor || (o.card.id === 'c000' ? '숨을 고르고, 손끝의 힘을 뺀다' : ''), pool = window.HY_KNOT_WORDS?.[o.card.faction] || [], n0 = Number(o.card.id.slice(1)), words = [own, ...pool.map((_, k) => pool[(k + n0) % pool.length])];
-      const jeong = () => Math.min(5, Math.round(good * 5 / 7) + (o.gift || 0));
-      root.insertAdjacentHTML('beforeend', `<div class="head"></div><div class="cloth">${Array.from({ length: 7 }, (_, k) => `<button class="knot" style="top:${7 + k * 14.3}%" aria-label="매듭 ${k + 1}"></button>`).join('')}</div><div class="word"></div><button class="easy">대신 풀어 줘 · 정성 2칸</button>`);
-      const K = [...root.querySelectorAll('.knot')], paint = () => { $('.head').innerHTML = head('고풀이', '매듭을 꾹 누르고, 고리가 다 찰 때 놓는다. 서두르면 다시 맺힌다.', jeong()); K.forEach((k, n) => { k.classList.toggle('now', n === i); k.classList.toggle('free', n < i); k.disabled = n !== i; }); view.knot = i; view.jeong = jeong(); $('.bg')?.style.setProperty('--h', i / 7 * 100); };
-      const stop = () => { cancelAnimationFrame(raf); root.querySelector('.ring')?.remove(); };
-      const finish = async j => { stop(); view.busy = true; await sleep(700); view.busy = false; done(j); };
-      const up = () => { if (!t0) return; const p = (performance.now() - t0) / HOLD; t0 = 0; stop(); if (p < OPEN) { $('.word').textContent = '너무 서둘렀다. 매듭이 다시 조여든다.'; return; } if (p >= SOFT && p <= 1.18) good++; SFX.play('small', .5); $('.word').textContent = words[i] ? `“${words[i]}.”` : ''; i++; paint(); if (i === 7) finish(jeong()); };
-      K.forEach(k => { const down = e => { e.preventDefault(); if (K.indexOf(k) !== i || t0) return; t0 = performance.now(); k.insertAdjacentHTML('beforeend', '<span class="ring"></span>'); const tick = () => { const p = (performance.now() - t0) / HOLD, r = k.querySelector('.ring'); if (!r || !t0) return; r.style.setProperty('--p', Math.min(100, p * 100) + '%'); r.classList.toggle('ok', p >= SOFT && p <= 1.18); if (p > 1.5) return up(); raf = requestAnimationFrame(tick); }; tick(); }; k.onpointerdown = down; k.onpointerup = up; k.onpointerleave = up; k.onpointercancel = up; k.oncontextmenu = e => e.preventDefault(); });
-      $('.easy').onclick = () => { i = 7; paint(); finish(Math.min(5, 2 + (o.gift || 0))); }; paint();
+      view.step = 'knots'; base({ art: 'knots' }); root.classList.add('dark'); let i = 0, over = false; const P = SPOT.knots.at.map(a => inArt('knots', ...a)); lead('knots', P.map(([x, y], k) => `<button class="tie" style="left:${x}px;top:${y}px" aria-label="매듭 ${k + 1}"></button>`).join(''));
+      const K = [...root.querySelectorAll('.tie')], paint = () => { K.forEach((k, n) => { k.classList.toggle('now', n === i); k.classList.toggle('free', n < i); k.disabled = n !== i; }); view.knot = i; $('.bg')?.style.setProperty('--h', i / 3 * 100); }, end = async () => { if (over) return; over = true; i = 3; paint(); await sleep(850); done(); };
+      K.forEach((k, n) => { k.onpointerdown = e => { e.preventDefault(); if (n !== i || over) return; SFX.play('small', .5 + n * .2); spark(...P[n]); i++; paint(); if (i === 3) end(); }; }); $('.easy').onclick = end; paint();
     });
   }
-  /* 5. 씻기기: 세 가지 물로 문지른다 */
+  /* 씻겨 준다: 손끝으로 문지른다 */
   function wash(o) {
     return new Promise(done => {
-      view.step = 'wash'; base({ bg: o.bg, art: 'wash' }); root.classList.add('dark'); const W = ['쑥물', '향물', '맑은 물']; let w = 0, d = 0, last = null; const NEED = 620;
-      root.insertAdjacentHTML('beforeend', `${head('씻기기', '손끝으로 천천히 문질러 씻긴다.')}${o.card.scroll ? scroll(o.card.scroll, 'wash', 700, '<i class="dirt"></i>') : `<div class="wash">${art(o.card, '', o.card.name)}<i></i></div>`}<div class="waters">${W.map(x => `<span>${x}</span>`).join('')}</div><button class="easy">대신 씻겨 줘</button>`);
-      const box = $('.wash'), paint = () => { box.style.setProperty('--d', Math.max(0, 1 - (w + d / NEED) / 3)); root.querySelectorAll('.waters span').forEach((s, k) => { s.className = k < w ? 'ok' : k === w ? 'on' : ''; }); view.water = w; }, end = async () => { w = 3; d = 0; paint(); box.onpointermove = null; await sleep(650); done(); };
+      view.step = 'wash'; base({ art: 'wash' }); root.classList.add('dark'); let d = 0, last = null, over = false; const NEED = 760; lead('wash', o.card.scroll ? scroll(o.card.scroll, 'wash', 700, '<i class="dirt"></i>') : `<div class="wash">${art(o.card, '', o.card.name)}<i></i></div>`);
+      const box = $('.wash'), paint = () => { box.style.setProperty('--d', Math.max(0, 1 - d / NEED)); view.water = d / NEED; }, end = async () => { if (over) return; over = true; d = NEED; paint(); SFX.play('small', .6); await sleep(700); done(); };
       box.onpointerdown = e => { last = [e.clientX, e.clientY]; box.setPointerCapture?.(e.pointerId); }; box.onpointerup = box.onpointercancel = () => { last = null; };
-      box.onpointermove = e => { if (!last) return; d += Math.hypot(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; if (d >= NEED) { d = 0; w++; if (w === 3) return end(); } paint(); }; $('.easy').onclick = end; paint();
+      box.onpointermove = e => { if (!last || over) return; d += Math.hypot(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; paint(); if (d >= NEED) end(); }; $('.easy').onclick = end; paint();
     });
   }
-  /* 6. 길 닦기: 아래에서 위로 민다. 끝까지 닦으면 따라올지 정해진다 */
-  function road(o, rate) {
+  /* 길을 열어 준다: 위로 밀면 등불 하나가 그림 속 하얀 길을 따라 수평선까지 간다 */
+  function road(o) {
     return new Promise(done => {
-      view.step = 'road'; view.rate = rate; base({ bg: o.bg, art: 'road' }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `${head('길 닦기', o.card.id === 'c000' ? '하얀 베를 따라 아래에서 위로 곧게 민다.' : o.guarantee ? '하얀 베를 아래에서 위로 민다.<br>이야기가 이어지는 넋이라, 반드시 함께 걷는다.' : `하얀 베를 아래에서 위로 민다.<br>함께 걸을 확률 <b style="color:#ffd98b">${rate}%</b>`, view.jeong)}<div class="road"><i></i></div><button class="easy">대신 닦아 줘</button>`);
-      const R = $('.road'); let h = 0, on = false; const set = v => { h = Math.max(h, Math.min(100, v)); R.style.setProperty('--h', h + '%'); $('.bg')?.style.setProperty('--h', h); }, end = async () => { R.onpointermove = null; set(100); await sleep(700); done(); };
-      const mv = e => { if (!on) return; const r = R.getBoundingClientRect(), v = (r.bottom - e.clientY) / r.height * 100; if (v < h + 34) set(v); if (h >= 96) { on = false; end(); } }; R.onpointerdown = e => { on = true; R.setPointerCapture?.(e.pointerId); mv(e); }; R.onpointermove = mv; R.onpointerup = R.onpointercancel = () => { on = false; }; $('.easy').onclick = end;
+      view.step = 'road'; base({ art: 'road' }); root.classList.add('dark'); const P = SPOT.road.at.map(a => inArt('road', ...a)), svg = `<svg class="way" aria-hidden="true"><path class="g" d="${curve(P)}"/></svg>`; lead('road', `<div class="road2">${svg}<i class="lit"></i></div>`);
+      const R = $('.road2'), line = R.querySelector('path'), lamp = R.querySelector('.lit'), L = line.getTotalLength(); let h = 0, from = null, over = false; line.style.strokeDasharray = L;
+      const set = v => { h = Math.max(h, Math.min(100, v)); view.h = h; const q = line.getPointAtLength(L * h / 100); lamp.style.left = q.x + 'px'; lamp.style.top = q.y + 'px'; lamp.style.scale = 1.1 - h * .0075; line.style.strokeDashoffset = L * (1 - h / 100); $('.bg')?.style.setProperty('--h', h); }, end = async () => { if (over) return; over = true; lamp.style.transition = 'left .5s,top .5s,scale .5s'; set(100); SFX.play('small', .6); spark(...P.at(-1)); await sleep(850); done(); };
+      R.onpointerdown = e => { from = [e.clientY, h]; R.setPointerCapture?.(e.pointerId); }; R.onpointermove = e => { if (!from || over) return; set(from[1] + (from[0] - e.clientY) / (R.clientHeight * .5) * 100); if (h >= 96) end(); }; R.onpointerup = R.onpointercancel = () => { from = null; }; $('.easy').onclick = end; set(0);
     });
   }
+  const DO = { call, raise, knots, wash, road };
   const ending = (o, cls, title, text, btn = '계속') => new Promise(r => { view.step = 'end'; base({ bg: o.bg }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `<div class="end ${cls}">${o.card.scroll ? scroll(o.card.scroll, '', 1100) : art(o.card, '', o.card.name)}<h2>${title}</h2><p>${text}</p><button class="wide" data-pick="end">${btn}</button></div>`); $('.end .wide').onclick = r; });
 
   async function open(o) {
-    if (o.region) for (const f of [`bg-${o.region}`, 'back-call', 'back-raise', 'mist']) new Image().src = path(`../assets/battle-v97/${f}.webp`); /* 겨루기 화면이 검게 뜨지 않게 미리 받는다 */
+    if (o.region) for (const f of [`road-${o.region}`, 'back-call', 'back-raise', 'mist']) new Image().src = path(`../assets/battle-v97/${f}.webp`); /* 겨루기 화면이 검게 뜨지 않게 미리 받는다 */
     mount(); root.className = 'open'; view = { step: 'open', jeong: 0 }; o.memo.known ||= {}; o.memo.tries ||= {}; o.memo.lost ||= {}; o.gift = 0; const close = r => { root.className = ''; root.innerHTML = ''; S = null; view = null; return r; };
     if (o.intro && await meet(o) === 'pass') return close({ won: false, joined: false, skipped: true });
     for (;;) { const f = await fight(o); if (f === true) break; if (f === 'leave') return close({ won: false, joined: false, skipped: false }); const known = o.memo.known[o.card.id]; base({ bg: o.bg }); talk('아인', known ? '이제 버릇이 보여요. 공책에 적어 뒀어요.' : '한 번 더 보면 버릇을 알 것 같아요.', false); view.step = 'lost'; if (await pick([['again', '다시 겨룬다'], ['leave', '물러난다', '잃는 것은 없다']]) === 'leave') return close({ won: false, joined: false, skipped: false }); }
     if (o.raid) return close({ won: true, joined: true, skipped: false });
-    await seal(o);
-    if (o.owned) { talk('아인', `${jo(o.card.name, '과', '와')}는 이미 함께 걷고 있다. 씻겨 보내면 기록 조각을 더 남긴다.`, false); view.step = 'owned'; if (await pick([['wash', '씻겨 준다', '정성에 따라 조각 +1~3'], ['send', '바로 보내 준다', '조각만 받는다']]) === 'send') return close({ won: true, joined: false, owned: true, extra: 0 }); }
-    if (o.craft) talk('아인', `${jo(o.card.name, '은', '는')} 모실 그릇이 깨져서 따라오지 못해요. 씻겨 드리면 기록 조각을 남길 거예요.`, false), view.step = 'owned'; if (o.craft && await pick([['wash', '씻겨 준다', '정성에 따라 조각 +1~3'], ['send', '바로 보내 준다', '조각만 받는다']]) === 'send') return close({ won: true, joined: false, craft: true, extra: 0 });
-    const helped = await call(o) === 'skip', jeong = helped ? Math.min(5, 2 + (o.gift || 0)) : (await raise(o), await knots(o)); view.jeong = jeong; if (!helped) await wash(o);
-    if (o.owned || o.craft) { const extra = 1 + Math.floor(jeong / 2); await ending(o, '', '맑아졌습니다', `${jo(o.card.name, '이', '가')} 기록 조각 ${extra}개를 더 남기고 길을 떠났습니다.${o.craft ? '<br>조각과 재료를 모으면 카드로 만들 수 있습니다.' : ''}`); return close({ won: true, joined: false, owned: !!o.owned, craft: !!o.craft, extra, jeong }); }
-    const tries = o.memo.tries[o.card.id] || 0, rate = o.guarantee ? 100 : rateOf(o.card.grade, jeong, tries); view.jeong = jeong; if (!helped) await road(o, rate); view.rate = rate;
+    /* 이미 함께 걷는 귀신, 그리고 마음을 알아낸 제작 귀신은 굿을 되풀이하지 않는다 */
+    if (o.owned) { await ending(o, '', '반갑게 길을 비켜 줍니다', `이미 함께 걷는 ${jo(o.card.name, '이', '가')} 기록 조각 2개를 더 건넸습니다.`); return close({ won: true, joined: false, owned: true, extra: 2 }); }
+    if (o.craft) { const extra = o.memo.wish?.[o.card.id] || await wish(o) ? 3 : 1; await ending(o, '', '맑아졌습니다', `${jo(o.card.name, '이', '가')} 기록 조각 ${extra}개를 더 남기고 길을 떠났습니다.<br>조각과 재료를 모으면 카드로 만들 수 있습니다.`); return close({ won: true, joined: false, craft: true, extra }); }
+    const right = await wish(o), jeong = right ? 5 : Math.min(5, 2 + (o.gift || 0)), tries = o.memo.tries[o.card.id] || 0, rate = o.guarantee ? 100 : rateOf(o.card.grade, jeong, tries); view.jeong = jeong; view.rate = rate;
     const joined = o.guarantee || Math.random() * 100 < rate; if (joined) delete o.memo.tries[o.card.id]; else o.memo.tries[o.card.id] = tries + 1;
-    SFX.play(joined ? 'card' : 'gong', joined ? 1 : .5); await ending(o, joined ? '' : 'bye', joined ? `${o.card.name}, 함께 걷습니다` : `${jo(o.card.name, '은', '는')} 남기로 했습니다`, joined ? `정성 ${jeong}칸. 카드가 되어 동행합니다.${o.gives ? `<br>${o.gives}` : ''}` : `고맙다며 재료와 기록 조각을 건넸습니다.<br>다시 만나면 확률이 ${MISS}% 더 높아집니다.`);
+    if (joined) await seal(o);
+    SFX.play(joined ? 'card' : 'gong', joined ? 1 : .5); await ending(o, joined ? '' : 'bye', joined ? `${o.card.name}, 함께 걷습니다` : `${jo(o.card.name, '은', '는')} 남기로 했습니다`, joined ? `${right ? '마음을 알아주어 ' : ''}카드가 되어 동행합니다.${o.gives ? `<br>${o.gives}` : ''}` : `고맙다며 재료와 기록 조각을 건넸습니다.<br>다시 만나면 확률이 ${MISS}% 더 높아집니다.${right ? '' : ' 다음에는 다른 것을 해 주자.'}`);
     return close({ won: true, joined, skipped: false, jeong, rate });
   }
   /* ── 지역 보스 굿거리: rite(region,{bg}) → {score 0~1, broke} ── */
@@ -279,8 +305,8 @@
     /* 천천히 풀기 */
     hold: (api) => new Promise(done => {
       api.box(`<div class="cloth" style="bottom:190px">${[0, 1, 2, 3, 4].map(k => `<button class="knot" style="top:${10 + k * 20}%" aria-label="매듭 ${k + 1}"></button>`).join('')}</div>`); const K = [...root.querySelectorAll('.knot')]; let i = 0, t0 = 0, raf = 0;
-      const paint = () => { K.forEach((k, n) => { k.classList.toggle('now', n === i); k.classList.toggle('free', n < i); k.disabled = n !== i; }); view.knot = i; }, up = () => { if (!t0) return; const p = (performance.now() - t0) / HOLD; t0 = 0; cancelAnimationFrame(raf); root.querySelector('.ring')?.remove(); api.mark(p >= SOFT && p <= 1.18); i++; paint(); if (i === 5) done(); };
-      K.forEach(k => { k.onpointerdown = e => { e.preventDefault(); if (K.indexOf(k) !== i || t0) return; t0 = performance.now(); k.insertAdjacentHTML('beforeend', '<span class="ring"></span>'); const tick = () => { const p = (performance.now() - t0) / HOLD, r = k.querySelector('.ring'); if (!r || !t0) return; r.style.setProperty('--p', Math.min(100, p * 100) + '%'); r.classList.toggle('ok', p >= SOFT && p <= 1.18); if (p > 1.5) return up(); raf = requestAnimationFrame(tick); }; tick(); }; k.onpointerup = k.onpointerleave = k.onpointercancel = up; }); paint();
+      const paint = () => { K.forEach((k, n) => { k.classList.toggle('now', n === i); k.classList.toggle('free', n < i); k.disabled = n !== i; }); view.knot = i; }, up = () => { if (!t0) return; const p = (performance.now() - t0) / HOLD; t0 = 0; cancelAnimationFrame(raf); root.querySelector('.ring')?.remove(); api.mark(p >= SOFT); i++; paint(); if (i === 5) done(); };
+      K.forEach(k => { k.onpointerdown = e => { e.preventDefault(); if (K.indexOf(k) !== i || t0) return; t0 = performance.now(); k.insertAdjacentHTML('beforeend', '<span class="ring"></span>'); const tick = () => { const p = (performance.now() - t0) / HOLD, r = k.querySelector('.ring'); if (!r || !t0) return; r.style.setProperty('--p', Math.min(100, p * 100) + '%'); r.classList.toggle('ok', p >= SOFT && p <= 1.18); if (p >= 1) return up(); raf = requestAnimationFrame(tick); }; tick(); }; k.onpointerup = k.onpointerleave = k.onpointercancel = up; }); paint();
     }),
     /* 지나가는 등불 건지기 */
     catch: (api) => new Promise(done => {
@@ -328,10 +354,10 @@
   /* 소록도: 귀신 없이 빈 종이로 손을 익힌다. 얻는 것도 잃는 것도 없다. */
   async function practice(o = {}) {
     mount(); root.className = 'open dark'; const card = { id: 'c000', name: '빈 넋 종이', faction: '당', grade: '잡귀', img: path('../assets/battle-v97/neok.webp') }, q = { ...o, card, easy: false, gift: 0, guarantee: true };
-    const ALL = [['call', '부르기', '방울을 장단에 맞춰 흔든다', call], ['raise', '넋 올리기', '넋 종이를 아래에서 위로 밀어 올린다', raise], ['knots', '고풀이', '매듭 일곱을 천천히 푼다. 정성이 여기서 정해진다', knots], ['wash', '씻기기', '쑥물, 향물, 맑은 물로 문지른다', wash], ['road', '길 닦기', '하얀 베를 따라 곧게 민다', x => road(x, 100)]]; let best = Number(o.best || 0);
-    for (;;) { view = { step: 'menu', jeong: 0 }; base({ bg: o.bg }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `${head('씻김 연습', best ? `지금까지 가장 정성스러웠던 고풀이 ${best}칸` : '할머니가 손을 익히던 솔숲이다. 넋은 부르지 않는다.')}<div class="menu"><button data-pick="all">처음부터 끝까지<small>다섯 동작을 이어서 해 본다</small></button>${ALL.map(([k, n, d]) => `<button data-pick="${k}">${n}<small>${d}</small></button>`).join('')}<button data-pick="done">그만하고 걷는다</button></div>`);
-      view.choices = ['all', ...ALL.map(a => a[0]), 'done']; const c = await new Promise(r => root.querySelectorAll('.menu button').forEach(b => { b.onclick = () => r(b.dataset.pick); })); view.choices = null; if (c === 'done') break;
-      for (const [k, , , fn] of c === 'all' ? ALL : ALL.filter(a => a[0] === c)) { const v = await fn(q); if (k === 'knots') { view.jeong = v; best = Math.max(best, v); } } }
+    const M = window.HY_MEND, ALL = KEYS.map(k => [k, M[k].name, M[k].act, DO[k]]); let best = Number(o.best || 0);
+    for (;;) { view = { step: 'menu', jeong: 0 }; base({ bg: o.bg }); root.classList.add('dark'); root.insertAdjacentHTML('beforeend', `${head('손 익히기', '할머니가 손을 익히던 솔숲이다. 넋은 부르지 않는다.')}<div class="menu"><button data-pick="all">처음부터 끝까지<small>다섯 가지를 이어서 해 본다</small></button>${ALL.map(([k, n, d]) => `<button data-pick="${k}">${n}<small>${d}</small></button>`).join('')}<button data-pick="done">그만하고 걷는다</button></div>`);
+      view.choices = ['all', ...KEYS, 'done']; const c = await new Promise(r => root.querySelectorAll('.menu button').forEach(b => { b.onclick = () => r(b.dataset.pick); })); view.choices = null; if (c === 'done') break;
+      for (const [k, , , fn] of c === 'all' ? ALL : ALL.filter(a => a[0] === c)) await fn(q); if (c === 'all') best = 5; }
     root.className = ''; root.innerHTML = ''; view = null; return { best };
   }
   window.HYEncounter = { path, open, rite, practice, rateOf, view: () => view && { ...view, cards: S ? S.A.map(u => ({ id: u.id, kind: u.kind, ready: C.canPlay(S, u), hp: Math.round(u.hp / u.max * 100) })) : null } };
