@@ -125,12 +125,11 @@
       const put = () => { S.querySelectorAll('img').forEach((im, i) => im.classList.toggle('on', i === k)); S.dataset.id = RITE[k].id; S.querySelector('b').textContent = RITE[k].name; S.classList.remove('swap'); void S.offsetWidth; S.classList.add('swap'); };
       if (up && !this.reduced) this.cutTimer = setTimeout(put, 900); else put();
     }
-    /* 카드 안쪽 표시: 수의 그림, 그림 양옆 흐린 여백 자르기 */
+    /* 카드 안쪽 표시: 수의 그림 */
     dress() {
       if (!this.tall) return;
       document.querySelectorAll('#skillGrid .battle-skill[data-card]').forEach(b => {
-        const k = b.dataset.skill, i = b.querySelector('.skill-card-art'), crop = window.HY_ART_CROP?.[b.dataset.card] || [26, 26];
-        if (i && !i.dataset.crop) { i.dataset.crop = 1; i.style.objectViewBox = `inset(0 ${crop[1]}% 0 ${crop[0]}%)`; }
+        const k = b.dataset.skill;
         let e = b.querySelector('.cb-kind'); if (!e) { e = document.createElement('span'); e.className = 'cb-kind'; b.append(e); } if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = ICON[k] || ''; }
       });
       const log = document.querySelector('#combatLog'); if (log && log.textContent !== this.said) { this.said = log.textContent; log.classList.remove('said'); void log.offsetWidth; log.classList.add('said'); }
@@ -140,8 +139,8 @@
       const dur = this.reduced ? 260 : Math.max(980, (ms || 1300) * .92), W = this.board.clientWidth, H = this.board.clientHeight, fx = this.query('.cb-clash'), boss = this.query('.cb-bossfig'), wait = t => new Promise(r => setTimeout(r, t));
       this.root.dataset.cardAction = won ? 'win' : 'lose'; this.challenge.querySelector('small').textContent = strong ? '보스가 낸 카드 · 강수' : '보스가 낸 카드'; this.challenge.querySelector('b').textContent = intent || ''; this.challenge.querySelector('p').textContent = challenge || '';
       const btn = card && document.querySelector(`#skillGrid [data-card="${card.id}"]`), from = btn ? this.point(btn) : { x: W * .5, y: H * .86 }, cx = W * .5, cy = H * .43;
-      const e = document.createElement('div'); e.className = 'cb-champ' + (block ? ' block' : ''); const crop = card && window.HY_ART_CROP?.[card.id] || [26, 26];
-      e.innerHTML = block ? `<img src="${N}ain-focus.webp" alt=""><b>버티기</b>` : `<img src="${card?.img || ''}" alt="" style="object-view-box:inset(0 ${crop[1]}% 0 ${crop[0]}%)"><b>${skill || ''}</b>`; fx.append(e); if (btn) btn.classList.add('cb-gone');
+      const e = document.createElement('div'); e.className = 'cb-champ' + (block ? ' block' : '');
+      e.innerHTML = block ? `<img src="${N}ain-focus.webp" alt=""><b>버티기</b>` : `<img src="${card?.img || ''}" alt=""><b>${skill || ''}</b>`; fx.append(e); if (btn) btn.classList.add('cb-gone');
       const put = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
       /* 손패에서 나와 아인 곁에 섰다가, 멀리 있는 보스에게 날아가며 작아진다. 밀리면 가다가 이쪽으로 튕겨 나온다 */
       const bx = this.bossBox.x, by = H * .33, sx = W * .77, sy = H * .57;

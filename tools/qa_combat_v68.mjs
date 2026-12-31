@@ -46,7 +46,7 @@ for (const region of regions) {
   await page.waitForSelector('#bossIntro:not(.hidden)');
   await page.evaluate(() => window.postMessage({
     type:'hy-journey-context', companionCard:'qa-card', companionName:'검수 동행', companionRole:'수호 · 파훼', companionStage:6, companionManifested:true,
-    companionImg:new URL('../assets/cards-v63/C075.webp', location.href).href,
+    companionImg:new URL('../assets/cards-v99/C075.webp', location.href).href,
     companionFinalImg:new URL('../assets/battle-v70/C075-manifest-cutout.png', location.href).href,
     companionSkill:'검수 베기', companionManifest:'검수 동행 · 일곱 별 현현',
     party:[
