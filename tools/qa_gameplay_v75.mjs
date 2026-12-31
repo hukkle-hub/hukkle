@@ -31,7 +31,10 @@ await page.evaluate(()=>{
   s.selectedCard=c.id;s.cardTab='evolution';s.cardStages[c.id]=5;s.cardFragments[c.id]=20;s.finalCards=(s.finalCards||[]).filter(id=>id!==c.id);delete s.finalSkillRolls[c.id];s.bossSeals[region]=3;window.hyRoute('cards',{direct:true});window.hyRenderCards();
 });
 await page.locator('#cardEvolve').click();
-await page.locator('#cardEvolve').click();
+await page.locator('#cardGrowLayer [data-tab="evolve"]').click();
+await page.evaluate(()=>{for(const k in HY_GROW.rate.evolve)HY_GROW.rate.evolve[k]=1}); // 실패는 qa:grow 에서 따로 본다
+await page.locator('#cardGrowLayer .gw-go').click();await page.locator('.gw-done').click({timeout:15000});
+await page.locator('#cardGrowLayer .gw-go').click();await page.locator('#manifestResult').waitFor({timeout:15000});
 const finalChecks=await page.evaluate(()=>{
   const s=window.hyState,c=window.hyCards.find(x=>x.id==='c071'),skills=window.hyFinalSkills(c),region=window.hyHomeRegionForCard(c);
   return{stage:s.cardStages[c.id],final:s.finalCards.includes(c.id),skills:skills.length,unique:new Set(skills.map(x=>x.id)).size,seals:s.bossSeals[region],button:document.querySelector('#cardEvolve')?.textContent};
@@ -40,6 +43,7 @@ await page.locator('#manifestResult [data-mr="ok"]').click();
 const again=await page.evaluate(()=>{const s=window.hyState,c=window.hyCards.find(x=>x.id==='c071'),region=window.hyHomeRegionForCard(c),T=window.hyFinalTraits,first=[...s.finalSkillRolls.c071],r={};r.blocked=window.hyUnlockFinal(c)===false;s.bossSeals[region]=6;s.cardFragments.c071=20;window.hyUnlockFinal(c,()=>.01);r.spent=s.bossSeals[region]===3&&s.cardFragments.c071===10;r.waiting=JSON.stringify(s.finalSkillRolls.c071)===JSON.stringify(first)&&s.finalPending.c071.every(x=>T[x].rare);r.hidden=s.finalHidden.includes('c071');r.twice=window.hyUnlockFinal(c)===false;return r});
 await page.locator('#manifestResult [data-mr="new"]').click();
 again.changed=await page.evaluate(()=>window.hyState.finalSkillRolls.c071.every(x=>window.hyFinalTraits[x].rare)&&!window.hyState.finalPending.c071&&window.hyFinalSkills(window.hyCards.find(x=>x.id==='c071')).length===3&&!document.querySelector('#manifestResult'));
+await page.evaluate(()=>window.hyGrow.close());
 await page.locator('#cardStory').click();
 await page.waitForSelector('#cardLoreLayer.open');
 await page.locator('#cardLoreLayer [data-act="detail"]').click();await page.locator('#cardLoreLayer [data-tab="story"]').click();

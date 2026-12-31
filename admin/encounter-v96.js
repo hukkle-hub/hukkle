@@ -9,10 +9,10 @@
   const TELL = { strike: '몸을 낮추고 무게를 싣는다', guard: '입이 천천히 벌어진다', break: '윤곽이 흔들린다' };
   const BASE = { 잡귀: 40, 하위신: 40, 신령: 25, 상위신: 10 }, STEP = 10, MISS = 10, MAX = 95;
   const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 44032; return w + (c >= 0 && c % 28 ? a : b); }, num = n => Math.max(0, Math.round(n)).toLocaleString();
-  /* 카드 그림의 흐린 양옆을 빼고 크게 보여 준다 */
-  const art = (card, cls = '', alt = '') => { const [l, r] = card.id === 'c000' ? [0, 0] : window.HY_ART_CROP?.[card.id] || [26, 26]; return `<img class="${cls}" alt="${alt}" src="${card.img}" style="object-view-box:inset(0 ${r}% 0 ${l}%);object-position:50% 14%">`; };
+  const art = (card, cls = '', alt = '') => `<img class="${cls}" alt="${alt}" src="${card.img}">`;
   const rateOf = (grade, jeong, tries = 0) => Math.min(MAX, (BASE[grade] ?? 25) + jeong * STEP + tries * MISS);
   const css = `
+  #enc img[src*="cards-v99"]{object-position:50% 14%}
   #enc,#enc *{box-sizing:border-box;margin:0}#enc h2,#enc p,#enc small,#enc span,#enc b{line-height:1.45;letter-spacing:0}#enc{position:absolute;inset:0;z-index:400;overflow:clip;background:#05070a;color:#f4ecd8;font-family:"Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:none}#enc.open{display:block}
   #enc button{font-family:inherit;color:inherit;cursor:pointer}#enc .bg{position:absolute;inset:-4%;background-size:cover;background-position:center;transition:filter .8s;filter:brightness(.72)}#enc.dark .bg{filter:brightness(.34) saturate(.7)}
   #enc .ride{animation:encRide 9s linear infinite alternate}#enc .climb{animation:encClimb 9s ease-in-out infinite alternate}#enc .walk{animation:encWalk 5s ease-in-out infinite alternate}#enc .sea{animation:encSea 6s ease-in-out infinite alternate}#enc .bridge{animation:encWalk 3s ease-in-out infinite alternate}
@@ -70,7 +70,7 @@
   /* 겨루기: 보스전과 같은 구도. 멀리 귀신, 앞에 등을 보인 아인, 맨 아래 손패. 안개와 물방울은 카메라 앞에 낀다 */
   #enc.fight{--cards:calc(178px + env(safe-area-inset-bottom))}#enc.fight .bg{inset:-2% -3%;background-position:50% 0;filter:none}#enc.fight .shade{z-index:2;background:linear-gradient(180deg,#04060bd9 0,#04060b66 11%,transparent 21% 79%,#04060ad9 84%,#04060a)}
   #enc.fight .ghost{z-index:1;top:11.5%;height:58%;-webkit-mask:radial-gradient(49% 47% at 50% 47%,#000 46%,#000b 68%,#0003 88%,transparent 99%);mask:radial-gradient(49% 47% at 50% 47%,#000 46%,#000b 68%,#0003 88%,transparent 99%);animation:encBreath 5.2s ease-in-out infinite}@keyframes encBreath{50%{transform:scale(1.015,1.02)}}
-  #enc.fight .ghost.lift{top:-1%}#enc.fight .ghost.hit{animation:encHit2 .8s ease-out}@keyframes encHit2{0%{filter:brightness(1.8) saturate(.7)}10%{transform:scale(1.05,.97) translateY(8px);filter:brightness(1.5)}26%{transform:scale(.99,1.01)}100%{transform:none;filter:none}}
+  #enc.fight .ghost.hit{animation:encHit2 .8s ease-out}@keyframes encHit2{0%{filter:brightness(1.8) saturate(.7)}10%{transform:scale(1.05,.97) translateY(8px);filter:brightness(1.5)}26%{transform:scale(.99,1.01)}100%{transform:none;filter:none}}
   #enc.fight .ghost.warp{animation:encWarp 1s ease-out}@keyframes encWarp{0%{transform:none}18%{transform:translateX(-14px) skewX(5deg) scale(1.04);filter:brightness(1.6) hue-rotate(20deg)}42%{transform:translateX(12px) skewX(-4deg);opacity:.55}66%{transform:translateX(-6px) skewX(2deg)}100%{transform:none;filter:none;opacity:1}}
   #enc.fight .ghost.atk{animation:encAtk2 .75s cubic-bezier(.3,0,.2,1)}@keyframes encAtk2{35%{transform:scale(1.42) translateY(5%);filter:brightness(1.2) drop-shadow(0 0 40px #c3402e90)}60%{transform:scale(1.36) translateY(4%)}100%{transform:none;filter:none}}
   #enc.fight .mist{position:absolute;z-index:1;left:-60%;width:220%;top:49%;height:230px;background:url(${path('../assets/battle-v97/mist.webp')}) 0 0/50% 100% repeat-x;opacity:.85;pointer-events:none;animation:encMist 26s linear infinite reverse}@keyframes encMist{to{transform:translateX(-50%)}}
@@ -115,7 +115,6 @@
   }
 
   /* 2. 겨루기 */
-  const LOW = { c052: 1 }; /* 얼굴이 그림 아래쪽에 있어 아인에게 가리는 넋 */
   const BATTLE = { yeoja: 1, nokdong: 1, palyoung: 1, geogeum: 1, naro: 1 };
   function renderFight(o) {
     const known = !!o.memo.known[o.card.id], m = S.move, lie = C.HABIT[S.opt.habit.key].lie, plain = known || o.card.grade === '잡귀';
@@ -135,7 +134,7 @@
       S = C.ghostFight({ region: o.region, party: o.party, id: o.card.id, grade: o.card.grade, faction: o.card.faction, bold: o.bold });
       /* 이야기에 필요한 만남에서 거듭 지면, 상대가 조금씩 지친다 */
       const tired = o.mode === 'story' ? Math.min(3, o.memo.lost[o.card.id] || 0) : 0; if (tired) S.knots.forEach(k => { k.left = k.max *= 1 - tired * .2; });
-      root.insertAdjacentHTML('beforeend', `${art(o.card, 'ghost on' + (LOW[o.card.id] ? ' lift' : ''), o.card.name)}<div class="foe"><h2>${o.card.name}</h2><small>${o.card.grade} · ${o.card.faction} 속성${o.bold ? ' · 거칠게 맞섬' : ''}</small><div class="beads"></div></div><div class="mist"></div><div class="wfx"></div><div class="side"><img alt="" src="${path('../assets/battle-v97/back-call.webp')}"><img alt="" src="${path('../assets/battle-v97/back-raise.webp')}"></div><div class="habit"></div><div class="party" aria-hidden="true"><i></i></div><div class="next" aria-live="polite"></div><div class="hand">${o.party.map(p => { const u = S.A.find(x => x.id === p.id), a = C.affinity(u.fac, S.B.fac); return `<button data-card="${p.id}" data-kind="${u.kind}" aria-label="${p.name} ${CARD[u.kind]}">${art(p)}<span class="hp"><i></i></span>${a ? `<em class="${a < 0 ? 'd' : ''}">${a > 0 ? '유리' : '불리'}</em>` : ''}<span class="r"></span><span><b>${CARD[u.kind]}</b>${p.name}</span></button>`; }).join('')}</div><button class="block">버티기<small>피해를 크게 줄이고 버릇을 지켜본다</small></button>`);
+      root.insertAdjacentHTML('beforeend', `${art(o.card, 'ghost on', o.card.name)}<div class="foe"><h2>${o.card.name}</h2><small>${o.card.grade} · ${o.card.faction} 속성${o.bold ? ' · 거칠게 맞섬' : ''}</small><div class="beads"></div></div><div class="mist"></div><div class="wfx"></div><div class="side"><img alt="" src="${path('../assets/battle-v97/back-call.webp')}"><img alt="" src="${path('../assets/battle-v97/back-raise.webp')}"></div><div class="habit"></div><div class="party" aria-hidden="true"><i></i></div><div class="next" aria-live="polite"></div><div class="hand">${o.party.map(p => { const u = S.A.find(x => x.id === p.id), a = C.affinity(u.fac, S.B.fac); return `<button data-card="${p.id}" data-kind="${u.kind}" aria-label="${p.name} ${CARD[u.kind]}">${art(p)}<span class="hp"><i></i></span>${a ? `<em class="${a < 0 ? 'd' : ''}">${a > 0 ? '유리' : '불리'}</em>` : ''}<span class="r"></span><span><b>${CARD[u.kind]}</b>${p.name}</span></button>`; }).join('')}</div><button class="block">버티기<small>피해를 크게 줄이고 버릇을 지켜본다</small></button>`);
       if (window.HYBattleFx?.Lens && !still()) { FX = new window.HYBattleFx($('.wfx')); LENS = new window.HYBattleFx.Lens(root, [[$('.bg'), .45], [$('.ghost'), .8, '-50%'], [$('.side'), 1.7, '-50%']]); LENS.start(o.region); }
       const act = async (id, btn) => {
         if (view.busy || S.over) return; view.busy = true; const mv = S.move[2], miss = S.B.miss, before = S.A.map(u => u.hp), R = C.play(S, id); if (!R) { view.busy = false; return; }

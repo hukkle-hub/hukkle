@@ -20,8 +20,10 @@ const formOf=kinds=>{for(const k in FORM){const n=kinds.filter(x=>FORM[k].kinds.
 const REF_SPD=[80,90,100,110,120,128];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const powerOf=s=>s[0]+s[1]*1.6+s[2]*.28;
+/* 강화: up=[공격,방어,체력]에 올린 정성. 하나마다 GROW% 오른다 */
+const GROW=2,grow=(st,up)=>{if(!up||!up.some(n=>n>0))return st;const r=[0,1,2].map(i=>Math.round(st[i]*(1+(up[i]||0)*GROW/100))).concat(st[3],st[4]);return[...r,Math.round(st[5]*powerOf(r)/powerOf(st))]};
 function variant(star){return star<3?0:star<6?1:2}
-function unit(p,i,sys){const x=sys[p.id],star=clamp(p.star||1,1,6),st=x.stat[star-1],m=p.manifested?T.MAN:1,F=new Set(p.manifested?p.final||[]:[]);
+function unit(p,i,sys){const x=sys[p.id],star=clamp(p.star||1,1,6),st=grow(x.stat[star-1],p.up),m=p.manifested?T.MAN:1,F=new Set(p.manifested?p.final||[]:[]);
   return{id:p.id,i,name:p.name,fac:p.faction||x.fac,role:p.role||x.role,star,kind:x.mv,ap:st[0]*m*(F.has('N01')?1.08:1),dp:st[1]*m*(F.has('N02')?1.1:1),max:st[2]*m*(F.has('N03')?1.1:1),hp:0,spd:st[3]*(F.has('N04')?1.06:1),
     sk:{a:x.sk.a[variant(star)],r:x.sk.r[variant(star)]},tr:star>1?x.tr:null,uq:star>4?x.uq.e[star-5]:null,ld:x.ld,skind:x.kind,hid:p.manifested&&p.hidden?x.kind:null,F,man:!!p.manifested,
     rest:0,up:true,b:[],shield:0,barrier:0,taunt:0,ref:0,refT:0,regen:[],stacks:[],cd:0,plays:0,hits:0,below:false,risen:0,strikes:0}}
@@ -261,5 +263,5 @@ function suggest(owned,region,o={}){const sys=o.sys||root.HY_CARD_SYSTEM,bonds=o
   if(o.form)add(rest.filter(inForm),6);for(const k of['strike','guard','break'])add(rest.filter(p=>sys[p.id].mv===k),o.form?3:4);const v=pool.map(val),out=[];
   const rec=(i,c)=>{if(c.length===5){const n={},F={};let t=0,m=0;for(const j of c){const x=sys[pool[j].id];n[x.mv]=(n[x.mv]||0)+1;F[x.fac]=(F[x.fac]||0)+1;m+=inForm(pool[j]);t+=v[j]}t*=[0,.62,.86,1][Object.keys(n).length]*(Math.max(...Object.values(n))>3?.95:1);t*=1+(FACSET[Math.max(...Object.values(F))]?.[0]||0)/100;if(o.form?m>2:formOf(c.map(j=>sys[pool[j].id].kind)))t*=o.form?2:1.05;for(const z of bonds){const m=c.filter(j=>z.cards.includes(pool[j].id)).length;if(m>1)t*=1+[0,0,.04,.08,.13][Math.min(m,4)]}out.push([t,c]);return}for(let j=i;j<pool.length;j++)rec(j+1,[...c,j])};rec(keep.length,keep.map((_,i)=>i));
   if(!out.length)return owned.slice(0,5);out.sort((x,y)=>y[0]-x[0]);let best=null;const top=out.slice(0,o.wide||10);for(const[,c]of top){const P=c.map(j=>pool[j]),up=P.filter(p=>p.star>3);for(const L of up.length?up:[P[0]]){const Q=[L,...P.filter(p=>p!==L)];let w=0;for(let i=0;i<20;i++){const g=auto(Q,region,{seed:i*61+3,skill:.85,sys,bonds,hard:o.hard||1.15});w+=g.won+g.hp/400}if(!best||w>best[0])best=[w,Q]}}return best[1]}
-root.HYCombat={loosen,HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
+root.HYCombat={grow,GROW,loosen,HABIT,habitOf,GHOST,ghostFight,affinity:fac,FORM,formOf,auto,odds,analyze,suggest,bondText,FACSET,seeded,T,THICK,HEAT_CAP,BOSS,REGION,create,play,push,canPlay,beats,kindOf,hpPct,describe,act,trait,lead,HIDDEN,MOVE,powerOf};
 })(typeof window!=='undefined'?window:globalThis);

@@ -16,6 +16,7 @@
     "qa:rite": "node tools/qa_rite_v96.mjs",
     "qa:party": "node tools/qa_party_v96.mjs",
     "qa:dossier": "node tools/qa_dossier_v903.mjs",
+    "qa:grow": "node tools/qa_grow_v99.mjs",
     "qa:state": "node tools/qa_state_v902.mjs",
     "qa:truth": "node tools/qa_truth_m0.mjs"
   },

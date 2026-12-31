@@ -178,3 +178,22 @@ html body #game#game#game.cb-tall.cb-first-encounter .combat-log{left:22px!impor
 html body #game#game#game.cb-reduced :is(.cb-scene,.cb-mist,.cb-bossfig,.cb-side,.cb-side img){animation:none!important}html body #game#game#game.cb-reduced .cb-ritecut{display:none}
 @media (prefers-reduced-motion:reduce){html body #game#game#game.cb-tall :is(.cb-scene,.cb-mist,.cb-bossfig,#panChuimsae,.battle-intent b){animation:none!important}}
 }
+
+/* ── v99 손패: 반쯤 펼친 두루마리. 이름은 말린 종이 위에 먹글씨로 얹는다. 7성 카드는 금테 그림 카드 그대로다 ── */
+html body #game#game#game.cb-tall .battle-skill.scr-card{overflow:visible!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #game#game#game.cb-tall .battle-skill.scr-card:before{display:none!important}
+html body #game#game#game.cb-tall .battle-skill.scr-card .skill-card-art{left:11%!important;right:auto!important;top:11.5%!important;width:78%!important;height:73%!important;object-position:50% 12%!important;filter:brightness(.93)!important}
+html body #game#game#game.cb-tall .scr-card .skill-card-half{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 7px #000c)}
+html body #game#game#game.cb-tall .scr-card .skill-card-copy{inset:auto 0 0 0!important;height:42px;padding:0!important}
+html body #game#game#game.cb-tall .scr-card .skill-card-copy small{position:absolute;left:50%;top:-1px;transform:translateX(-50%);padding:0 8px 1px!important;border-radius:9px;background:#0b0d14e6;white-space:nowrap}
+html body #game#game#game.cb-tall .scr-card .skill-card-copy b{position:absolute;left:9%;right:9%;bottom:7px;font:800 12.5px/1.2 "Noto Serif KR",serif!important;letter-spacing:-.06em;color:#21170c!important;text-shadow:0 0 3px #fff3d2}
+html body #game#game#game.cb-tall .scr-card .card-hp{bottom:-3px;left:12%;right:12%;height:5px!important;z-index:3}
+/* 쓸 때: 말린 채 손에서 나와 아래로 촤르륵 펼쳐졌다가, 쓰고 나면 다시 말려 손으로 돌아온다 */
+#game .cb-champ.scr{width:196px!important;height:auto!important;aspect-ratio:1032/1610;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;filter:drop-shadow(0 14px 18px #000b)}
+#game .cb-champ.scr:after,#game .cb-champ.scr:before{display:none!important}
+#game .scr-open{position:absolute;inset:0;animation:scr-un var(--ms) .06s cubic-bezier(.3,.1,.2,1) both}#game .scr-open img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;border-radius:0!important;max-width:none}#game .scr-open .p{left:16.5%!important;top:10%!important;width:67%!important;height:81.5%!important;object-fit:cover!important;object-position:50% 25%!important}
+#game .cb-champ.scr>i{position:absolute;left:6%;right:6%;height:26px;background-size:100% auto;background-position:0 100%;background-repeat:no-repeat;animation:scr-roll var(--ms) .06s cubic-bezier(.3,.1,.2,1) both}
+@keyframes scr-un{from{clip-path:inset(-2% -4% 90% -4%)}to{clip-path:inset(-2% -4% -4% -4%)}}@keyframes scr-roll{0%{top:4%;opacity:1}88%{opacity:1}100%{top:93%;opacity:0}}
+#game .cb-champ.scr.close .scr-open{animation:scr-un var(--ms) reverse cubic-bezier(.3,.1,.2,1) both}#game .cb-champ.scr.close>i{animation:scr-roll var(--ms) reverse cubic-bezier(.3,.1,.2,1) both}
+#game .cb-champ.scr-soul{width:132px!important;height:252px!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}#game .cb-champ.scr-soul:after{display:none!important}#game .cb-champ.scr-soul img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important;-webkit-mask:radial-gradient(#000 25%,#0000 70%);mask:radial-gradient(#000 25%,#0000 70%)}
+html body #game#game#game.cb-tall .battle-skill.scr-card:not([data-rest]):after,html body #game#game#game.cb-tall .battle-skill.scr-card[data-rest="0"]:after{display:none!important}
