@@ -435,3 +435,4 @@
 @media (max-height:680px){#game .sc-tag b{font-size:19px;padding:7px 3px}#game .sc-tag i{width:20px;height:20px;font-size:12px}}
 #game .gw-step>*{-webkit-mask:var(--m) 50% 30%/cover no-repeat,linear-gradient(#000 72%,#0000 97%);-webkit-mask-composite:source-in;mask:var(--m) 50% 30%/cover no-repeat,linear-gradient(#000 72%,#0000 97%);mask-composite:intersect}
 #game #cardGrowLayer.g5 .gw-step>i{background:#050409}#game #cardGrowLayer.g5 .gw-step.ink:not(.walk){filter:blur(2.5px) drop-shadow(0 0 1.5px #e9bd6699)}
+#game .bk-grid:has(.scr){grid-auto-rows:max-content;gap:16px 10px}#game #cardBookLayer .bk-card.scr{display:block;height:max-content;min-height:max-content}#game .dz-id figure img.sc-flat{object-position:50% 24%!important}#game .dz-back img,#game .dz-bg img{object-position:50% 30%!important}
