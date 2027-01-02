@@ -66,7 +66,7 @@ window.HY_GROW = {
   const rateE = c => Math.min(1, G.rate.enhance(sum(upOf(c))) + failOf(c)[0] * G.rate.add.enhance), rateV = (c, nx) => Math.min(1, G.rate.evolve[nx] + failOf(c)[1] * G.rate.add.evolve), pc = r => Math.round(r * 100) + '%';
   const inScroll = c => window.HYScroll.has(c) && (at.pre || !K.final(c)), sc = () => el.querySelector('.gw-art .sc'), Sc = () => window.HYScroll;
   const chance = (r, f) => `<em class="gw-rate${r < 1 ? '' : ' sure'}">성공 ${pc(r)}${f && r < 1 ? ' ▲' : ''}</em>`;
-  const stars = (n, k = 0) => `<div class="gw-stars" aria-label="${n}성">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= n ? 'on' : ''}${i === k ? ' new' : ''}">★</i>`).join('')}</div>`;
+  const stars = (n, k = 0) => `<div class="gw-stars" aria-label="${n}성">${(n > 6 ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6]).map(i => `<i class="${i <= n ? 'on' : ''}${i === k ? ' new' : ''}">★</i>`).join('')}</div>`;
 
   const cls = c => 'open ' + at.tab + (inScroll(c) ? ' scr g' + (window.HY_SCROLL.grade[c.grade] || 1) : '');
   function frame(c) {
@@ -88,7 +88,7 @@ window.HY_GROW = {
   function paint() {
     const c = K.cards.find(x => x.id === at.id); if (!c) return;
     el.className = cls(c); el.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === at.tab); b.setAttribute('aria-pressed', b.dataset.tab === at.tab); });
-    el.querySelector('.gw-starbox').innerHTML = stars(K.stage(c)) + (K.final(c) ? '<em>✦ 현현</em>' : ''); (at.tab === 'enhance' ? enhance : K.stage(c) < 6 ? evolve : manifest)(c, el.querySelector('.gw-panel'));
+    el.querySelector('.gw-starbox').innerHTML = stars(K.final(c) ? 7 : K.stage(c)) + (K.final(c) ? '<em>✦ 현현</em>' : ''); (at.tab === 'enhance' ? enhance : K.stage(c) < 6 ? evolve : manifest)(c, el.querySelector('.gw-panel'));
   }
 
   /* ── 강화 ── */
@@ -169,6 +169,9 @@ window.HY_GROW = {
   }
   /* 카드 테두리 안에 갇혔던 그림에 금이 가고, 조각이 흩어지면 카드 밖의 모습이 드러난다 */
   const CRACK = [[0, 0], [38, 0], [100, 0], [0, 34], [46, 40], [100, 30], [0, 70], [54, 66], [100, 74], [0, 100], [44, 100], [100, 100]], TRI = [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4], [3, 4, 7], [3, 7, 6], [4, 5, 8], [4, 8, 7], [6, 7, 10], [6, 10, 9], [7, 8, 11], [7, 11, 10]];
+  /* 현현 음악: 모든 현현이 같은 곡. 설정의 사운드를 따르고, 설정 화면의 '보기'는 들으려고 누른 것이라 항상 튼다 */
+  let au = null;
+  const hush = () => au?.pause(), sing = loud => { if (!loud && !K.state.sound) return; au ||= new Audio('./assets/manifest-v/theme.m4a'); au.currentTime = 0; au.play().catch(() => {}); };
   /* 움직이는 현현 영상이 있는 카드: 족자 속 그림이 그대로 살아나 화면 가득 번진다. 영상 첫 장면 = 카드 그림 */
   const HASVID = { c091: './assets/manifest-v/c091.mp4' };
   async function stepOutVideo(c, pre) {
@@ -187,12 +190,13 @@ window.HY_GROW = {
     await over;
     if (!pre) K.unlock(c);
     const e = document.createElement('div'); e.className = 'gw-done vid'; e.innerHTML = `<h2>${c.name.replace(/\(.*?\)/g, '')}</h2><small>7성 현현</small><div><button type="button" data-a="again">다시 보기</button> <button type="button" data-a="out">돌아가기</button></div>`; el.append(e);
-    await new Promise(r => e.onclick = ev => { const a = ev.target.dataset.a; if (a === 'out') r(); else if (a === 'again') { v.currentTime = 0; v.play().catch(() => {}); } });
-    e.remove(); URL.revokeObjectURL(v.src); v.remove(); Sc().free(); el.querySelector('.gw-art').innerHTML = `<img src="${c.img}" alt="${c.name}">`; el.className = 'open evolve seen';
+    await new Promise(r => e.onclick = ev => { const a = ev.target.dataset.a; if (a === 'out') r(); else if (a === 'again') { v.currentTime = 0; v.play().catch(() => {}); sing(at.loud); } });
+    hush(); e.remove(); URL.revokeObjectURL(v.src); v.remove(); Sc().free(); el.querySelector('.gw-art').innerHTML = `<img src="${c.img}" alt="${c.name}">`; el.className = 'open evolve seen';
     if (!pre) { at.busy = false; return; } shut(); const b = at.back; at.back = null; at.pre = false; b ? b() : K.route('cards');
   }
   /* 먹이 번지며 그림이 비고, 그 먹이 사람의 그림자로 모여 족자 앞으로 걸어 나온다 */
   async function stepOut(c, pre, flat) {
+    if (!flat) sing(at.loud);
     if (!flat && HASVID[c.id]) return stepOutVideo(c, pre);
     at.busy = true; const col = rgb(c), s = sc(), m = window.HY_SCROLL.cut(c.id); el.classList.add('rite', 'out-of'); buzz(20); await wait(700); fx.gather(col, 70); await wait(600);
     const f = document.createElement('div'); f.className = 'gw-step'; f.style.setProperty('--m', `url("${new URL(m, document.baseURI)}")`); f.innerHTML = `<i></i><img src="${c.img}" alt="">`; el.append(f); await f.lastChild.decode?.().catch(() => {});
@@ -202,16 +206,16 @@ window.HY_GROW = {
     const e = document.createElement('div'); e.className = 'gw-done'; e.innerHTML = `<h2>${c.name.replace(/\(.*?\)/g, '')}</h2><small>7성 현현</small><p>${K.final(c) ? '두루마리에서 걸어 나온 모습입니다' : '7성이 되면 이 모습으로 함께 걷습니다'}</p><i>눌러서 돌아가기</i>`; el.append(e); await new Promise(r => e.onclick = r); e.remove(); shut(); const b = at.back; at.back = null; at.pre = false; b ? b() : K.route('cards');
   }
   /* 미리보기: 재료도 상태도 건드리지 않고 장면만 보여 준다 */
-  async function preview(id, back) { ready(); const c = K.cards.find(x => x.id === id); if (!c) return; at = { id, tab: 'evolve', pick: 0, back, busy: true, pre: true }; frame(c); el.className += ' rite'; await wait(60); await stepOut(c, true); }
+  async function preview(id, back, loud) { ready(); const c = K.cards.find(x => x.id === id); if (!c) return; at = { id, tab: 'evolve', pick: 0, back, busy: true, pre: true, loud }; frame(c); el.className += ' rite'; await wait(60); await stepOut(c, true); }
   async function doManifest(c) {
-    if (at.busy) return; if (sc()) return stepOut(c); at.busy = true; const col = rgb(c), fig = window.hyCompanion3D?.[c.id]; el.classList.add('rite', 'man'); await wait(300);
+    if (at.busy) return; if (sc()) return stepOut(c); sing(); at.busy = true; const col = rgb(c), fig = window.hyCompanion3D?.[c.id]; el.classList.add('rite', 'man'); await wait(300);
     const s = document.createElement('div'); s.className = 'gw-card'; s.innerHTML = `<div class="whole"><img src="${c.img}" alt=""></div>` + TRI.map(t => { const x = (t.reduce((n, i) => n + CRACK[i][0], 0) / 3 - 50), y = (t.reduce((n, i) => n + CRACK[i][1], 0) / 3 - 50); return `<div style="clip-path:polygon(${t.map(i => CRACK[i].map(v => v + '%').join(' ')).join(',')});--x:${(x * 7).toFixed(0)}px;--y:${(y * 7).toFixed(0)}px;--r:${(x * 1.6).toFixed(0)}deg;transform-origin:${x + 50}% ${y + 50}%"><img src="${c.img}" alt=""></div>`; }).join('') + `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${TRI.map(t => `<path pathLength="1" d="M${t.map(i => CRACK[i].join(' ')).join('L')}Z"/>`).join('')}</svg>`;
     el.append(s); await wait(1000); fx.gather(col, 120); await wait(700); s.classList.add('crack'); buzz([15, 90, 15, 90, 40]); await wait(1250);
     flash(); fx.burst(col, 170, .45); buzz(90); s.classList.add('break'); el.classList.add('out'); if (fig) { const f = document.createElement('img'); f.className = 'gw-fig'; f.src = fig; f.alt = ''; el.append(f); }
     await wait(2100); s.remove(); el.className = 'open evolve seen'; K.unlock(c); at.busy = false;
   }
 
-  const shut = () => { el?.classList.remove('open'); at.busy = false; };
+  const shut = () => { hush(); el?.classList.remove('open'); at.busy = false; };
   async function close() { if (at.busy) return; at.busy = true; const s = el.querySelector('.gw-sheet'); s.style.transform = ''; el.classList.add('drop'); await wait(260); el.classList.remove('drop'); shut(); const b = at.back; at.back = null; b ? b() : K.route('cards'); }
   function ready() { K = window.hyGrowKit; if (!el) { el = document.createElement('div'); el.id = 'cardGrowLayer'; document.getElementById('game').append(el); } }
   function open(id, tab = 'enhance', back) { K = window.hyGrowKit; const c = K.cards.find(x => x.id === id); if (!c || !K.owned(c)) return; if (!el) { el = document.createElement('div'); el.id = 'cardGrowLayer'; document.getElementById('game').append(el); } const u = upOf(c); at = { id, tab, pick: G.offerings.reduce((n, o, i) => have(o.id) > 0 && u[o.stat] < G.each && n < 0 ? i : n, -1), back, busy: false }; if (at.pick < 0) at.pick = 0; frame(c); paint(); el.classList.add('lift'); }
