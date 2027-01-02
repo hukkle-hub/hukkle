@@ -1,9 +1,9 @@
 {
   "product": "흥양기",
   "channel": "stable",
-  "version": "107.0.0",
+  "version": "108.0.0",
   "release_name": "이름을 잃은 물때",
-  "content_version": "2027.01.02.5",
+  "content_version": "2027.01.02.6",
   "api_version": "1.1.0",
   "min_supported_version": "37.0.0",
   "force_update": false,
@@ -13,6 +13,7 @@
   "check_interval_seconds": 60,
   "entry": "./index.html",
   "release_notes": [
+    "게임 안에 남아 있던 영문을 한글로 바꿨습니다",
     "카드를 키울 때 그 지역을 돌아야 나오는 지역 재료와, 그 귀신을 이겨야 나오는 고유 재료가 듭니다",
     "윗등급은 희귀 재료 「오색실」과 레어 재료 「천신 방울」이 더 듭니다. 남는 조각은 고유 재료로 바꿀 수 있습니다",
     "스토리모드는 메인 화면 왼쪽 위 「아인」 아래 퀘스트 칸에서 들어갑니다",

@@ -81,7 +81,7 @@
       </style>
       <button id="hy-update-chip" type="button" aria-label="업데이트 상태 열기"><i></i><span>서버 확인 중</span></button>
       <section id="hy-update-panel" aria-label="흥양기 업데이트 상태">
-        <span class="hy-up-kicker">LIVE UPDATE</span><h2>배포 상태</h2><p id="hy-up-summary">서버에서 최신 빌드를 확인하고 있습니다.</p>
+        <span class="hy-up-kicker">새 소식</span><h2>배포 상태</h2><p id="hy-up-summary">서버에서 최신 빌드를 확인하고 있습니다.</p>
         <div class="hy-up-grid">
           <div class="hy-up-stat"><small>현재 클라이언트</small><b id="hy-up-current">-</b></div>
           <div class="hy-up-stat"><small>서버 최신 버전</small><b id="hy-up-remote">-</b></div>
@@ -91,7 +91,7 @@
         <ul id="hy-up-notes" class="hy-up-notes"></ul>
         <div class="hy-up-actions"><button class="hy-up-btn primary" id="hy-up-apply" hidden>지금 적용</button><button class="hy-up-btn" id="hy-up-check">다시 확인</button><button class="hy-up-btn" id="hy-up-later" hidden>나중에</button></div>
       </section>
-      <section id="hy-update-modal"><div class="hy-up-dialog"><span class="hy-up-kicker" id="hy-up-modal-kicker">UPDATE</span><h1 id="hy-up-modal-title">새 기록을 불러오는 중</h1><p id="hy-up-modal-copy">진행 기록을 보존하고 새 클라이언트를 적용합니다.</p><div class="hy-up-progress"><i></i></div><div class="hy-up-actions" id="hy-up-modal-actions"></div></div></section>`;
+      <section id="hy-update-modal"><div class="hy-up-dialog"><span class="hy-up-kicker" id="hy-up-modal-kicker">새 판</span><h1 id="hy-up-modal-title">새 기록을 불러오는 중</h1><p id="hy-up-modal-copy">진행 기록을 보존하고 새 클라이언트를 적용합니다.</p><div class="hy-up-progress"><i></i></div><div class="hy-up-actions" id="hy-up-modal-actions"></div></div></section>`;
     (document.body || document.documentElement).appendChild(root);
 
     root.querySelector('#hy-update-chip').addEventListener('click', () => {

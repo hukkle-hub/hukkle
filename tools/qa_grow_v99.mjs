@@ -28,7 +28,7 @@ for (const [w, h] of [[412, 892], [360, 640], [800, 1280]]) {
     await S(() => { hyState.cardFragments.c117 = 60; hyState.growFail = {}; for (const k in HY_GROW.rate.evolve) HY_GROW.rate.evolve[k] = 1; hyGrow.open('c117', 'evolve'); });
   }
   await page.locator(G + '[data-tab="evolve"]').click(); await page.waitForTimeout(200);
-  for (let n = 3; n <= 6; n++) { await page.waitForTimeout(w === 412 ? 700 : 0); o = await over(); if (o.length) check(false, `${w}×${h} ${n - 1}성 진화 화면`, o); if (w !== 412) { await S(() => { hyState.cardStages.c117++; hyGrow.refresh(); }); continue; } await page.locator(G + '.gw-go').click(); await page.locator('.gw-done').click(); await idle(); const r = await S(() => hyState.cardStages.c117); check(r === n, `${n}성으로 진화한다`, r); }
+  for (let n = 3; n <= 6; n++) { await page.waitForTimeout(w === 412 ? 1600 : 0); o = await over(); if (o.length) check(false, `${w}×${h} ${n - 1}성 진화 화면`, o); if (w !== 412) { await S(() => { hyState.cardStages.c117++; hyGrow.refresh(); }); continue; } await page.locator(G + '.gw-go').click(); await page.locator('.gw-done').click(); await idle(); const r = await S(() => hyState.cardStages.c117); check(r === n, `${n}성으로 진화한다`, r); }
   if (w === 412) check(await S(() => hyState.cardFragments.c117) === 60 - 4 - 6 - 9 - 12, '진화에 든 조각이 맞다');
   await page.waitForTimeout(700); o = await over(); check(!o.length, `${w}×${h} 진화·현현 화면이 넘치지 않는다`, o);
   if (w === 412) {
