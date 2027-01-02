@@ -1,5 +1,5 @@
 /* 흥양기 서비스워커 — 배포 시 __DEPLOY_SHA__가 실제 커밋 SHA로 치환됩니다. */
-const APP_VERSION = '105.3.0';
+const APP_VERSION = '106.0.0';
 const BUILD_ID = '__DEPLOY_SHA__';
 const CACHE_PREFIX = 'hy-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${APP_VERSION}-${BUILD_ID}`;
@@ -22,7 +22,7 @@ const CORE = [
   './card-system.js',
   './card-combat.js',
   './assets/ui/encounters.js',
-  './assets/ui/wishes.js','./assets/ui/hunts.js','./admin/hunt.js','./assets/battle-v97/road-geogeum.webp','./assets/battle-v97/road-goheung.webp','./assets/battle-v97/road-naro.webp','./assets/battle-v97/road-nokdong.webp','./assets/battle-v97/road-palyoung.webp','./assets/battle-v97/road-sorok.webp','./assets/battle-v97/road-yeoja.webp',
+  './assets/ui/wishes.js','./assets/ui/hunts.js','./admin/hunt.js','./assets/ui/chapter-1.js','./admin/chapter.js','./assets/story/jars.webp','./assets/story/village.webp','./assets/story/flat.webp', './assets/story/dokssal.webp','./assets/story/dangsan.webp','./assets/story/frozen.webp','./assets/story/farewell.webp','./assets/story/grandma.webp','./assets/story/buni.webp','./assets/story/gaetmari.webp','./assets/battle-v97/road-geogeum.webp','./assets/battle-v97/road-goheung.webp','./assets/battle-v97/road-naro.webp','./assets/battle-v97/road-nokdong.webp','./assets/battle-v97/road-palyoung.webp','./assets/battle-v97/road-sorok.webp','./assets/battle-v97/road-yeoja.webp',
   './admin/encounter-v96.js',
   './admin/portrait-journey.css',
   './admin/battle-v97.css',
