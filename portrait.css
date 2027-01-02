@@ -471,3 +471,9 @@
 #game .gw-done.vid div button{margin:10px 4px 0}
 #game .gw-done.vid{pointer-events:none;background:linear-gradient(#0000 78%,#04060be6)}
 #game .gw-done.vid button{pointer-events:auto;margin-top:10px;padding:11px 34px;border-radius:24px;border:1px solid #e9bd6688;background:#0b0f17d9;color:#f3e7c8;font:inherit}
+
+#game .gw-mats{display:grid;grid-template-columns:1fr 1fr;gap:4px}#game .gw-mats>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 9px;border-radius:8px;background:#ffffff0d;font-size:12.5px;line-height:1.5;color:#e8e0cd;min-width:0}#game .gw-mats>div:only-child{grid-column:1/-1}#game .gw-mats span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#game .gw-mats b{color:#9fe8c4;white-space:nowrap}#game .gw-mats>.no b{color:#ff9b8f}#game .gw-trade{display:block;width:100%;min-height:36px;border-radius:11px;border:1px solid #f3d69277;background:#1a1c14;color:#f3d692;font-weight:700;font-family:inherit}#game .gw-trade:active{transform:scale(.97);filter:brightness(1.3)}
+/* 재료 줄이 붙는 만큼 판을 키운다. 작은 화면은 간격과 글자를 줄인다 */
+#game #cardGrowLayer:has(.gw-mats){--gwp:404px}#game #cardGrowLayer:has(.gw-mats) .gw-panel{height:404px;gap:8px}
+#game #cardGrowLayer.evolve:has(.gw-mats){--gwp:452px}#game #cardGrowLayer.evolve:has(.gw-mats) .gw-panel{height:452px}
+@media (max-height:680px){#game #cardGrowLayer:has(.gw-mats){--gwp:372px}#game #cardGrowLayer:has(.gw-mats) .gw-panel{height:372px;gap:5px}#game #cardGrowLayer.evolve:has(.gw-mats){--gwp:398px}#game #cardGrowLayer.evolve:has(.gw-mats) .gw-panel{height:398px;gap:4px}#game #cardGrowLayer:has(.gw-mats) .gw-mats>div{font-size:11.5px;padding:1px 8px}#game #cardGrowLayer:has(.gw-mats) .gw-trade{min-height:30px;margin:0}#game #cardGrowLayer:has(.gw-mats) .gw-offers button{height:144px}}

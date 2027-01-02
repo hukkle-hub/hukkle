@@ -63,6 +63,10 @@ window.HY_GROW = {
   const sum = u => u[0] + u[1] + u[2], capOf = c => K.stage(c) * G.perStar, have = id => Number(K.state.itemQty?.[id] || 0);
   const rgb = c => { const h = G.tint[c.faction] || '#ffd58a'; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(','); };
   const failOf = c => K.state.growFail?.[c.id] || [0, 0], setFail = (c, i, n) => { const f = [...failOf(c)]; f[i] = n; K.state.growFail = { ...(K.state.growFail || {}), [c.id]: f }; };
+  /* 지역·고유·희귀·레어 재료 (assets/ui/materials.js) */
+  const needs = (c, kind, n) => window.HY_MAT.need(c, K.regionOf(c), kind, n), short = list => list.find(m => have(m.id) < m.qty);
+  const spend = (list, each = m => m.qty) => { K.state.itemQty = K.state.itemQty || {}; for (const m of list) K.state.itemQty[m.id] = Math.max(0, have(m.id) - each(m)); };
+  const matRows = list => `<div class="gw-mats">${list.map(m => `<div class="${have(m.id) < m.qty ? 'no' : ''}"><span>${m.name}</span><b>${num(have(m.id))} / ${m.qty}</b></div>`).join('')}</div>`;
   const rateE = c => Math.min(1, G.rate.enhance(sum(upOf(c))) + failOf(c)[0] * G.rate.add.enhance), rateV = (c, nx) => Math.min(1, G.rate.evolve[nx] + failOf(c)[1] * G.rate.add.evolve), pc = r => Math.round(r * 100) + '%';
   const inScroll = c => window.HYScroll.has(c) && (at.pre || !K.final(c)), sc = () => el.querySelector('.gw-art .sc'), Sc = () => window.HYScroll;
   const chance = (r, f) => `<em class="gw-rate${r < 1 ? '' : ' sure'}">성공 ${pc(r)}${f && r < 1 ? ' ▲' : ''}</em>`;
@@ -94,11 +98,12 @@ window.HY_GROW = {
   /* ── 강화 ── */
   function enhance(c, box) {
     const st = K.stage(c), base = K.stat(c, st), u = upOf(c), n = sum(u), cap = capOf(c), full = n >= cap, now = K.C.grow(base, u), o = G.offerings[at.pick], q = G.qty(n), gold = G.gold(n), stuck = u[o.stat] >= G.each;
-    const lack = have(o.id) < q, poor = K.state.gold < gold, rt = rateE(c), fl = failOf(c)[0];
+    const mats = needs(c, 'enhance', n), miss1 = short(mats), lack = have(o.id) < q || !!miss1, poor = K.state.gold < gold, rt = rateE(c), fl = failOf(c)[0];
     box.innerHTML = `<div class="gw-head"><h3>정성 <b>${n}</b> / ${cap}</h3><span>${st < 6 ? `별이 오를 때마다 ${G.perStar}번 더` : '끝까지 자란 카드'}</span>${n ? `<button data-g="undo">${I.undo}되돌리기</button>` : ''}</div>
     <div class="gw-offers">${G.offerings.map((f, i) => { const a = u[f.stat], nx = [...u]; nx[f.stat]++; const to = K.C.grow(base, nx)[f.stat], max = a >= G.each; return `<button data-o="${i}" class="${i === at.pick ? 'on' : ''}" aria-pressed="${i === at.pick}"><img src="${f.img}" alt=""><b>${f.label}</b><strong>${num(now[f.stat])}</strong><small>${full || max ? (max ? '끝까지 올림' : '&nbsp;') : `▲ ${num(to - now[f.stat])}`}</small><span class="gw-pips">${Array.from({ length: G.each }, (_, k) => `<i class="${k < a ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>
-    <p class="gw-note">${full ? (st < 6 ? '이 별에서 올릴 수 있는 정성을 모두 올렸습니다.' : '더 올릴 정성이 없습니다. 되돌려 다르게 나눌 수 있습니다.') : stuck ? `${jo(o.label, '은', '는')} 끝까지 올렸습니다. 다른 정성을 고르세요.` : lack ? `${jo(o.name, '은', '는')} ${o.from}.` : rt < 1 ? `실패해도 카드는 그대로, 다음 확률은 ${G.rate.add.enhance * 100}% 오릅니다.` : `정성이 통하면(${G.keep * 100}%) 재료가 그대로 남습니다.`}</p>
-    <button class="gw-go" data-g="${full && st < 6 ? 'toEvo' : 'offer'}" ${full && st >= 6 || stuck && !full ? 'disabled' : ''}>${full && st < 6 ? `<b>진화하러 가기</b>` : full ? '<b>정성을 모두 올렸습니다</b>' : `<b>${o.act}${chance(rt, fl)}</b><span><i class="${lack ? 'no' : ''}">${o.name} ${q} <small>(${num(have(o.id))})</small></i><i class="${poor ? 'no' : ''}">${num(gold)}원</i></span>`}</button>`;
+    ${!full && !stuck ? matRows(mats) : ''}
+    <p class="gw-note">${full ? (st < 6 ? '이 별에서 올릴 수 있는 정성을 모두 올렸습니다.' : '더 올릴 정성이 없습니다. 되돌려 다르게 나눌 수 있습니다.') : stuck ? `${jo(o.label, '은', '는')} 끝까지 올렸습니다. 다른 정성을 고르세요.` : have(o.id) < q ? `${jo(o.name, '은', '는')} ${o.from}.` : miss1 ? `${jo(miss1.name, '은', '는')} ${miss1.how}.` : rt < 1 ? `실패해도 카드는 그대로, 다음 확률은 ${G.rate.add.enhance * 100}% 오릅니다.` : `정성이 통하면(${G.keep * 100}%) 재료가 그대로 남습니다.`}</p>
+    <button class="gw-go" data-g="${full && st < 6 ? 'toEvo' : 'offer'}" ${full && st >= 6 || stuck && !full ? 'disabled' : ''}>${full && st < 6 ? `<b>진화하러 가기</b>` : full ? '<b>정성을 모두 올렸습니다</b>' : `<b>${o.act}${chance(rt, fl)}</b><span><i class="${have(o.id) < q ? 'no' : ''}">${o.name} ${q} <small>(${num(have(o.id))})</small></i><i class="${poor ? 'no' : ''}">${num(gold)}원</i></span>`}</button>`;
     box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (at.busy) return; at.pick = +b.dataset.o; paint(); });
     const go = box.querySelector('.gw-go'); go.onclick = () => go.dataset.g === 'toEvo' ? (at.tab = 'evolve', paint()) : offer(c);
     const un = box.querySelector('[data-g="undo"]'); if (un) un.onclick = () => undo(c, un);
@@ -108,8 +113,9 @@ window.HY_GROW = {
     if (n >= capOf(c) || u[o.stat] >= G.each) return;
     if (have(o.id) < q) return K.toast(`${jo(o.name, '이', '가')} 모자랍니다. ${o.from}.`);
     if (K.state.gold < gold) return K.toast('돈이 모자랍니다.');
-    at.busy = true; const ok = Math.random() < rateE(c), lucky = ok && Math.random() < G.keep; if (!ok) return miss(c, o, q, gold); setFail(c, 0, 0); if (!lucky) K.state.itemQty[o.id] = have(o.id) - q; K.state.gold -= gold; u[o.stat]++; K.state.cardUp = { ...(K.state.cardUp || {}), [c.id]: u };
-    const sp = K.state.cardUpSpent = K.state.cardUpSpent || {}, s = sp[c.id] = sp[c.id] || {}; if (!lucky) s[o.id] = (s[o.id] || 0) + q; K.save(); K.money();
+    const mats = needs(c, 'enhance', n), m1 = short(mats); if (m1) return K.toast(`${jo(m1.name, '이', '가')} 모자랍니다. ${m1.how}.`);
+    at.busy = true; const ok = Math.random() < rateE(c), lucky = ok && Math.random() < G.keep; if (!ok) { spend(mats); return miss(c, o, q, gold); } setFail(c, 0, 0); if (!lucky) spend(mats); if (!lucky) K.state.itemQty[o.id] = have(o.id) - q; K.state.gold -= gold; u[o.stat]++; K.state.cardUp = { ...(K.state.cardUp || {}), [c.id]: u };
+    const sp = K.state.cardUpSpent = K.state.cardUpSpent || {}, s = sp[c.id] = sp[c.id] || {}; if (!lucky) { s[o.id] = (s[o.id] || 0) + q; for (const m of mats) s[m.id] = (s[m.id] || 0) + m.qty; } K.save(); K.money();
     buzz(18); fx[o.fx](); if (sc()) Sc().soak(sc(), c); el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow');
     const from = el.querySelectorAll('.gw-offers strong')[at.pick], a = +from.textContent.replace(/,/g, ''), b = K.C.grow(K.stat(c, K.stage(c)), u)[o.stat]; from.parentElement.classList.add('hit');
     if (!still()) { const t0 = performance.now(); await new Promise(r => { const f = t => { const k = Math.min(1, (t - t0) / 520); from.textContent = num(a + (b - a) * (1 - (1 - k) ** 3)); k < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); await wait(180); }
@@ -125,7 +131,7 @@ window.HY_GROW = {
   }
   function say(t, s) { const d = document.createElement('div'); d.className = 'gw-say'; d.innerHTML = `<b>${t}</b><span>${s}</span>`; el.append(d); setTimeout(() => d.remove(), 1700); }
   function undo(c, b) {
-    const s = K.state.cardUpSpent?.[c.id] || {}, back = G.offerings.filter(o => s[o.id]).map(o => `${o.name} ${s[o.id]}`).join(', ');
+    const s = K.state.cardUpSpent?.[c.id] || {}, back = Object.entries(s).map(([id, n]) => `${G.offerings.find(o => o.id === id)?.name || window.HY_MAT.label(id)} ${n}`).join(', ');
     if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('sure'); b.innerHTML = `${num(G.undoGold)}원 쓰고 되돌리기`; el.querySelector('.gw-note').textContent = `올린 정성을 모두 거두고 재료를 돌려받습니다${back ? ` (${back})` : ''}. 쓴 돈은 돌아오지 않습니다.`; return; }
     if (K.state.gold < G.undoGold) return K.toast('돈이 모자랍니다.');
     K.state.gold -= G.undoGold; for (const id in s) K.state.itemQty[id] = have(id) + s[id]; delete K.state.cardUp[c.id]; if (K.state.cardUpSpent) delete K.state.cardUpSpent[c.id]; K.save(); K.money(); K.toast('정성을 거두고 재료를 돌려받았습니다.'); paint();
@@ -134,22 +140,25 @@ window.HY_GROW = {
   /* ── 진화 ── */
   const opens = (c, n) => { const x = c.sys; return n === 2 ? ['특성이 열립니다', x.trait[0], x.trait[1]] : n === 3 ? ['스킬이 강해집니다', x.skill[0], x.skill[3]] : n === 4 ? ['리더 효과가 열립니다', x.leader[0], x.leader[1]] : n === 5 ? ['고유 스킬이 열립니다', x.uniq[0], x.uniq[2]] : ['고유 스킬이 완성됩니다', x.uniq[0], x.uniq[3]]; };
   function evolve(c, box) {
-    const st = K.stage(c), nx = st + 1, u = upOf(c), a = K.C.grow(K.stat(c, st), u), b = K.C.grow(K.stat(c, nx), u), cost = K.cost[nx], f = Number(K.state.cardFragments?.[c.id] || 0), ok = f >= cost, rt = rateV(c, nx), [k, name, text] = opens(c, nx);
+    const st = K.stage(c), nx = st + 1, u = upOf(c), a = K.C.grow(K.stat(c, st), u), b = K.C.grow(K.stat(c, nx), u), cost = K.cost[nx], f = Number(K.state.cardFragments?.[c.id] || 0), mats = needs(c, 'evolve', nx), m1 = short(mats), ok = f >= cost && !m1, rt = rateV(c, nx), own = window.HY_MAT.ownId(c.id), trade = window.HY_MAT.trade, canTrade = m1?.id === own && f >= cost + trade, [k, name, text] = opens(c, nx);
     box.innerHTML = `<div class="gw-head"><h3><b>${st}</b>성 ${I.arrow} <b>${nx}</b>성</h3><span>정성 자리 +${G.perStar}</span></div>
     <div class="gw-comp">${['공격', '방어', '체력', '속도'].map((t, i) => `<div><span>${t}</span><em>${num(a[i])}</em>${I.arrow}<b>${num(b[i])}</b></div>`).join('')}</div>
     <div class="gw-open"><small>${k}</small><b>${name}</b><p>${[].concat(text).join('<br>')}</p></div>
     <div class="gw-frag"><span>기록 조각</span><i><u style="width:${Math.min(100, f / cost * 100)}%"></u></i><b>${f} / ${cost}</b></div>
-    <button class="gw-go ${ok ? '' : 'want'}" data-g="evo">${ok ? `<b>${nx}성으로 진화${chance(rt, failOf(c)[1])}</b>${rt < 1 ? `<span><i>실패하면 조각 ${Math.ceil(cost * G.rate.lose)}개만 사라지고 별은 그대로입니다</i></span>` : ''}` : `<b>조각 모으러 가기</b><span><i>${K.where(c)} 던전에서 만나 공수를 들어 주면 많이 남깁니다</i></span>`}</button>`;
+    ${matRows(mats)}${canTrade ? `<button class="gw-trade" data-g="trade">남는 조각 ${trade}개 → ${window.HY_MAT.ownName(c.id)} 1개</button>` : ''}
+    <button class="gw-go ${ok ? '' : 'want'}" data-g="evo">${ok ? `<b>${nx}성으로 진화${chance(rt, failOf(c)[1])}</b>${rt < 1 ? `<span><i>실패하면 조각 ${Math.ceil(cost * G.rate.lose)}개와 지역 재료 절반이 사라지고 별은 그대로입니다</i></span>` : ''}` : `<b>${f < cost ? '조각' : '재료'} 모으러 가기</b><span><i>${f < cost ? `${K.where(c)} 던전에서 만나 공수를 들어 주면 많이 남깁니다` : `${m1.name}: ${m1.how}`}</i></span>`}</button>`;
     box.querySelector('.gw-go').onclick = () => ok ? doEvolve(c, nx, cost) : (shut(), K.route('map'));
+    const tr = box.querySelector('[data-g="trade"]'); if (tr) tr.onclick = () => { if (at.busy || Number(K.state.cardFragments[c.id] || 0) < cost + trade) return; K.state.cardFragments[c.id] -= trade; K.state.itemQty = { ...K.state.itemQty, [own]: have(own) + 1 }; K.save(); buzz(15); paint(); };
   }
   async function doEvolve(c, nx, cost) {
-    if (at.busy) return; at.busy = true;
+    if (at.busy) return; const mats = needs(c, 'evolve', nx); if (short(mats)) return; at.busy = true;
     if (Math.random() >= rateV(c, nx)) {
+      spend(mats, m => m.lose ? Math.ceil(m.qty * G.rate.lose) : 0);
       const lost = Math.ceil(cost * G.rate.lose); K.state.cardFragments[c.id] -= lost; setFail(c, 1, failOf(c)[1] + 1); K.save(); const next = rateV(c, nx);
       el.classList.add('rite'); buzz(20); await wait(350); fx.gather(rgb(c)); await wait(1300); buzz([60, 40, 60]); fx.ember(80); const tell = () => { say('다시 배접하였다', `그림은 무사합니다. 조각 ${lost}개가 탔습니다<br>다음 확률 ${pc(next)}`); fx.steam(26); };
       if (sc()) await Sc().burn(sc(), c, .62, tell); else { el.classList.add('scorch'); await wait(900); tell(); await wait(600); el.classList.remove('scorch'); } await wait(700); el.classList.remove('rite'); at.busy = false; return paint();
     }
-    setFail(c, 1, 0); K.state.cardFragments[c.id] -= cost; K.state.cardStages[c.id] = nx; K.state.cardViewStage = nx; K.save();
+    setFail(c, 1, 0); spend(mats); K.state.cardFragments[c.id] -= cost; K.state.cardStages[c.id] = nx; K.state.cardViewStage = nx; K.save();
     const [k, name, text] = opens(c, nx), col = rgb(c); el.classList.add('rite'); buzz(20); await wait(350); fx.gather(col); await wait(1450);
     sc() ? Sc().soak(sc(), c, 1700) : flash(); fx.burst(col); buzz([30, 30, 60]); el.querySelector('.gw-starbox').innerHTML = stars(nx, nx); el.classList.add('born'); await wait(900);
     const d = document.createElement('div'); d.className = 'gw-done'; d.innerHTML = `<h2>${nx}성</h2><small>${k}</small><b>${name}</b><p>${[].concat(text).join('<br>')}</p><i>눌러서 계속</i>`; el.append(d);
