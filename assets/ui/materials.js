@@ -2,7 +2,7 @@
    공통(지전·금줄·주먹밥) · 지역(그 지역을 돌아야 나옴) · 고유(그 귀신을 이겨야 나옴) · 희귀(신령 이상) · 레어(상위신·대신) */
 window.HY_MAT = {
   region: {
-    yeoja: { id: 'r_yeoja', name: '꼬막 껍데기', at: '여자만' }, nokdong: { id: 'r_nokdong', name: '파시 등불기름', at: '녹동항' },
+    yeoja: { id: 'r_yeoja', name: '꼬막 껍데기', at: '여자만' }, nokdong: { id: 'r_nokdong', name: '뱃등 기름', at: '녹동항' },
     geogeum: { id: 'r_geogeum', name: '몽돌', at: '거금도' }, palyoung: { id: 'r_palyoung', name: '편백 가지', at: '팔영산' }, naro: { id: 'r_naro', name: '해무 이슬', at: '나로도' }
   },
   rare: { id: 'm_rare', name: '오색실', from: '지역 보스와 신령 이상의 귀신' },
