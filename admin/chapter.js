@@ -116,8 +116,23 @@
     return me === run;
   }
 
+  /* 길을 가다 잡귀가 무작위로 나타난다. 마당마다 한 번, 처음 지날 때만. 이기면 그 잡귀의 그림을 얻는다 */
+  const ROAD_RATE = .7;
+  async function ambush(s, me) {
+    const key = `ch1.road.${s.id}`, at = C.stages.indexOf(s);
+    if (at < 1 || s.boss || s.type === 'name' || done(s) || claimed(key) || Math.random() >= (window.HY_ROAD_RATE ?? ROAD_RATE)) return true;
+    const story = C.stages.map(x => x.card?.id), pool = (A.ctx().cardBook || []).filter(c => c.grade === '잡귀' && !story.includes(c.id));
+    if (!pool.length) return true;
+    const own = A.ctx().obtainedCards || [], fresh = pool.filter(c => !own.includes(c.id)), from = fresh.length ? fresh : pool, g = from[Math.floor(Math.random() * from.length)];
+    if (!await talk(s, [['', `가는 길에 잡귀가 불쑥 나타났다. 「${g.name}」`]])) return false;
+    if (!await fight({ ...s, name: '길 위의 잡귀', card: { id: g.id, grade: g.grade } }, me)) return false;
+    await give(key, { gold: 500, items: { food: 1 }, cards: [g.id] }, `길 위의 잡귀 · ${g.name}`);
+    return me === run;
+  }
+
   async function play(s) {
     const me = ++run;
+    if (!await ambush(s, me)) return;
     if (!await talk(s, s.lines)) return;
     let extra = {};
     if (s.choice) {
@@ -140,8 +155,8 @@
   function list(note = '') {
     view = 'list'; const L = C.stages, n = L.filter(done).length, now = L.findIndex(s => !done(s));
     const line = r => [r.cards?.length ? `그림 ${r.cards.map(id => card(id)?.name || '').join('·')}` : '', r.gold ? `${r.gold.toLocaleString()}원` : '', r.gem ? `옥 ${r.gem}` : ''].filter(Boolean).join(' · ') || Object.entries(r.items || {}).map(([k, v]) => `${ITEM[k]} ${v}`).join(' · ');
-    root.innerHTML = `<div class="bg dim" style="background-image:url('${img(C.cover)}')"></div><div class="sh"></div>${head(`${C.no} · ${C.place} · ${n}/${L.length}`, C.title, '지도')}<div class="list">${C.promise && !note ? `<p class="promise">${C.promise}</p>` : ''}${note ? `<div class="row chest"><b>▶</b><div><strong>다음 이야기</strong><small>${note} (준비 중)</small></div></div>` : ''}${L.map((s, i) => { const d = done(s), lock = !d && i !== now; return `<button class="row ${d ? 'done' : lock ? 'lock' : 'now'}" data-stage="${s.id}" ${lock ? 'disabled' : ''}><b>${d ? '✓' : i + 1}</b><div><strong>${s.name}${s.boss ? ' · 보스' : ''}</strong><small>${d ? '다시 보기' : '보상 ' + line(s.reward)}</small></div></button>${d || i === now ? notebook(s) : ''}${C.chest.after === s.id ? `<div class="row chest ${claimed('ch1.chest') ? 'done' : ''}"><b>${claimed('ch1.chest') ? '✓' : '★'}</b><div><strong>${C.chest.name}</strong><small>${line(C.chest.reward)}</small></div></div>` : ''}`; }).join('')}</div>`;
-    const back = $('[data-back]'); back.onclick = () => { run++; A.exit('map'); };
+    root.innerHTML = `<div class="bg dim" style="background-image:url('${img(C.cover)}')"></div><div class="sh"></div>${head(`${C.no} · ${C.place} · ${n}/${L.length}`, C.title, '메인')}<div class="list">${C.promise && !note ? `<p class="promise">${C.promise}</p>` : ''}${note ? `<div class="row chest"><b>▶</b><div><strong>다음 이야기</strong><small>${note} (준비 중)</small></div></div>` : ''}${L.map((s, i) => { const d = done(s), lock = !d && i !== now; return `<button class="row ${d ? 'done' : lock ? 'lock' : 'now'}" data-stage="${s.id}" ${lock ? 'disabled' : ''}><b>${d ? '✓' : i + 1}</b><div><strong>${s.name}${s.boss ? ' · 보스' : ''}</strong><small>${d ? '다시 보기' : '보상 ' + line(s.reward)}</small></div></button>${d || i === now ? notebook(s) : ''}${C.chest.after === s.id ? `<div class="row chest ${claimed('ch1.chest') ? 'done' : ''}"><b>${claimed('ch1.chest') ? '✓' : '★'}</b><div><strong>${C.chest.name}</strong><small>${line(C.chest.reward)}</small></div></div>` : ''}`; }).join('')}</div>`;
+    const back = $('[data-back]'); back.onclick = () => { run++; A.exit('home'); };
     root.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => { window.HYSfx?.play('rim', .5); play(L.find(s => s.id === b.dataset.stage)); });
     const cur = $('.row.now'); if (cur) cur.scrollIntoView({ block: 'nearest' });
   }
