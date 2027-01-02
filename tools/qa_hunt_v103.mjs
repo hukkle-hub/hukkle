@@ -6,7 +6,7 @@ await new Promise(r => server.listen(0, r)); const checks = []; const check = (o
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined }), errors = [], miss = [];
 const fresh = async (w, h) => { const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('response', r => { if (r.status() === 404) miss.push(r.url()); }); await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.hyCards?.length === 125); return p; };
 const hunt = async p => { for (let i = 0; i < 120; i++) { const f = p.frames().find(f => f.url().includes('hunt=')); if (f && await f.evaluate(() => !!document.querySelector('#hunt .btn')).catch(() => false)) return f; await p.waitForTimeout(100); } throw new Error('귀신 찾기가 열리지 않음'); };
-const st = p => p.evaluate(() => ({ cards: [...hyState.obtainedCards], stage: { ...hyState.cardStages }, frag: { ...hyState.cardFragments }, item: { ...hyState.itemQty } })), sum = o => Object.values(o).reduce((a, b) => a + b, 0), shot = process.env.HY_SHOTS;
+const st = p => p.evaluate(() => ({ cards: [...hyState.obtainedCards], stage: { ...hyState.cardStages }, frag: { ...hyState.cardFragments }, item: { ...hyState.itemQty } })), sum = o => Object.entries(o).reduce((a, [k, b]) => /^(r_|m_|u_)/.test(k) ? a : a + b, 0) /* 키우기 재료(v107)는 따로 쌓인다 */, shot = process.env.HY_SHOTS;
 try {
   let p = await fresh(412, 892);
   await p.evaluate(() => { hyState.tutorialComplete = false; hyRoute('map', { direct: true }); hyMapScene.open(); }); check(await p.locator('.mj-hunt').count() === 0, '첫 이야기 전에는 귀신 찾기가 보이지 않음');

@@ -55,7 +55,7 @@
       if (!r?.won) { A.save(); return info(); }
       s.win[n[0]] = wins(n[0]) + 1; s.runs[n[0]] = Number(s.runs[n[0]] || 0) + 1; delete s.foe[n[0]]; last = F; A.save();
       const item = window.HY_HUNT_GAIN[S.region] || 'paper', materials = { [item]: 1 }; materials.paper = (materials.paper || 0) + (r.joined ? 1 : 2); if (r.more) { materials[item] += r.more; materials.paper += r.more; } way = null; const star = was && s.win[n[0]] % 4 === 0 ? n[6] : 0, frag = 2 + (r.extra || 0);
-      A.emit('hy-journey-reward', { source: 'hunt', materials, card: r.joined ? { ...F, stage: 1 } : star ? { ...F, stage: star } : null, fragmentCardId: F.id, fragments: frag }); if (r.joined) { const c = A.ctx(); c.obtainedCards = [...new Set([...(c.obtainedCards || []), F.id])]; }
+      A.emit('hy-journey-reward', { source: 'hunt', huntRegion: S.region === 'yeojaman' ? 'yeoja' : S.region, materials, card: r.joined ? { ...F, stage: 1 } : star ? { ...F, stage: star } : null, fragmentCardId: F.id, fragments: frag }); if (r.joined) { const c = A.ctx(); c.obtainedCards = [...new Set([...(c.obtainedCards || []), F.id])]; }
       result({ F, r, n, R, materials, frag, star, learned: !knew, first });
     } finally { busy = false; }
   }

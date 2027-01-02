@@ -28,7 +28,7 @@ const assetChecks=await page.evaluate(async()=>Promise.all(Array.from({length:7}
 
 await page.evaluate(()=>{
   const s=window.hyState,c=window.hyCards.find(x=>x.id==='c071'),region=window.hyHomeRegionForCard(c);
-  s.selectedCard=c.id;s.cardTab='evolution';s.cardStages[c.id]=5;s.cardFragments[c.id]=20;s.finalCards=(s.finalCards||[]).filter(id=>id!==c.id);delete s.finalSkillRolls[c.id];s.monthSeals=4;window.hyRoute('cards',{direct:true});window.hyRenderCards();
+  s.selectedCard=c.id;s.cardTab='evolution';s.cardStages[c.id]=5;s.cardFragments[c.id]=20;s.finalCards=(s.finalCards||[]).filter(id=>id!==c.id);delete s.finalSkillRolls[c.id];s.monthSeals=4;for(const id of [...Object.values(HY_MAT.region).map(r=>r.id),HY_MAT.rare.id,HY_MAT.epic.id,HY_MAT.ownId(c.id)])s.itemQty[id]=99;window.hyRoute('cards',{direct:true});window.hyRenderCards();
 });
 await page.locator('#cardEvolve').click();
 await page.locator('#cardGrowLayer [data-tab="evolve"]').click();
