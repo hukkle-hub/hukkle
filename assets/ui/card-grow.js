@@ -169,8 +169,31 @@ window.HY_GROW = {
   }
   /* 카드 테두리 안에 갇혔던 그림에 금이 가고, 조각이 흩어지면 카드 밖의 모습이 드러난다 */
   const CRACK = [[0, 0], [38, 0], [100, 0], [0, 34], [46, 40], [100, 30], [0, 70], [54, 66], [100, 74], [0, 100], [44, 100], [100, 100]], TRI = [[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4], [3, 4, 7], [3, 7, 6], [4, 5, 8], [4, 8, 7], [6, 7, 10], [6, 10, 9], [7, 8, 11], [7, 11, 10]];
+  /* 움직이는 현현 영상이 있는 카드: 족자 속 그림이 그대로 살아나 화면 가득 번진다. 영상 첫 장면 = 카드 그림 */
+  const HASVID = { c091: './assets/manifest-v/c091.mp4' };
+  async function stepOutVideo(c, pre) {
+    at.busy = true; const col = rgb(c), s = sc(); el.classList.add('rite', 'out-of'); buzz(20);
+    const ready = fetch(HASVID[c.id]).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => new Promise((res, rej) => {
+      const v = document.createElement('video'); v.className = 'gw-vid'; v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadeddata = () => res(v); v.onerror = rej; v.src = URL.createObjectURL(b); v.load(); })).catch(() => null);
+    await wait(500); fx.gather(col, 70); await wait(700); const v = await ready;
+    if (!v) { at.busy = false; return stepOut(c, pre, true); }
+    const h = el.getBoundingClientRect(), p = s.querySelector('.sc-pic').getBoundingClientRect();
+    const put = (x, y, w, ht) => Object.assign(v.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: ht + 'px' });
+    const k = el.offsetWidth / h.width || 1; put((p.left - h.left) * k, (p.top - h.top) * k, p.width * k, p.height * k); el.append(v); v.getBoundingClientRect();
+    v.classList.add('on'); buzz([15, 120, 15]); await wait(700);
+    const over = new Promise(res => { const end = () => res(); v.onended = end; v.ontimeupdate = () => { if (v.currentTime >= v.duration - .06) end(); }; setTimeout(end, (v.duration + 4) * 1000); });
+    v.play().catch(() => {}); await wait(700); v.classList.add('full'); put(0, 0, el.offsetWidth, el.offsetHeight); buzz([20, 60, 90]); el.classList.add('walked', 'world');
+    await over;
+    if (!pre) K.unlock(c);
+    const e = document.createElement('div'); e.className = 'gw-done vid'; e.innerHTML = `<h2>${c.name.replace(/\(.*?\)/g, '')}</h2><small>7성 현현</small><div><button type="button" data-a="again">다시 보기</button> <button type="button" data-a="out">돌아가기</button></div>`; el.append(e);
+    await new Promise(r => e.onclick = ev => { const a = ev.target.dataset.a; if (a === 'out') r(); else if (a === 'again') { v.currentTime = 0; v.play().catch(() => {}); } });
+    e.remove(); URL.revokeObjectURL(v.src); v.remove(); Sc().free(); el.querySelector('.gw-art').innerHTML = `<img src="${c.img}" alt="${c.name}">`; el.className = 'open evolve seen';
+    if (!pre) { at.busy = false; return; } shut(); const b = at.back; at.back = null; at.pre = false; b ? b() : K.route('cards');
+  }
   /* 먹이 번지며 그림이 비고, 그 먹이 사람의 그림자로 모여 족자 앞으로 걸어 나온다 */
-  async function stepOut(c, pre) {
+  async function stepOut(c, pre, flat) {
+    if (!flat && HASVID[c.id]) return stepOutVideo(c, pre);
     at.busy = true; const col = rgb(c), s = sc(), m = window.HY_SCROLL.cut(c.id); el.classList.add('rite', 'out-of'); buzz(20); await wait(700); fx.gather(col, 70); await wait(600);
     const f = document.createElement('div'); f.className = 'gw-step'; f.style.setProperty('--m', `url("${new URL(m, document.baseURI)}")`); f.innerHTML = `<i></i><img src="${c.img}" alt="">`; el.append(f); await f.lastChild.decode?.().catch(() => {});
     const d = Sc().drain(s, c, 2100); await wait(900); f.classList.add('ink'); buzz([15, 120, 15, 120, 15]); await d; await wait(150);

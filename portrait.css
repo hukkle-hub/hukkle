@@ -464,3 +464,10 @@
 #game .mj-talk{left:0;right:0;bottom:0;min-height:158px;padding:46px 24px calc(26px + env(safe-area-inset-bottom));border:0;border-radius:0;background:linear-gradient(#05070a00,#05070ad9 32%,#05070af2);text-shadow:0 1px 6px #000}#game .mj-talk b{position:static;display:block;width:max-content;margin:0 0 5px;padding:0 0 3px;border-radius:0;background:linear-gradient(90deg,#e9c27a,#e9c27a00) 0 100%/140% 1px no-repeat;color:#f3d79c;font:800 18px/1.4 "Noto Serif KR","Noto Serif CJK KR",serif}#game .mj-talk p{font-size:16.5px;line-height:1.65}
 #game .mj-choices{left:22px;right:22px;bottom:166px;gap:7px}#game .mj-choices button{min-height:50px;border-radius:0;background:linear-gradient(90deg,#0a0d1400,#0a0d14e0 14% 86%,#0a0d1400),linear-gradient(90deg,#e9c27a00,#e9c27a 50%,#e9c27a00) 0 0/100% 1px no-repeat,linear-gradient(90deg,#e9c27a00,#e9c27a 50%,#e9c27a00) 0 100%/100% 1px no-repeat;color:#fbf1da;box-shadow:none;font:700 17px/1.4 "Noto Serif KR","Noto Serif CJK KR",serif;text-shadow:0 1px 6px #000}#game .mj-choices button:active{background-color:#e9c27a33}
 @media (prefers-reduced-motion:reduce){#game .mj-view i.on,#game .mj-sign.on{animation:none}}
+/* 움직이는 현현 */
+#game #cardGrowLayer .gw-vid{position:absolute;z-index:5;object-fit:cover;opacity:0;box-shadow:0 0 0 #7fc4ff00;transition:opacity .6s,left 1.5s cubic-bezier(.65,0,.25,1),top 1.5s cubic-bezier(.65,0,.25,1),width 1.5s cubic-bezier(.65,0,.25,1),height 1.5s cubic-bezier(.65,0,.25,1),box-shadow 1s}
+#game #cardGrowLayer .gw-vid.on{opacity:1;box-shadow:0 0 38px 10px #7fc4ff88}
+#game #cardGrowLayer .gw-vid.full{box-shadow:0 0 0 #7fc4ff00}
+#game .gw-done.vid div button{margin:10px 4px 0}
+#game .gw-done.vid{pointer-events:none;background:linear-gradient(#0000 78%,#04060be6)}
+#game .gw-done.vid button{pointer-events:auto;margin-top:10px;padding:11px 34px;border-radius:24px;border:1px solid #e9bd6688;background:#0b0f17d9;color:#f3e7c8;font:inherit}
